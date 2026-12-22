@@ -53,7 +53,7 @@ Aynı kişi, göründüğü her karede ayrı bir etikettir. İnsanın en az gün
 
 ### Hâlâ açık olan
 
-Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Model bunları hiçbir saatte bulamaz ve gece daha sık görülüyorlar. Sayarsak gece, kamera kör olmasa bile kötü görünebilir. İndirdiğimiz veriyi denetlerken fark ettik.
+Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Modelin bunları bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık görülüyorlar; sayarsak bu saatler, kamera kör olmasa bile kötü görünebilir. İndirdiğimiz veriyi denetlerken fark ettik.
 
 ### Sırada ne var?
 

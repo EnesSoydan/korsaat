@@ -11,7 +11,7 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 - [x] Saat başına yakalama oranını ve saatler arasındaki farkı hesaplayan kodu yaz, yapay kayıtta sına (`recall.py`).
 - [x] LTDv2'nin etiketlerini indir. Her saatte kaç gün ve kaç insan olduğunu çıkar.
 - [x] Günleri iki gruba ayır, kareleri seç ve indir (`scripts/download.py`).
-- [ ] Birkaç piksellik insanların kapı ölçümüne girip girmeyeceğine karar ver; gece daha sıklar ve geceyi haksız yere kötü gösterebilirler.
+- [ ] Birkaç piksellik insanların kapı ölçümüne girip girmeyeceğine karar ver; gece ve sabah daha sıklar, bu saatleri haksız yere kötü gösterebilirler.
 - [ ] Bu sayılarla kapının kaç puanlık farkı görebildiğini hesapla. Eşik değişecekse model eğitilmeden değişsin.
 - [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit.
   - Her saat eğitimde eşit ağırlıkla görülsün; iki grupta saat başına düşen kare sayısı aynı değil.

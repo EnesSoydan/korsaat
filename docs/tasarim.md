@@ -63,7 +63,7 @@
 
 Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez.
 
-**Açık konu:** Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Model bunları hiçbir saatte bulamaz. Gece daha sık görüldükleri için, sayılırlarsa gece haksız yere kötü çıkar. Kapı ölçümüne girip girmeyecekleri eğitimden önce karara bağlanacak.
+**Açık konu:** Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Modelin bunları bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık görüldükleri için, sayılırlarsa bu saatler haksız yere kötü çıkar. Kapı ölçümüne girip girmeyecekleri eğitimden önce karara bağlanacak.
 
 | Konu | Kural | Neden |
 |---|---|---|
