@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# Veri, model ağırlıkları ve büyük çıktılar
+/data/
+*.pt
+*.onnx
+*.engine
+*.safetensors
+/runs/**
+!/runs/**/
+!/runs/**/run.json
+
+# Gizli anahtarlar ve yerel ayarlar
+.env

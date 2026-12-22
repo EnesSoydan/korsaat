@@ -1,0 +1,22 @@
+# Geçiş kapıları. Eşikler ölçümden önce yazılır; sonuca bakıp değiştirilmez.
+# Durumu görmek için ana klasörde: uv run durum.py korsaat
+
+[[gate]]
+name = "ilk-adim"
+question = "Yakalama oranı saatten saate gerçekten değişiyor mu?"
+
+[[gate.criterion]]
+metric = "hour_gap_low"
+meaning = "En iyi ve en kötü saat arasındaki yakalama farkının %95 alt sınırı"
+rule = ">="
+threshold = 0.10
+
+[[gate]]
+name = "ilk-surum"
+question = "Harita, gerçekte ölçülen yakalama oranıyla aynı sıralamayı veriyor mu?"
+
+[[gate.criterion]]
+metric = "map_agreement"
+meaning = "Harita ile gerçek ölçüm arasındaki sıralama uyumu (Spearman)"
+rule = ">="
+threshold = 0.6

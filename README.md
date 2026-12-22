@@ -1,0 +1,26 @@
+# KörSaat
+
+Sabit bir güvenlik kamerasının hangi noktada ve hangi saatte insan kaçırdığını, sahaya kimseyi göndermeden haritalayan test aracı.
+
+Kameralar [yürüyüş testiyle](https://www.farsight.co.uk/blog/the-walk-test-why-cctv-testing-matters/) devreye alınıyor: biri sahada yürür, alarm gelir mi diye bakılır. Bu test tek saatin ve tek havanın sonucudur; öğlen testi geçen kamera akşam kör olabilir. KörSaat aynı testi her nokta ve her saat için, kameranın kendi görüntüsüne yerleştirilen insan görüntüleriyle yapmayı hedefliyor.
+
+Proje başlangıç aşamasında, henüz ölçülmüş sonuç yok. Yapılacaklar [PLAN.md](PLAN.md), sistemlerin tasarımı [docs/tasarim.md](docs/tasarim.md) dosyasında.
+
+## Kurulum
+
+[uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi kendisi kurar.
+
+```
+uv sync                  # kod ve testler
+uv sync --extra train    # PyTorch (CUDA 12.8) ve Ultralytics, birkaç GB
+uv run pytest
+```
+
+## Klasörler
+
+| Yol | İçinde ne var |
+|---|---|
+| `src/korsaat/` | Kod. `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `kapi.toml` | Sonraki faza geçmek için sağlanması gereken sayılar |
+| `runs/` | Her ölçümün kaydı; git'e yalnız `run.json` girer |
+| `data/` | Veri setleri; git'e girmez |
