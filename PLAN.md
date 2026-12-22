@@ -9,10 +9,13 @@ Kapıların sayısal hâli [kapi.toml](kapi.toml) dosyasında. Bir fazın kapıs
 Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#veri) dosyasında.
 
 - [x] Saat başına yakalama oranını ve saatler arasındaki farkı hesaplayan kodu yaz, yapay kayıtta sına (`recall.py`).
-- [ ] LTDv2'nin etiketlerini ve zip dizinini indir (1,3 GB). Her saatte kaç gün ve kaç insan olduğunu çıkar.
+- [x] LTDv2'nin etiketlerini indir. Her saatte kaç gün ve kaç insan olduğunu çıkar.
+- [x] Günleri iki gruba ayır, kareleri seç ve indir (`scripts/download.py`).
+- [ ] Birkaç piksellik insanların kapı ölçümüne girip girmeyeceğine karar ver; gece daha sıklar ve geceyi haksız yere kötü gösterebilirler.
 - [ ] Bu sayılarla kapının kaç puanlık farkı görebildiğini hesapla. Eşik değişecekse model eğitilmeden değişsin.
-- [ ] Günlerin iki grubunu ve kare listesini yaz, kareleri indir (en çok 31 bin kare, 1,4 GB).
-- [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit. Ultralytics kullanım istatistiği göndermesin: betik `YOLO_OFFLINE=true` ile başlasın.
+- [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit.
+  - Her saat eğitimde eşit ağırlıkla görülsün; iki grupta saat başına düşen kare sayısı aynı değil.
+  - Ultralytics kullanım istatistiği göndermesin: betik `YOLO_OFFLINE=true` ile başlasın.
 - [ ] Saat başına yakalama oranını aralığıyla, yanlış alarmı da yanında çiz. Gece az insan geçer; geniş aralığı kötü kamera sanma.
 - [ ] En iyi ve en kötü saat arasındaki farkı ölç, kapı kaydını yaz.
 

@@ -78,8 +78,8 @@ def read_labels(paths: Iterable[Path]) -> Labels:
 def choose_frames(hours: ArrayLike, per_hour: int) -> np.ndarray:
     """Her saatten eşit sayıda kare seçer.
 
-    Kareler klip klip dizili olduğu için eşit aralıkla almak, saatin bütün kliplerine pay verir ve
-    neredeyse aynı olan komşu kareleri atlar.
+    Kareler klip klip dizili olduğu için eşit aralıkla almak, seçimi saatin kliplerine yayar ve
+    neredeyse aynı olan komşu kareleri atlar. Çok kısa bir klibe hiç sıra gelmeyebilir.
     """
     hours = np.asarray(hours)
     chosen = []

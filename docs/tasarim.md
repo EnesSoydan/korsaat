@@ -55,18 +55,20 @@
 [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Danimarka'da bir limanı sekiz ay izleyen sabit termal kameranın kareleri. Her kare için insan ve araç kutuları ile hava verisi var. Klipler iki dakikalık, kareler 384×288 piksel; uzaktaki insan 8×20 piksel kadar.
 
 - **Lisans:** CC BY-NC 4.0. Kaynak göstermek şart, ticari kullanım yasak. Kaynak: Parola ve ark., 2025, [LTDv2](https://doi.org/10.36227/techrxiv.175339329.95323969/v1).
-- **İndirilecek kısım:** Tamamı 49 GB. Bize etiketler (1,14 GB), zip'in dizini (0,14 GB) ve en çok 31 bin kare (yaklaşık 1,4 GB) yetiyor. Kareler, zip'in tamamı inmeden tek tek çekilebiliyor.
+- **İndirdiğimiz kısım:** Tamamı 49 GB. Bize etiketler ve seçilen kareler yetiyor. `scripts/download.py` önce zip'in sonundaki dizini okuyor, sonra yalnız seçilen kareleri tek tek çekiyor.
 - **Etiketler:** Train ve Valid dosyalarınınki açık. Test etiketleri yayımlanmamış, o dosyayı kullanmıyoruz.
 - **Karıştırma:** [Kaggle'daki LTD](https://www.kaggle.com/datasets/ivannikolov/longterm-thermal-drift-dataset) eski sürüm. Lisansı CC BY 4.0, ama içinde yalnız 900 kadar etiketli kare var.
 
 ## İlk ölçümün kuralları
 
-Taslak. Onaylanınca kesinleşir, sonuca bakıp değiştirilmez.
+Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez.
+
+**Açık konu:** Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Model bunları hiçbir saatte bulamaz. Gece daha sık görüldükleri için, sayılırlarsa gece haksız yere kötü çıkar. Kapı ölçümüne girip girmeyecekleri eğitimden önce karara bağlanacak.
 
 | Konu | Kural | Neden |
 |---|---|---|
-| Gün | Günler ikiye bölünür, iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden kullanmıyoruz |
-| Eğitim kareleri | İnsanlı kareler saatlere olabildiğince eşit dağıtılır | Gece az insan geçer. Model geceyi az görürse düşüş kameranın değil eğitimin kusuru olur |
+| Gün | Günler sırayla iki gruba dağıtılır (bir A, bir B), iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden kullanmıyoruz |
+| Kareler | Her saatten 1.290 kare, saatin kliplerine yayılarak eşit aralıkla seçilir | Gece 01-05 arasında klip az. Model bu saatleri az görürse düşüş kameranın değil eğitimin kusuru olur |
 | Bulundu sayma | Güven eşiği her saatte 0,25. Tahmin, etiketle en az 0,5 IoU ile örtüşür ve tek insanı karşılar | Eşik saate göre seçilirse saatler karşılaştırılamaz |
 | Uzaklık | İnsanlar kutu boyuna göre üç gruba ayrılır, gruplar her saatte aynı ağırlıkla sayılır | Uzaktan geçenin çok olduğu saat haksız yere kötü görünür |
 | Kalabalık | Kutusunun %10'undan fazlası başka bir insanınkiyle örtüşen, kapı ölçümüne girmez; ayrı raporlanır | Kalabalıktan doğan kayıp ısıdan doğmuş gibi görünmesin |
@@ -76,6 +78,7 @@ Taslak. Onaylanınca kesinleşir, sonuca bakıp değiştirilmez.
 Bilinen sınırlar:
 
 - Sahnenin yalnız termal görüntüsü var. Etiketleyenin de göremediği insan kayıtta yoktur; gerçek fark ölçtüğümüzden büyük olabilir.
+- Etiketler tam değil. Örneğin 30 Ağustos 2020, 02.48 klibinde uzaktaki bir grup insan görünüyor ama etiketlenmemiş. Model onları bulursa yanlış alarm sayılır.
 - Bütün mevsimler birlikte ölçülür. Kör saat yazın ve kışın farklıysa fark olduğundan küçük çıkar.
 - Kapı temkinlidir: gerçek fark 10 puanı az aşıyorsa büyük olasılıkla geçmez.
 

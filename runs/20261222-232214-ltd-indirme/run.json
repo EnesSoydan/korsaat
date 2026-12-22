@@ -1,0 +1,64 @@
+{
+  "name": "ltd-indirme",
+  "gate": null,
+  "params": {
+    "frames_per_hour": 1290
+  },
+  "seed": null,
+  "metrics": {
+    "labelled_days": 181.0,
+    "labelled_clips": 3366.0,
+    "labelled_frames": 373149.0,
+    "labelled_people": 2474456.0,
+    "chosen_days": 181.0,
+    "chosen_clips": 3357.0,
+    "chosen_frames": 30960.0,
+    "chosen_people": 182161.0,
+    "sparsest_hour": 4.0,
+    "sparsest_hour_days": 41.0,
+    "group_a_days": 91.0,
+    "group_b_days": 90.0
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/Train.json",
+      "bytes": 1007584332,
+      "sha256": "9a197d91cb2f86a4ddede6abaab1ceeeb07b1b53fa3e649350fd283e7d403096"
+    },
+    {
+      "path": "./data/ltdv2/Valid.json",
+      "bytes": 133998185,
+      "sha256": "69dcb2841a429819ecec642848fb9c8cbccdb6314177bf2411fa5d0152acb9fa"
+    },
+    {
+      "path": "./data/weights/yolo26n.pt",
+      "bytes": 5544453,
+      "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+    },
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 4969591,
+      "sha256": "62392f9030ba58874f280dc0211c926eac1a4a0edc2025ae15dc0dda56db1f66"
+    }
+  ],
+  "started_at": "2026-12-22T23:22:14+00:00",
+  "command": "scripts/download.py",
+  "code": {
+    "commit": "ed0340584c91",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 486.7,
+  "status": "ok"
+}

@@ -4,7 +4,11 @@ Sabit bir güvenlik kamerasının hangi noktada ve hangi saatte insan kaçırdı
 
 Kameralar [yürüyüş testiyle](https://www.farsight.co.uk/blog/the-walk-test-why-cctv-testing-matters/) devreye alınıyor: biri sahada yürür, alarm gelir mi diye bakılır. Bu test tek saatin ve tek havanın sonucudur; öğlen testi geçen kamera akşam kör olabilir. KörSaat aynı testi her nokta ve her saat için, kameranın kendi görüntüsüne yerleştirilen insan görüntüleriyle yapmayı hedefliyor.
 
-Proje başlangıç aşamasında, henüz ölçülmüş sonuç yok. Yapılacaklar [PLAN.md](PLAN.md), sistemlerin tasarımı [docs/tasarim.md](docs/tasarim.md) dosyasında.
+Proje başlangıç aşamasında, henüz ölçülmüş sonuç yok.
+
+- [docs/gunluk.md](docs/gunluk.md): şimdiye kadar ne yaptık, nerede takıldık, nasıl çözdük
+- [PLAN.md](PLAN.md): yapılacaklar
+- [docs/tasarim.md](docs/tasarim.md): sistemlerin tasarımı, veri ve ölçüm kuralları
 
 ## Kurulum
 
