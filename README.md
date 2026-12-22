@@ -20,7 +20,7 @@ uv run pytest
 
 | Yol | İçinde ne var |
 |---|---|
-| `src/korsaat/` | Kod. `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `src/korsaat/` | Kod. `recall.py` saat başına yakalama, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
 | `kapi.toml` | Sonraki faza geçmek için sağlanması gereken sayılar |
 | `runs/` | Her ölçümün kaydı; git'e yalnız `run.json` girer |
 | `data/` | Veri setleri; git'e girmez |

@@ -1,0 +1,77 @@
+import numpy as np
+import pytest
+
+from korsaat.recall import found_people, hour_gap, rate_by_hour
+
+PERSON = [100, 100, 108, 120]  # LTDv2'de uzaktaki bir insan bu kadar: 8x20 piksel
+SMALL, LARGE = 0, 1
+
+
+def record(chance, days=80, per_hour=6, small_share=None, seed=0):
+    """Her gün, her saat birkaç insan geçiren yapay kayıt.
+
+    `chance(hour, size)` bulunma olasılığını, `small_share(hour)` uzaktan geçenlerin payını verir.
+    """
+    rng = np.random.default_rng(seed)
+    day, hour, _ = (axis.ravel() for axis in np.indices((days, 24, per_hour)))
+    share = 0.5 if small_share is None else small_share(hour)
+    size = np.where(rng.random(day.size) < share, SMALL, LARGE)
+    return day, hour, size, rng.random(day.size) < chance(hour, size)
+
+
+def test_person_is_found_only_by_a_well_placed_box():
+    one_pixel_off, half_a_body_off = [101, 100, 109, 120], [104, 100, 112, 120]
+    assert found_people([PERSON], [one_pixel_off], [0.9]).tolist() == [True]
+    assert found_people([PERSON], [half_a_body_off], [0.9]).tolist() == [False]
+
+
+def test_each_box_finds_one_person():
+    neighbour = [102, 100, 110, 120]
+    closer_to_person = [100, 100, 109, 120]
+    people = [PERSON, neighbour]
+    assert found_people(people, [PERSON], [0.9]).tolist() == [True, False]
+    assert found_people(people, [PERSON, closer_to_person], [0.9, 0.8]).tolist() == [True, True]
+
+
+def test_empty_frames():
+    assert found_people([PERSON], [], []).tolist() == [False]
+    assert found_people([], [PERSON], [0.9]).size == 0
+
+
+def test_equal_hours_rarely_look_different(monkeypatch):
+    monkeypatch.setattr("korsaat.stats.RESAMPLES", 1000)
+    false_claims = 0
+    for seed in range(60):
+        equal_hours = record(lambda hour, size: 0.7, days=40, per_hour=3, seed=seed)
+        false_claims += hour_gap(*equal_hours).gap.low > 0
+    assert false_claims <= 8  # 60 kayıtta %5'in beklenen karşılığı 3
+
+
+def test_real_drop_is_found_at_the_right_hour():
+    result = hour_gap(*record(lambda hour, size: np.where(hour == 15, 0.5, 0.9)))
+    assert result.worst == 15
+    assert 0.3 < result.gap.low < 0.4 < result.gap.high
+
+
+def test_distant_people_do_not_make_an_hour_look_bad():
+    day, hour, size, found = record(
+        lambda hour, size: np.where(size == SMALL, 0.4, 0.9),
+        small_share=lambda hour: np.where(hour == 14, 0.9, 0.3),
+    )
+    ignoring_size = hour_gap(day, hour, np.zeros_like(size), found)
+    assert ignoring_size.worst == 14
+    assert ignoring_size.gap.low > 0.2
+    assert hour_gap(day, hour, size, found).gap.low <= 0
+
+
+def test_hours_seen_on_few_days_are_left_out():
+    day, hour, size, found = record(lambda hour, size: np.where(hour == 3, 0.0, 0.8))
+    keep = (hour != 3) | (day < 5)
+    kept = day[keep], hour[keep], size[keep], found[keep]
+    assert set(rate_by_hour(*kept)) == set(range(24)) - {3}
+    assert hour_gap(*kept).worst != 3
+
+
+def test_too_little_data_is_refused():
+    with pytest.raises(ValueError, match="iki saat yok"):
+        hour_gap(*record(lambda hour, size: 0.8, days=8))
