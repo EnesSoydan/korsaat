@@ -1,0 +1,171 @@
+"""LTDv2 veri seti: etiketleri okur, kare seçer, seçilen kareleri indirir.
+
+Kareler 48 GB'lık tek bir zip'te duruyor. Zip'in sonunda, hangi karenin hangi baytta başladığını
+yazan bir dizin var. Önce yalnız o dizin okunur, sonra seçilen karelerin baytları istenir.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import struct
+import zipfile
+import zlib
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import numpy as np
+import requests
+from numpy.typing import ArrayLike
+from requests.adapters import HTTPAdapter, Retry
+
+PERSON = 1  # etiket dosyasındaki sınıf numarası
+NAME = re.compile(r"frames/(\d{8})/clip_\d+_(\d\d)\d\d/image_\d{4}\.jpg")
+CONNECTIONS = 32  # sunucu yarım saniyede yanıt veriyor; hızı aynı anda soran sayısı belirliyor
+
+
+class Labels(NamedTuple):
+    """Kareler ve içlerindeki insanlar. Kareler klip klip, klip içinde saniye sırasındadır."""
+
+    names: np.ndarray  # frames/20200514/clip_22_2307/image_0015.jpg
+    days: np.ndarray  # 20200514
+    hours: np.ndarray  # 23
+    person_frame: np.ndarray  # her insanın hangi karede olduğu
+    boxes: np.ndarray  # her insanın kutusu: x, y, en, boy
+
+    def only(self, frames: np.ndarray) -> Labels:
+        """Yalnız verilen kareleri ve içlerindeki insanları bırakır."""
+        place = np.full(len(self.names), -1)
+        place[frames] = np.arange(len(frames))
+        person_frame = place[self.person_frame]
+        kept = person_frame >= 0
+        return Labels(
+            self.names[frames],
+            self.days[frames],
+            self.hours[frames],
+            person_frame[kept],
+            self.boxes[kept],
+        )
+
+
+def read_labels(paths: Iterable[Path]) -> Labels:
+    """Etiket dosyalarını birleştirir. Yalnız insanlar alınır; eni veya boyu sıfır kutu atılır."""
+    people: dict[str, list[list[float]]] = {}
+    for path in paths:
+        content = json.loads(path.read_text(encoding="utf-8"))
+        names = {image["id"]: image["file_name"] for image in content["images"]}
+        people |= {name: [] for name in names.values()}
+        for label in content["annotations"]:
+            if label["category_id"] == PERSON and min(label["bbox"][2:]) > 0:
+                people[names[label["image_id"]]].append(label["bbox"])
+
+    ordered = sorted(people)
+    parsed = [NAME.fullmatch(name) for name in ordered]
+    if None in parsed:  # ad aynı zamanda diske yazılacak yol; tanınmayan bir yola yazılmaz
+        raise ValueError(f"Beklenmeyen kare adı: {ordered[parsed.index(None)]}")
+    return Labels(
+        names=np.array(ordered),
+        days=np.array([match[1] for match in parsed]),
+        hours=np.array([int(match[2]) for match in parsed]),
+        person_frame=np.repeat(np.arange(len(ordered)), [len(people[name]) for name in ordered]),
+        boxes=np.array([box for name in ordered for box in people[name]], float).reshape(-1, 4),
+    )
+
+
+def choose_frames(hours: ArrayLike, per_hour: int) -> np.ndarray:
+    """Her saatten eşit sayıda kare seçer.
+
+    Kareler klip klip dizili olduğu için eşit aralıkla almak, saatin bütün kliplerine pay verir ve
+    neredeyse aynı olan komşu kareleri atlar.
+    """
+    hours = np.asarray(hours)
+    chosen = []
+    for hour in np.unique(hours):
+        here = np.flatnonzero(hours == hour)
+        steps = np.linspace(0, len(here) - 1, min(per_hour, len(here)))
+        chosen.append(here[steps.round().astype(int)])
+    return np.sort(np.concatenate(chosen))
+
+
+def split_days(days: ArrayLike) -> np.ndarray:
+    """Günleri sırayla A ve B grubuna dağıtır; böylece iki grup da her mevsimi görür."""
+    _, order = np.unique(np.asarray(days), return_inverse=True)
+    return np.where(order % 2 == 0, "A", "B")
+
+
+class RemoteFile(io.RawIOBase):
+    """İnternetteki bir dosya. Ondan okundukça yalnız istenen baytlar iner."""
+
+    def __init__(self, url: str) -> None:
+        self.session = requests.Session()
+        retry = Retry(total=6, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])
+        self.session.mount("https://", HTTPAdapter(pool_maxsize=CONNECTIONS, max_retries=retry))
+        first_byte = {"Range": "bytes=0-0"}
+        with self.session.get(url, headers=first_byte, stream=True, timeout=60) as answer:
+            answer.raise_for_status()
+            self.url = answer.url  # yönlendirmenin vardığı adres; her istekte yeniden sorulmaz
+            self.size = int(answer.headers["Content-Range"].rsplit("/", 1)[1])
+        self.position = 0
+
+    def bytes_at(self, start: int, length: int) -> bytes:
+        asked = {"Range": f"bytes={start}-{start + length - 1}"}
+        with self.session.get(self.url, headers=asked, stream=True, timeout=60) as answer:
+            if answer.status_code != 206:  # sunucu aralığı tanımazsa dosyanın tamamı inmesin
+                raise OSError(f"Sunucu istenen baytları vermedi, durum kodu {answer.status_code}.")
+            return answer.content
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        start = {io.SEEK_SET: 0, io.SEEK_CUR: self.position, io.SEEK_END: self.size}[whence]
+        self.position = start + offset
+        return self.position
+
+    def readinto(self, buffer: Any) -> int:
+        length = max(0, min(len(buffer), self.size - self.position))
+        if length:
+            buffer[:length] = self.bytes_at(self.position, length)
+        self.position += length
+        return length
+
+
+def fetch_frames(remote: RemoteFile, names: Iterable[str], folder: Path) -> None:
+    """Seçilen kareleri zip'in içinden indirir. Yarıda kalırsa yeniden çağır; inenler atlanır."""
+    missing = [name for name in names if not (folder / name).exists()]
+    if not missing:
+        return
+    with zipfile.ZipFile(remote) as archive:
+        members = [archive.getinfo(name) for name in missing]
+
+    def save(member: zipfile.ZipInfo) -> None:
+        target = folder / member.filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = target.with_suffix(".part")  # yarım kalan dosya tam sanılmasın
+        part.write_bytes(_member_bytes(remote, member))
+        part.replace(target)
+
+    with ThreadPoolExecutor(CONNECTIONS) as pool:
+        for done, _ in enumerate(pool.map(save, members), start=1):
+            if done % 5000 == 0 or done == len(members):
+                print(f"{done}/{len(members)} kare indi", flush=True)
+
+
+def _member_bytes(remote: RemoteFile, member: zipfile.ZipInfo) -> bytes:
+    """Zip'teki tek bir dosyayı indirir, açar ve bozulmadığını denetler."""
+    # Dosyanın önünde 30 baytlık başlık, dosyanın adı ve kısa bir ek alan durur. Ek alanın boyu
+    # dizinde yazmadığı için biraz fazla istenir, gerçek boy başlıktan okunur.
+    before = 30 + len(member.filename) + 300
+    block = remote.bytes_at(member.header_offset, before + member.compress_size)
+    name_length, extra_length = struct.unpack_from("<HH", block, 26)
+    start = 30 + name_length + extra_length
+    content = zlib.decompress(block[start : start + member.compress_size], -zlib.MAX_WBITS)
+    if zlib.crc32(content) != member.CRC:
+        raise OSError(f"{member.filename} bozuk indi.")
+    return content

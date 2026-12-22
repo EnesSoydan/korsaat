@@ -2,7 +2,7 @@ name: Kontrol
 
 on:
   push:
-    branches: [main]
+    branches: [main, "faz-*"]
   pull_request:
 
 permissions:

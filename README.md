@@ -14,13 +14,15 @@ Proje başlangıç aşamasında, henüz ölçülmüş sonuç yok. Yapılacaklar 
 uv sync                  # kod ve testler
 uv sync --extra train    # PyTorch (CUDA 12.8) ve Ultralytics, birkaç GB
 uv run pytest
+uv run scripts/download.py   # veri, yaklaşık 2,7 GB
 ```
 
 ## Klasörler
 
 | Yol | İçinde ne var |
 |---|---|
-| `src/korsaat/` | Kod. `recall.py` saat başına yakalama, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `src/korsaat/` | Kod. `ltd.py` veri seti, `recall.py` saat başına yakalama, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `scripts/` | Çalıştırılan betikler. `download.py` veriyi indirir |
 | `kapi.toml` | Sonraki faza geçmek için sağlanması gereken sayılar |
 | `runs/` | Her ölçümün kaydı; git'e yalnız `run.json` girer |
 | `data/` | Veri setleri; git'e girmez |

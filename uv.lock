@@ -235,6 +235,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
+    { name = "requests" },
     { name = "scipy" },
 ]
 
@@ -254,6 +255,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=2.3" },
+    { name = "requests", specifier = ">=2.32" },
     { name = "scipy", specifier = ">=1.17" },
     { name = "torch", marker = "extra == 'train'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torchvision", marker = "extra == 'train'", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu128" },

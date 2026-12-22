@@ -1,0 +1,110 @@
+import json
+import zipfile
+
+import numpy as np
+import pytest
+
+from korsaat.ltd import RemoteFile, choose_frames, fetch_frames, read_labels, split_days
+
+
+class LocalFile(RemoteFile):
+    """Sunucu yerine diskteki dosyadan okur ve kaç bayt istendiğini sayar."""
+
+    def __init__(self, path):
+        self.path, self.size = path, path.stat().st_size
+        self.position = self.served = 0
+
+    def bytes_at(self, start, length):
+        self.served += length
+        with self.path.open("rb") as file:
+            file.seek(start)
+            return file.read(length)
+
+
+def frame_name(second, day="20200514", clip="clip_22_2307"):
+    return f"frames/{day}/{clip}/image_{second:04d}.jpg"
+
+
+def write_labels(path, names, labels):
+    images = [{"id": number, "file_name": name} for number, name in enumerate(names)]
+    notes = [{"image_id": i, "category_id": kind, "bbox": box} for i, kind, box in labels]
+    path.write_text(json.dumps({"images": images, "annotations": notes}), encoding="utf-8")
+
+
+def test_only_real_people_are_read(tmp_path):
+    person, vehicle, flat = [10, 20, 8, 20], [50, 60, 40, 30], [10, 20, 0, 20]
+    write_labels(tmp_path / "a.json", [frame_name(7)], [(0, 1, person), (0, 4, vehicle)])
+    write_labels(tmp_path / "b.json", [frame_name(3, clip="clip_4_0152")], [(0, 1, flat)])
+    labels = read_labels([tmp_path / "a.json", tmp_path / "b.json"])
+    assert labels.days.tolist() == ["20200514", "20200514"]
+    assert labels.hours.tolist() == [23, 1]
+    assert labels.person_frame.tolist() == [0]
+    assert labels.boxes.tolist() == [person]
+
+
+def test_a_name_outside_the_data_folder_is_refused(tmp_path):
+    write_labels(tmp_path / "a.json", ["frames/../../notes.txt"], [])
+    with pytest.raises(ValueError, match="Beklenmeyen"):
+        read_labels([tmp_path / "a.json"])
+
+
+def test_people_stay_with_their_frame(tmp_path):
+    boxes = [[second, 0, 8, 20] for second in range(5)]
+    labels = [(second, 1, box) for second, box in enumerate(boxes)]
+    write_labels(tmp_path / "a.json", [frame_name(second) for second in range(5)], labels)
+    kept = read_labels([tmp_path / "a.json"]).only(np.array([1, 4]))
+    assert kept.names.tolist() == [frame_name(1), frame_name(4)]
+    assert kept.person_frame.tolist() == [0, 1]
+    assert kept.boxes.tolist() == [boxes[1], boxes[4]]
+
+
+def test_quiet_and_busy_hours_get_the_same_share():
+    clip = np.repeat(np.arange(30), 120)  # 30 klip, her biri 120 kare
+    hours = np.where(clip < 5, 4, 15)  # 5 klip gece, 25 klip öğleden sonra
+    chosen = choose_frames(hours, per_hour=100)
+    assert np.bincount(hours[chosen])[[4, 15]].tolist() == [100, 100]
+    assert set(clip[chosen]) == set(range(30))
+    assert np.diff(chosen[hours[chosen] == 4]).min() > 1  # art arda iki saniye alınmaz
+
+
+def test_neighbouring_days_go_to_different_groups():
+    days = ["20200516", "20200514", "20200515", "20200514", "20210101"]
+    assert split_days(days).tolist() == ["A", "A", "B", "A", "B"]
+
+
+@pytest.fixture
+def archive(tmp_path):
+    """İçinde 50 kare olan bir zip ve karelerin asıl içeriği."""
+    rng = np.random.default_rng(0)
+    pictures = {frame_name(second): rng.bytes(20_000) for second in range(50)}
+    path = tmp_path / "frames.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as target:
+        for name, picture in pictures.items():
+            target.writestr(name, picture)
+    return path, pictures
+
+
+def test_only_the_chosen_frames_are_downloaded(archive, tmp_path):
+    path, pictures = archive
+    chosen = [frame_name(second) for second in range(0, 50, 10)]
+    remote = LocalFile(path)
+    fetch_frames(remote, chosen, tmp_path)
+    saved = {
+        file.relative_to(tmp_path).as_posix(): file.read_bytes() for file in tmp_path.rglob("*.jpg")
+    }
+    assert saved == {name: pictures[name] for name in chosen}
+    assert remote.served < remote.size / 5
+
+    served = remote.served
+    fetch_frames(remote, chosen, tmp_path)
+    assert remote.served == served  # inenler ikinci kez istenmez
+
+
+def test_damaged_frame_is_refused(archive, tmp_path):
+    path, _ = archive
+    content = bytearray(path.read_bytes())
+    content[10_000] ^= 1  # ilk karenin ortasında tek bir bit değişsin
+    path.write_bytes(content)
+    with pytest.raises(OSError, match="bozuk"):
+        fetch_frames(LocalFile(path), [frame_name(0)], tmp_path)
+    assert not list(tmp_path.rglob("*.jpg"))
