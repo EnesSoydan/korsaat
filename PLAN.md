@@ -6,18 +6,21 @@ Kapıların sayısal hâli [kapi.toml](kapi.toml) dosyasında. Bir fazın kapıs
 
 **Soru:** Aynı kameranın yakalama oranı saatten saate gerçekten değişiyor mu?
 
-- [ ] Ultralytics varsayılan olarak kullanım istatistiği gönderiyor; kapat: `uv run yolo settings sync=False`
-- [ ] LTD'yi indir, `data/ltd/` altına aç. Boyutu bilinmiyor; indirmeden önce Kaggle sayfasından bak.
-- [ ] Eğitim ve ölçüm günlerini ayır. Aynı gün iki tarafta birden olmasın.
-- [ ] Hazır YOLO'yu eğitim günlerinde tek sınıfla (insan) eğit. Kareleri bütün saatlerden dengeli seç; yoksa gece düşüşü kameranın değil eğitimin kusuru olur.
-- [ ] Ölçüm günlerinde saat başına yakalama oranını aralığıyla çiz. Gece az insan geçer; geniş aralığı kötü kamera sanma.
-- [ ] En iyi ve en kötü saati ölçüm günlerinin yarısında seç, farkı öteki yarısında ölç. Aynı günlerde hem seçip hem ölçersen fark her zaman büyük çıkar.
+Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#veri) dosyasında.
+
+- [x] Saat başına yakalama oranını ve saatler arasındaki farkı hesaplayan kodu yaz, yapay kayıtta sına (`recall.py`).
+- [ ] LTDv2'nin etiketlerini ve zip dizinini indir (1,3 GB). Her saatte kaç gün ve kaç insan olduğunu çıkar.
+- [ ] Bu sayılarla kapının kaç puanlık farkı görebildiğini hesapla. Eşik değişecekse model eğitilmeden değişsin.
+- [ ] Günlerin iki grubunu ve kare listesini yaz, kareleri indir (en çok 31 bin kare, 1,4 GB).
+- [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit. Ultralytics kullanım istatistiği göndermesin: betik `YOLO_OFFLINE=true` ile başlasın.
+- [ ] Saat başına yakalama oranını aralığıyla, yanlış alarmı da yanında çiz. Gece az insan geçer; geniş aralığı kötü kamera sanma.
+- [ ] En iyi ve en kötü saat arasındaki farkı ölç, kapı kaydını yaz.
 
 **Bitti koşulu:** Farkın %95 alt sınırı en az 10 puan. Eğri düz çıkarsa fikir zayıftır; proje durur, sonuç yazılır.
 
 ## Faz 1: ilk sürüm
 
-Kapsam: LTD ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
+Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 
 - [ ] Zemin homografisi: görüntüdeki nokta zeminde kaç metre uzakta?
 - [ ] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir.

@@ -16,7 +16,7 @@
 
 ## 3. Hedef fabrikası
 
-- **Kurulum:** RGB için Unity'den insan görüntüleri. Termal için insan ile zemin arasındaki kontrast LTD'den sıcaklık, nem, güneş ve saate bağlı regresyonla öğrenilir. Bulanıklık ve gürültü [NRTK](https://github.com/Kitware/nrtk) ile eklenir.
+- **Kurulum:** RGB için Unity'den insan görüntüleri. Termal için insan ile zemin arasındaki kontrast LTDv2'den sıcaklık, nem, güneş ve saate bağlı regresyonla öğrenilir. Bulanıklık ve gürültü [NRTK](https://github.com/Kitware/nrtk) ile eklenir.
 - **Zorluk:** Dedektör insanı değil yapıştırma izini görebilir. O zaman sonuç olduğundan iyi çıkar.
 - **Çözüm:** Kontrol deneyi: gerçek kişiyi kesip aynı yere geri yapıştır. Oran değişiyorsa kusur yapıştırmadadır. Ham, Poisson ve ileride difüzyon ile LoRA birleştirmeyi karşılaştır.
 
@@ -52,7 +52,32 @@
 
 ## Veri
 
-[LTD](https://vap.aau.dk/ltd/) aynı termal sahneyi 188 gün izliyor: 1.689 klip, 1,07 milyon etiketli kare, 6,87 milyon kutu, hava verisi. Lisansı CC BY 4.0, kaynak göstermek şart. [Kaggle'dan](https://www.kaggle.com/datasets/ivannikolov/longterm-thermal-drift-dataset) iniyor.
+[LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Danimarka'da bir limanı sekiz ay izleyen sabit termal kameranın kareleri. Her kare için insan ve araç kutuları ile hava verisi var. Klipler iki dakikalık, kareler 384×288 piksel; uzaktaki insan 8×20 piksel kadar.
+
+- **Lisans:** CC BY-NC 4.0. Kaynak göstermek şart, ticari kullanım yasak. Kaynak: Parola ve ark., 2025, [LTDv2](https://doi.org/10.36227/techrxiv.175339329.95323969/v1).
+- **İndirilecek kısım:** Tamamı 49 GB. Bize etiketler (1,14 GB), zip'in dizini (0,14 GB) ve en çok 31 bin kare (yaklaşık 1,4 GB) yetiyor. Kareler, zip'in tamamı inmeden tek tek çekilebiliyor.
+- **Etiketler:** Train ve Valid dosyalarınınki açık. Test etiketleri yayımlanmamış, o dosyayı kullanmıyoruz.
+- **Karıştırma:** [Kaggle'daki LTD](https://www.kaggle.com/datasets/ivannikolov/longterm-thermal-drift-dataset) eski sürüm. Lisansı CC BY 4.0, ama içinde yalnız 900 kadar etiketli kare var.
+
+## İlk ölçümün kuralları
+
+Taslak. Onaylanınca kesinleşir, sonuca bakıp değiştirilmez.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Gün | Günler ikiye bölünür, iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden kullanmıyoruz |
+| Eğitim kareleri | İnsanlı kareler saatlere olabildiğince eşit dağıtılır | Gece az insan geçer. Model geceyi az görürse düşüş kameranın değil eğitimin kusuru olur |
+| Bulundu sayma | Güven eşiği her saatte 0,25. Tahmin, etiketle en az 0,5 IoU ile örtüşür ve tek insanı karşılar | Eşik saate göre seçilirse saatler karşılaştırılamaz |
+| Uzaklık | İnsanlar kutu boyuna göre üç gruba ayrılır, gruplar her saatte aynı ağırlıkla sayılır | Uzaktan geçenin çok olduğu saat haksız yere kötü görünür |
+| Kalabalık | Kutusunun %10'undan fazlası başka bir insanınkiyle örtüşen, kapı ölçümüne girmez; ayrı raporlanır | Kalabalıktan doğan kayıp ısıdan doğmuş gibi görünmesin |
+| Saat farkı | Günler yeniden çekilir; aralık bütün saat çiftlerinde aynı anda geçerli olacak kadar geniş tutulur | 24 saatin 276 çifti var. Saatler eşit olsa bile birinde şans eseri büyük fark çıkar |
+| Yanlış alarm | Saat başına ayrıca yazılır | Her yere kutu çizen model de çok insan bulur |
+
+Bilinen sınırlar:
+
+- Sahnenin yalnız termal görüntüsü var. Etiketleyenin de göremediği insan kayıtta yoktur; gerçek fark ölçtüğümüzden büyük olabilir.
+- Bütün mevsimler birlikte ölçülür. Kör saat yazın ve kışın farklıysa fark olduğundan küçük çıkar.
+- Kapı temkinlidir: gerçek fark 10 puanı az aşıyorsa büyük olasılıkla geçmez.
 
 ## Yakın işler
 
@@ -68,7 +93,8 @@ Bu projenin farkı: saat ekseni, termal kontrast, güven aralığı ve INT8 kayb
 | Risk | Ne yapıyoruz |
 |---|---|
 | Sentetik sonuç sahada tutmaz | Doğrulama en başta. Gerçek yürüyüşle karşılaştırmadan "ürün" demiyoruz |
-| Tek sahneye uyar | LTD tek kameradan geliyor. İkinci sahneyi kendimiz çekiyoruz, iddia iki sahneyle sınırlı |
+| Tek sahneye uyar | LTDv2 tek kameradan geliyor. İkinci sahneyi kendimiz çekiyoruz, iddia iki sahneyle sınırlı |
 | KVKK | Yüz ve plaka içeren görüntü yerelde işlenir, yalnız kişisiz arka plan saklanır, çekim için izin alınır |
-| Lisans | Ultralytics AGPL-3.0. Kapalı bir ürün olacaksa ticari lisans veya başka bir dedektör gerekir |
+| Kodun lisansı | Ultralytics AGPL-3.0. Kapalı bir ürün olacaksa ticari lisans veya başka bir dedektör gerekir |
+| Verinin lisansı | LTDv2 ticari kullanıma kapalı. Araştırma ve portföy için kullanıyoruz; satılacak bir ürünün modeli başka veriyle eğitilmeli |
 | Kapsam şişer | İlk sürüm dört sistemle sınırlı |
