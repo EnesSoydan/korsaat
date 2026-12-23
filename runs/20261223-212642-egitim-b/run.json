@@ -1,0 +1,93 @@
+{
+  "name": "egitim-b",
+  "gate": null,
+  "params": {
+    "group": "B",
+    "epochs": 30,
+    "imgsz": 640,
+    "batch": 32,
+    "workers": 4,
+    "seed": 0,
+    "optimizer": "AdamW",
+    "lr0": 0.002,
+    "momentum": 0.9,
+    "warmup_bias_lr": 0.0
+  },
+  "seed": 0,
+  "metrics": {
+    "train_days": 81.0,
+    "train_frames": 13841.0,
+    "train_frames_with_repeats": 16272.0,
+    "validation_days": 9.0,
+    "validation_frames": 1451.0,
+    "fewest_people_hour": 4.0,
+    "fewest_people": 1153.0,
+    "most_people_hour": 16.0,
+    "most_people": 7476.0,
+    "best_round": 26.0,
+    "validation_recall": 0.69804,
+    "validation_precision": 0.81682,
+    "round_1_score": 0.3175,
+    "round_2_score": 0.33034,
+    "round_3_score": 0.33545,
+    "round_4_score": 0.35143,
+    "round_5_score": 0.34452,
+    "round_6_score": 0.36486,
+    "round_7_score": 0.36076,
+    "round_8_score": 0.36399,
+    "round_9_score": 0.37021,
+    "round_10_score": 0.36234,
+    "round_11_score": 0.37515,
+    "round_12_score": 0.37482,
+    "round_13_score": 0.37966,
+    "round_14_score": 0.38293,
+    "round_15_score": 0.3753,
+    "round_16_score": 0.38209,
+    "round_17_score": 0.382,
+    "round_18_score": 0.38446,
+    "round_19_score": 0.38402,
+    "round_20_score": 0.38638,
+    "round_21_score": 0.38297,
+    "round_22_score": 0.3852,
+    "round_23_score": 0.38563,
+    "round_24_score": 0.38604,
+    "round_25_score": 0.38782,
+    "round_26_score": 0.38879,
+    "round_27_score": 0.38638,
+    "round_28_score": 0.38727,
+    "round_29_score": 0.38541,
+    "round_30_score": 0.3848
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/weights/yolo26n.pt",
+      "bytes": 5544453,
+      "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+    }
+  ],
+  "started_at": "2026-12-23T21:26:42+00:00",
+  "command": "scripts/train.py B",
+  "code": {
+    "commit": "7226be7f67fd",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 4680.9,
+  "status": "ok"
+}
