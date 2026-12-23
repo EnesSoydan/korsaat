@@ -63,7 +63,53 @@ Kapı, saatler arasındaki farkın alt ucu en az 10 puan olsun diyor. Elimizdeki
 
 **Ne karar verdik?** Eşiği değiştirmedik, 10 puanda kaldı. Kapı küçük farkları kaçırabilir, ama olmayan bir farka "var" demesi çok zor. Zayıf bir etkinin üstüne koca bir ürün kurmaktansa bunu tercih ediyoruz.
 
+## 24 Aralık 2026: iki modeli eğittik
+
+A modeli yalnız A günlerini, B modeli yalnız B günlerini gördü. İkisi de aynı hazır YOLO26n'den başladı ve aynı ayarlarla 30 tur eğitildi. İki eğitim ekran kartında toplam 2 saat 42 dakika sürdü.
+
+**Sağlıklı bitti mi?** Evet. İkisinde de en iyi tur 26. oldu, puan 20. turdan sonra neredeyse düzleşti. Daha uzun eğitmek pek bir şey kazandırmazdı.
+
+**Bir model, ölçeceği günü eğitimde gördü mü?** Hayır. Eğitime verilen dosya listelerini ayrıca denetledik, iki modelin gördüğü ortak gün yok. Kayıtlar: [A](../runs/20261223-200248-egitim-a/run.json), [B](../runs/20261223-212642-egitim-b/run.json).
+
+| Sorun | Çözüm |
+|---|---|
+| Ultralytics eğitim yöntemini toplam adım sayısına bakıp kendi seçiyor. İki grubun kare sayısı farklı, iki modele ayrı yöntem verebilirdi | Yöntemi ve ayarlarını elle yazdık, ikisinde de aynı |
+| En iyi turu öteki grubun günleriyle seçseydik model sınav sorularını önceden görmüş olurdu | Her model bu iş için kendi günlerinden onda birini ayırdı |
+| Model her saatten eşit sayıda kare görüyor, ama gece az insan geçtiği için gece insanını daha az görüyor | Düzeltemedik, eğitimden önce bilinen sınır olarak yazdık. Gece kötü çıkarsa ısıya bağlamadan önce bunu denetleyeceğiz |
+| Ölçüm kayıtlarında bilgisayardaki kullanıcı adı görünebiliyordu | Kaydı yazan kod adı her yazılışta gizliyor, üç projede de düzelttik |
+| Ölçüm kodu yanlış olsaydı bunu gerçek sonuca bakarak anlayamazdık | Önce cevabını bildiğimiz uydurma tahminlerle sınadık. Kodu altı yerinden bilerek bozduk, testler altısını da yakaladı |
+
+## 24 Aralık 2026: ölçtük, kapı geçilmedi
+
+![Saat saat bulunan insanların yüzdesi ve yanlış alarm sayısı](saatler.png)
+
+**Ne çıktı?** Saatler arasında fark var, ama en az 10 puan olduğunu gösteremedik. Farkı en kesin olan iki saat 22 ile 09; aralarında 8,8 puan var [1,7, 15,9]. Kapı alt ucun en az 10 olmasını istiyordu. Kayıt: [run.json](../runs/20261223-224701-saatler/run.json).
+
+**Grafikte 06 ile 18 birbirinden daha uzak, neden 22 ile 09?** 18'in aralığı geniş, değerine daha az güveniyoruz. Kapı en uçtaki iki noktayı değil, farkından en emin olduğumuz iki saati seçiyor.
+
+**Bu "fark yok" demek mi?** Hayır, "yeterince büyük olduğunu kanıtlayamadık" demek. Bu veriyle 10-12 puanlık bir farkın kapıdan neredeyse hiç geçemeyeceğini eğitimden önce hesaplamış, bunu göze almıştık. Eşiği şimdi indirmek soruyu cevaba uydurmak olurdu.
+
+| İnsanlar | Modelin bulduğu |
+|---|---|
+| Yakın: 24 piksel ve üstü | %94,3 [93,1, 95,3] |
+| Orta: 15-24 piksel | %85,7 [84,1, 87,2] |
+| Uzak: 8-15 piksel | %54,5 [52,1, 56,9] |
+| Kalabalıktakiler, kapının dışında | %56,9 [55,0, 58,8] |
+| 8 pikselden kısalar, kapının dışında | %15,1 [12,9, 17,5] |
+
+Başka ne öğrendik?
+
+- **Uzaklık saatten çok daha belirleyici.** Yakındaki insanla uzaktaki arasında yaklaşık 40 puan var.
+- **Gece kötü çıkmadı.** Modeller eğitimde en az insanı 04 ve 05'te gördü, ama bu iki saat iyi saatler arasında: %82,6 [78,0, 86,8] ve %83,3 [79,0, 87,7]. Yani önceden yazdığımız o kusur, gündüzün daha düşük çıkmasını açıklamıyor.
+- **Yanlış alarm gündüz daha çok.** 100 karede saat 16'da 187 [159, 217], saat 04'te 46 [23, 73]. Ama gündüz karede daha çok insan da var; bu sayı tek başına gündüzün daha kötü olduğunu göstermez.
+- **Nedenini bilmiyoruz.** Gündüz zeminin ısınması olabilir, bunu ölçmedik.
+
+**Sonuca neden güveniyoruz?** Sonucu görmeden önce, projenin hesap kodunu hiç kullanmayan ikinci bir betik yazdık. Aynı tahminlerden aynı oranları buldu. Boy gruplarını inceltmek ya da her uzaklığa ayrı bakmak da kapıyı geçirmiyor; bu denemeler kayda girmedi.
+
+| Sorun | Çözüm |
+|---|---|
+| Grafik 22'ye "en iyi", 09'a "en kötü" diyordu. Oysa en yüksek nokta 06, en düşük nokta 18 | Etiketleri kaldırdık. Grafik artık farkı en kesin olan iki saati söylüyor |
+
 ## Sırada ne var?
 
-1. YOLO'yu iki kez eğitmek. A günleriyle eğitilen model B günlerini, B günleriyle eğitilen model A günlerini ölçecek.
-2. Saat saat yakalama oranını çizmek ve kapıya bakmak.
+Kapı geçilmediği için Faz 1'e başlanmıyor. Önce projenin nasıl süreceğine karar verilecek.

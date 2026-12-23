@@ -61,7 +61,7 @@
 
 ## İlk ölçümün kuralları
 
-Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez.
+Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez. Ne çıktığı [günlükte](gunluk.md) yazıyor.
 
 | Konu | Kural | Neden |
 |---|---|---|

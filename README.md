@@ -2,9 +2,13 @@
 
 Sabit bir güvenlik kamerasının hangi noktada ve hangi saatte insan kaçırdığını, sahaya kimseyi göndermeden haritalayan test aracı.
 
-Kameralar [yürüyüş testiyle](https://www.farsight.co.uk/blog/the-walk-test-why-cctv-testing-matters/) devreye alınıyor: biri sahada yürür, alarm gelir mi diye bakılır. Bu test tek saatin ve tek havanın sonucudur; öğlen testi geçen kamera akşam kör olabilir. KörSaat aynı testi her nokta ve her saat için, kameranın kendi görüntüsüne yerleştirilen insan görüntüleriyle yapmayı hedefliyor.
+Kameralar [yürüyüş testiyle](https://www.farsight.co.uk/blog/the-walk-test-why-cctv-testing-matters/) devreye alınıyor: biri sahada yürür, alarm gelir mi diye bakılır. Bu test tek saatin ve tek havanın sonucudur; başka bir saatte ne olacağını göstermez. KörSaat aynı testi her nokta ve her saat için, kameranın kendi görüntüsüne yerleştirilen insan görüntüleriyle yapmayı hedefliyor.
 
-Proje başlangıç aşamasında, henüz ölçülmüş sonuç yok.
+## Şu anki durum
+
+İlk kapı geçilmedi. Termal bir kameranın 181 günlük kaydında saatler arasında fark var, ama en az 10 puan olduğunu gösteremedik: farkı en kesin olan iki saat arasında 8,8 puan var [1,7, 15,9]. Uzaklık daha belirleyici; model yakındaki insanların %94,3'ünü [93,1, 95,3], uzaktakilerin %54,5'ini [52,1, 56,9] buluyor. Köşeli parantezler %95 güven aralığı.
+
+![Saat saat bulunan insanların yüzdesi ve yanlış alarm sayısı](docs/saatler.png)
 
 - [docs/gunluk.md](docs/gunluk.md): şimdiye kadar ne yaptık, nerede takıldık, nasıl çözdük
 - [PLAN.md](PLAN.md): yapılacaklar

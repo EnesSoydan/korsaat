@@ -13,14 +13,13 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 - [x] Günleri iki gruba ayır, kareleri seç ve indir (`scripts/download.py`).
 - [x] Birkaç piksellik insanlar için karar: boyu 8 pikselden kısa olan kapı ölçümüne girmez, ayrı raporlanır.
 - [x] Bu sayılarla kapının kaç puanlık farkı görebildiğini hesapla (`scripts/gate_power.py`). Eşik 10 puanda kaldı.
-- [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit.
-  - Her saat eğitimde eşit ağırlıkla görülsün; iki grupta saat başına düşen kare sayısı aynı değil.
-  - Ultralytics kullanım istatistiği göndermesin: betik `YOLO_OFFLINE=true` ile başlasın.
-  - Eğitim yöntemi (`optimizer`) elle seçilsin. Otomatik seçim toplam adım sayısına bakıyor; iki grubun kare sayısı farklı olduğu için iki modele ayrı yöntem verebilir.
-- [ ] Saat başına yakalama oranını aralığıyla, yanlış alarmı da yanında çiz. Gece az insan geçer; geniş aralığı kötü kamera sanma.
-- [ ] En iyi ve en kötü saat arasındaki farkı ölç, kapı kaydını yaz.
+- [x] Hazır YOLO'yu tek sınıfla (insan) iki kez, aynı ayarlarla eğit (`scripts/train.py`).
+- [x] En iyi ve en kötü saat arasındaki farkı ölç, kapı kaydını yaz (`scripts/measure.py`).
+- [x] Saat başına yakalama oranını aralığıyla, yanlış alarmı da yanında çiz (`scripts/draw_hours.py`).
 
 **Bitti koşulu:** Farkın %95 alt sınırı en az 10 puan. Eğri düz çıkarsa fikir zayıftır; proje durur, sonuç yazılır.
+
+**Sonuç, 24 Aralık 2026: kapı geçilmedi.** Fark 8,8 puan [1,7, 15,9]; saatler arasında fark var, ama en az 10 puan olduğunu gösteremedik. Faz 1'e başlanmıyor, projenin nasıl süreceğine karar verilecek. Ayrıntısı [günlükte](docs/gunluk.md).
 
 ## Faz 1: ilk sürüm
 
