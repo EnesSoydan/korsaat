@@ -1,0 +1,128 @@
+{
+  "name": "sicaklik-gucu",
+  "gate": null,
+  "params": {
+    "thresholds": {
+      "temperature_gap_low": 0.1,
+      "year_gap": 0.075
+    },
+    "case": [
+      [
+        0.545,
+        0.857,
+        0.943
+      ],
+      [
+        1.29,
+        1.0,
+        2.0
+      ]
+    ],
+    "limits": [
+      1,
+      6,
+      10,
+      15
+    ],
+    "shared": [
+      6,
+      12
+    ],
+    "confidence": 0.975
+  },
+  "seed": 0,
+  "metrics": {
+    "band_0_people": 19599.0,
+    "band_0_days_2020": 0.0,
+    "band_0_days_2021": 67.0,
+    "band_0_sparsest_days": 32.0,
+    "band_1_people": 27123.0,
+    "band_1_days_2020": 11.0,
+    "band_1_days_2021": 82.0,
+    "band_1_sparsest_days": 41.0,
+    "band_2_people": 26549.0,
+    "band_2_days_2020": 34.0,
+    "band_2_days_2021": 56.0,
+    "band_2_sparsest_days": 33.0,
+    "band_3_people": 23613.0,
+    "band_3_days_2020": 67.0,
+    "band_3_days_2021": 19.0,
+    "band_3_sparsest_days": 39.0,
+    "band_4_people": 35824.0,
+    "band_4_days_2020": 61.0,
+    "band_4_days_2021": 3.0,
+    "band_4_sparsest_days": 12.0,
+    "shared_2020_warmer_by": 1.5425400479402889,
+    "gap_0_claim": 0.011,
+    "gap_0_claim_low": 0.0055035941923135875,
+    "gap_0_claim_high": 0.019596628222016514,
+    "gap_0_pass": 0.0,
+    "gap_0_pass_low": 0.0,
+    "gap_0_pass_high": 0.003682083896865671,
+    "gap_0_years_stop": 0.016,
+    "gap_0_years_stop_low": 0.00917231926922208,
+    "gap_0_years_stop_high": 0.02585324908137346,
+    "gap_10_pass": 0.0,
+    "gap_10_pass_low": 0.0,
+    "gap_10_pass_high": 0.018275340355136237,
+    "gap_10_years_stop": 0.03,
+    "gap_10_years_stop_low": 0.011087455672254777,
+    "gap_10_years_stop_high": 0.064150626705027,
+    "gap_15_pass": 0.18,
+    "gap_15_pass_low": 0.12936892834839725,
+    "gap_15_pass_high": 0.24038109688400738,
+    "gap_15_years_stop": 0.055,
+    "gap_15_years_stop_low": 0.02777225455200654,
+    "gap_15_years_stop_high": 0.09627764443391285,
+    "gap_17_5_pass": 0.435,
+    "gap_17_5_pass_low": 0.3652170691696518,
+    "gap_17_5_pass_high": 0.5067387921875272,
+    "gap_17_5_years_stop": 0.07,
+    "gap_17_5_years_stop_low": 0.038795570429562824,
+    "gap_17_5_years_stop_high": 0.11465973353711054,
+    "gap_20_pass": 0.69,
+    "gap_20_pass_low": 0.6209229594796741,
+    "gap_20_pass_high": 0.7533419625582742,
+    "gap_20_years_stop": 0.075,
+    "gap_20_years_stop_low": 0.04258280373709265,
+    "gap_20_years_stop_high": 0.1206842253996613,
+    "gap_25_pass": 0.85,
+    "gap_25_pass_low": 0.7928412963314493,
+    "gap_25_pass_high": 0.8964504764781374,
+    "gap_25_years_stop": 0.145,
+    "gap_25_years_stop_low": 0.09930862255520755,
+    "gap_25_years_stop_high": 0.20156149617317973
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/temperatures.csv",
+      "bytes": 1496839,
+      "sha256": "a66bbd22caf2d20863389073bb2e2a2be10858dbbec165e1ec28c0059f7e6a39"
+    }
+  ],
+  "started_at": "2026-12-23T23:31:04+00:00",
+  "command": "scripts/temperature_power.py",
+  "code": {
+    "commit": "8e4e7c8e76e8",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 89.8,
+  "status": "ok"
+}

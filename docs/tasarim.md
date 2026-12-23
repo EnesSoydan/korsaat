@@ -126,7 +126,7 @@ Kurallar, sıcaklıkla modelin sonucuna birlikte bakılmadan önce yazıldı; so
 | Günün dilimi | İnsanlar uzaklığın yanında günün altışar saatlik dört dilimine göre de eşlenir | Sıcak karelerin çoğu gündüzden geliyor. Eşlenmezse gece-gündüz farkı sıcaklık sanılır |
 | Ağırlık | Uzaklık ve gün dilimi gruplarının ağırlığı her sıcaklık parçasında aynıdır ve beş parçadaki bütün insanlardan hesaplanır | Grafikteki iki ucun farkı, kapıdaki sayının kendisi olur |
 | Güven | Farkın aralığı %97,5 güvenle hesaplanır | Aynı veriye ikinci kez bakılıyor |
-| İki yıl | 6-12 derece arasında 2020 günleri ile 2021 günleri de karşılaştırılır. Fark 7,5 puanı geçerse kapı geçilmemiş sayılır | Soğuk günlerin hepsi 2021'den, sıcak günlerin neredeyse hepsi 2020'den. Arada kamera veya sahne değiştiyse bunu sıcaklık sanabiliriz |
+| İki yıl | 6-12 derece arasında 2020 günleri ile 2021 günleri de karşılaştırılır. Fark 7,5 puanı geçerse kapı geçilmemiş sayılır | En soğuk parçadaki 67 günün hepsi 2021'den, en sıcaktaki 64 günün 61'i 2020'den. Arada kamera veya sahne değiştiyse bunu sıcaklık sanabiliriz |
 
 Bilinen sınırlar:
 
@@ -136,6 +136,24 @@ Bilinen sınırlar:
 - En sıcak parçada gece az gün var, bu yüzden aralığı geniş tutuluyor.
 
 Kapı geçilirse Faz 1'de harita saat yerine sıcaklığa göre kurulur. Geçilmezse KörSaat kapanır, sonucu yazılır.
+
+### İkinci kapı ne kadar küçük bir farkı görür?
+
+Ölçümden önce, ilk kapıdaki yöntemle hesaplandı: günler, sıcaklıklar ve insanlar gerçek, kimin bulunduğu uydurma. Model bu kez günden güne ilk ölçümde görüldüğü kadar oynuyor.
+
+| Gerçek fark | Kapıdan geçme (iki şart birlikte) |
+|---|---|
+| 10 puan | %0 [0, 2] |
+| 15 puan | %18 [13, 24] |
+| 17,5 puan | %43,5 [37, 51] |
+| 20 puan | %69 [62, 75] |
+| 25 puan | %85 [79, 90] |
+
+Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../runs/20261223-233104-sicaklik-gucu/run.json).
+
+- **Kapı 20 puanlık bir farkı on seferin yedisinde görür, 15 puanlığı çoğu zaman kaçırır.** Kapı geçilmezse sonuç "sıcaklığın etkisi yok" diye değil, "10 puandan büyük olduğu kanıtlanamadı" diye yazılır.
+- **Fark yokken boş yere geçmiyor.** 1.000 denemenin hiçbirinde kapı geçilmedi [%0, 0,4]. Yanlışlıkla "fark var" deme payı %1,1 [0,6, 2].
+- **İki yıl şartı bazen gerçek bir farkı da durdurur.** Aynı aralıkta bile 2020 günleri ortalama 1,5 derece daha sıcak, yani sıcaklığın etkisi iki yılın arasına da biraz sızıyor. Gerçek fark 20 puanken denemelerin %7,5 [4, 12] kadarını, 25 puanken %14,5 [10, 20] kadarını bu şart durdurdu. Kameranın değişmiş olma ihtimalini göze almaktansa bunu kabul ettik.
 
 ## Yakın işler
 

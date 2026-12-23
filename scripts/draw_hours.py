@@ -4,6 +4,7 @@ uv run scripts/draw_hours.py
 """
 
 import json
+from collections.abc import Collection
 
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
@@ -12,7 +13,8 @@ from korsaat.recall import HOURS
 from korsaat.runs import ROOT
 
 PICTURE = ROOT / "docs/saatler.png"
-POINT, TEXT, SOFT_TEXT, GRID, BASELINE = "#257de0", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+POINT, QUIET_POINT = "#257de0", "#8c8c8c"
+TEXT, SOFT_TEXT, GRID, BASELINE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
 def main() -> None:
@@ -30,12 +32,12 @@ def main() -> None:
 
     gap, low, high = (percent(numbers[f"hour_gap{end}"]) for end in ("", "_low", "_high"))
     # Kapı en uçtaki iki noktaya değil, farkından en emin olduğu iki saate bakar.
-    best, worst = (f"{numbers[which]:02.0f}" for which in ("best_hour", "worst_hour"))
-    summary = f"Farkı en kesin olan saatler {best} ile {worst}: {gap} puan [{low}, {high}]"
+    best, worst = (int(numbers[which]) for which in ("best_hour", "worst_hour"))
+    summary = f"Farkı en kesin olan saatler {best:02d} ile {worst:02d}: {gap} puan [{low}, {high}]"
     draw(rates, numbers, "hour_{:02d}", f"Bulunan insanların yüzdesi. {summary}")
     rates.set_ylim(0, 100)
-    mark(rates, numbers, best, above=True)
-    mark(rates, numbers, worst, above=False)
+    mark(rates, numbers, "hour_{:02d}", best, above=True)
+    mark(rates, numbers, "hour_{:02d}", worst, above=False)
 
     draw(alarms, numbers, "hour_{:02d}_alarms", "100 karede yanlış alarm")
     alarms.set_ylim(0, 1.1 * alarms.get_ylim()[1])
@@ -49,15 +51,18 @@ def main() -> None:
     figure.savefig(PICTURE, dpi=200, facecolor="white")
 
 
-def draw(axes: Axes, numbers: dict[str, float], name: str, title: str) -> None:
-    """Her saat için bir nokta ve aralığını gösteren dik bir çizgi."""
+def draw(
+    axes: Axes, numbers: dict[str, float], name: str, title: str, quiet: Collection[int] = ()
+) -> None:
+    """Her saat için bir nokta ve aralığını gösteren dik bir çizgi. `quiet` olanlar gri çizilir."""
     for hour in range(HOURS):
         key = name.format(hour)
         if key not in numbers:  # yeterince farklı günde insan görülmeyen saat
             continue
         value, low, high = (100 * numbers[key + end] for end in ("", "_low", "_high"))
-        axes.plot([hour, hour], [low, high], color=POINT, linewidth=1.6)
-        axes.plot(hour, value, "o", color=POINT, markersize=7, markeredgecolor="white")
+        color = QUIET_POINT if hour in quiet else POINT
+        axes.plot([hour, hour], [low, high], color=color, linewidth=1.6)
+        axes.plot(hour, value, "o", color=color, markersize=7, markeredgecolor="white")
     axes.set_title(title, loc="left", size=10, color=TEXT)
     axes.set_axisbelow(True)
     axes.grid(axis="y", color=GRID, linewidth=0.7)
@@ -66,12 +71,12 @@ def draw(axes: Axes, numbers: dict[str, float], name: str, title: str) -> None:
     axes.tick_params(length=0, labelcolor=SOFT_TEXT)
 
 
-def mark(axes: Axes, numbers: dict[str, float], hour: str, above: bool) -> None:
+def mark(axes: Axes, numbers: dict[str, float], name: str, hour: int, above: bool) -> None:
     """Bir saatin oranını, aralığını örtmeden yanına yazar."""
-    end = numbers[f"hour_{hour}" + ("_high" if above else "_low")]
+    key = name.format(hour)
     axes.annotate(
-        f"%{percent(numbers[f'hour_{hour}'])}",
-        (int(hour), 100 * end),
+        f"%{percent(numbers[key])}",
+        (hour, 100 * numbers[key + ("_high" if above else "_low")]),
         xytext=(0, 6 if above else -6),
         textcoords="offset points",
         ha="center",

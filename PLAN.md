@@ -27,8 +27,8 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 
 Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ikinci-soru-sıcaklık) dosyasında.
 
-- [ ] Hava sıcaklığını etiketlerden al, farkı hesaplayan kodu yapay kayıtta sına.
-- [ ] Bu kuralla kapının kaç puanlık farkı görebildiğini hesapla.
+- [x] Hava sıcaklığını etiketlerden al, farkı hesaplayan kodu yapay kayıtta sına.
+- [x] Bu kuralla kapının kaç puanlık farkı görebildiğini hesapla.
 - [ ] Ölçümü bir kez yap, grafiğini çiz, kapı kaydını yaz.
 
 **Bitti koşulu:** Farkın alt ucu en az 10 puan, iki yıl arasındaki fark en çok 7,5 puan. Biri bile sağlanmazsa KörSaat kapanır, sonuç yazılır.
