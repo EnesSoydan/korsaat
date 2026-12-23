@@ -58,3 +58,13 @@ def test_input_is_identified_without_revealing_the_user_name(tmp_path):
     assert entry["path"] == "~/veri.csv"
     assert entry["bytes"] == 4
     assert len(entry["sha256"]) == 64
+
+
+@pytest.mark.parametrize(
+    "spell", [str, Path.as_posix, lambda path: str(path).lower(), lambda path: repr(str(path))]
+)
+def test_user_name_is_hidden_however_the_path_is_written(tmp_path, spell):
+    path = spell(tmp_path / "kullanici" / "veri.csv")
+    with pytest.raises(OSError, match="açılamadı"), Run("deneme") as run:
+        raise OSError(f"{path} açılamadı")
+    assert "kullanici" not in saved(run)["error"]

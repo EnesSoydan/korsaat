@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -102,8 +103,10 @@ def _new_folder(name: str) -> Path:
 
 def _private(value: Path | str) -> str:
     """Kayıtlar git'e girer; bilgisayardaki kullanıcı adı yola yazılmaz."""
-    text = str(value).replace(str(ROOT), ".").replace(str(Path.home()), "~")
-    return text.replace("\\", "/")
+    text = re.sub(r"\\+", "/", str(value))  # hata iletileri ters bölüyü çift yazar
+    for folder, short in ((ROOT, "."), (Path.home(), "~")):
+        text = re.sub(re.escape(folder.as_posix()), short, text, flags=re.IGNORECASE)
+    return text
 
 
 def _code_version() -> dict[str, Any]:
