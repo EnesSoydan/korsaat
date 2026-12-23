@@ -1,0 +1,102 @@
+{
+  "name": "kapi-gucu",
+  "gate": null,
+  "params": {
+    "threshold": 0.1,
+    "rates": [
+      0.6,
+      0.8,
+      0.9
+    ],
+    "best_hour": 3,
+    "spreads": {
+      "calm": [
+        0.3,
+        0.5,
+        1.0
+      ],
+      "restless": [
+        0.6,
+        1.0,
+        2.0
+      ]
+    }
+  },
+  "seed": 0,
+  "metrics": {
+    "all_boxes": 182161.0,
+    "too_small_boxes": 13238.0,
+    "crowded_boxes": 38503.0,
+    "gate_boxes": 132708.0,
+    "gate_people": 43864.0,
+    "sparsest_hour": 3.0,
+    "sparsest_hour_days": 30.0,
+    "calm_daily_low": 0.6541422273919353,
+    "calm_daily_high": 0.909587496693907,
+    "calm_equal_hours_claim": 0.054,
+    "calm_equal_hours_claim_low": 0.0408233511256307,
+    "calm_equal_hours_claim_high": 0.06987400557706731,
+    "calm_gap_10_pass": 0.0,
+    "calm_gap_10_pass_low": 0.0,
+    "calm_gap_10_pass_high": 0.018275340355136237,
+    "calm_gap_12_5_pass": 0.03,
+    "calm_gap_12_5_pass_low": 0.011087455672254777,
+    "calm_gap_12_5_pass_high": 0.064150626705027,
+    "calm_gap_15_pass": 0.415,
+    "calm_gap_15_pass_low": 0.3459336681807803,
+    "calm_gap_15_pass_high": 0.48662468561680267,
+    "calm_gap_17_5_pass": 0.88,
+    "calm_gap_17_5_pass_low": 0.8267276488358778,
+    "calm_gap_17_5_pass_high": 0.9215797520036373,
+    "calm_gap_20_pass": 0.995,
+    "calm_gap_20_pass_low": 0.9724581015427943,
+    "calm_gap_20_pass_high": 0.999873418972133,
+    "restless_daily_low": 0.5785565548576423,
+    "restless_daily_high": 0.9476243986897253,
+    "restless_equal_hours_claim": 0.045,
+    "restless_equal_hours_claim_low": 0.033009625431148756,
+    "restless_equal_hours_claim_high": 0.059752832693407795,
+    "restless_gap_10_pass": 0.0,
+    "restless_gap_10_pass_low": 0.0,
+    "restless_gap_10_pass_high": 0.018275340355136237,
+    "restless_gap_12_5_pass": 0.02,
+    "restless_gap_12_5_pass_low": 0.00547556587955645,
+    "restless_gap_12_5_pass_high": 0.05041360908989629,
+    "restless_gap_15_pass": 0.235,
+    "restless_gap_15_pass_low": 0.17807073460068765,
+    "restless_gap_15_pass_high": 0.29996187264724916,
+    "restless_gap_17_5_pass": 0.63,
+    "restless_gap_17_5_pass_low": 0.5590535152152594,
+    "restless_gap_17_5_pass_high": 0.6970301757287629,
+    "restless_gap_20_pass": 0.925,
+    "restless_gap_20_pass_low": 0.8793157746003387,
+    "restless_gap_20_pass_high": 0.9574171962629073
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    }
+  ],
+  "started_at": "2026-12-23T19:09:33+00:00",
+  "command": "scripts/gate_power.py",
+  "code": {
+    "commit": "2eb2921c45e7",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 183.0,
+  "status": "ok"
+}

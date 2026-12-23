@@ -79,7 +79,26 @@ Bilinen sınırlar:
 - Sahnenin yalnız termal görüntüsü var. Etiketleyenin de göremediği insan kayıtta yoktur; gerçek fark ölçtüğümüzden büyük olabilir.
 - Etiketler tam değil. Örneğin 30 Ağustos 2020, 02.48 klibinde uzaktaki bir grup insan görünüyor ama etiketlenmemiş. Model onları bulursa yanlış alarm sayılır.
 - Bütün mevsimler birlikte ölçülür. Kör saat yazın ve kışın farklıysa fark olduğundan küçük çıkar.
-- Kapı temkinlidir: gerçek fark 10 puanı az aşıyorsa büyük olasılıkla geçmez.
+- Kapı temkinlidir: gerçek fark 10 puanı az aşıyorsa büyük olasılıkla geçmez. Ne kadarını gördüğü aşağıda.
+
+### Kapı ne kadar küçük bir farkı görür?
+
+Eğitimden önce hesaplandı. Günler, saatler ve insanlar gerçek kayıttan, kimin bulunduğu uydurma. Saatler arasına bilinen bir fark konup kapının geçme olasılığına bakıldı.
+
+Modelin günden güne ne kadar oynayacağını henüz bilmiyoruz, bu yüzden iki durum denendi. Ortalaması %80 olan bir saatin oranı, on günün dokuzunda sakin durumda %65-91, oynak durumda %58-95 arasında kalıyor.
+
+| Gerçek fark | Kapıdan geçme, sakin | Kapıdan geçme, oynak |
+|---|---|---|
+| 10 puan | %0 [0, 2] | %0 [0, 2] |
+| 12,5 puan | %3 [1, 6] | %2 [1, 5] |
+| 15 puan | %42 [35, 49] | %24 [18, 30] |
+| 17,5 puan | %88 [83, 92] | %63 [56, 70] |
+| 20 puan | %100 [97, 100] | %92 [88, 96] |
+
+Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../runs/20261223-190933-kapi-gucu/run.json).
+
+- **Eşik 10 puanda kaldı.** Kapı, 20 puanlık bir farkı büyük olasılıkla görür. 15 puan civarı şansa kalır; öyle çıkarsa "fark var ama yeterince kanıtlanamadı" diye yazılır.
+- **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7,0], oynak durumda %4,5 [3,3, 6,0] çıktı.
 
 ## Yakın işler
 

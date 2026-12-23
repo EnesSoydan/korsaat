@@ -23,9 +23,10 @@ Faz 0 bunu soruyor: aynı kamera, günün bazı saatlerinde belirgin biçimde da
 | Gün | 181 | 181 (A grubu 91, B grubu 90) |
 | İki dakikalık klip | 3.366 | 3.357 |
 | Kare | 373.149 | 30.960 (her saatten 1.290) |
+| İnsan | 53.575 | 48.706 |
 | İnsan etiketi | 2.474.456 | 182.161 |
 
-Aynı kişi, göründüğü her karede ayrı bir etikettir. İnsanın en az gün görüldüğü saat 04; onda bile 41 ayrı gün var. Sayıların kaydı: [run.json](../runs/20261222-232214-ltd-indirme/run.json).
+Bir insan, göründüğü her karede ayrı bir etiket alır. Aynı kişi başka bir klipte yeniden sayılır, çünkü etiketler kişiyi yalnız klip boyunca izliyor. İnsanın en az gün görüldüğü saat 04; onda bile 41 ayrı gün var. Sayıların kaydı: [run.json](../runs/20261223-190154-ltd-indirme/run.json).
 
 ### Ne kullandık?
 
@@ -50,14 +51,19 @@ Aynı kişi, göründüğü her karede ayrı bir etikettir. İnsanın en az gün
 | 24 saatin 276 çifti var. Saatler eşit olsa bile birinde şans eseri büyük fark çıkar. İlk yöntemimizin aralığı da olması gerekenden dardı | Aralığı bütün çiftlerde aynı anda geçerli olacak kadar genişlettik, yapay veride sınadık |
 | Testler geçiyordu, ama hatayı gerçekten yakalar mıydı? | Kodu beş yerinden bilerek bozduk. Testler dördünü yakaladı, beşincisi için yeni test yazdık |
 | Etiketler şüpheliydi: bazı kutular uzun süre hiç kıpırdamıyordu | On iki kareyi kutularıyla çizip baktık. Kutular insanların üstünde, ama çok uzaktaki bazı insanlar etiketlenmemiş |
+| Bazı insanlar yalnız birkaç piksel ve gece daha sık görülüyorlar. Sayılsalar gece, kamera kör olmasa bile kötü çıkardı | Boyu 8 pikselden kısa olanları ana ölçümden çıkardık, ayrı raporlayacağız |
 
-### Hâlâ açık olan
+## 23 Aralık 2026: ne kadar küçük bir farkı görebiliriz?
 
-Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Modelin bunları bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık görülüyorlar; sayarsak bu saatler, kamera kör olmasa bile kötü görünebilir. İndirdiğimiz veriyi denetlerken fark ettik.
+Kapı, saatler arasındaki farkın alt ucu en az 10 puan olsun diyor. Elimizdeki veri böyle bir kararı vermeye yetiyor mu? Bunu eğitimden önce bilmek istedik; sonucu gördükten sonra eşiği değiştirmek kendimizi kandırmak olurdu.
 
-### Sırada ne var?
+**Nasıl baktık?** Günleri, saatleri ve insanları gerçek kayıttan aldık, yalnız kimin bulunduğunu uydurduk. Saatler arasına örneğin 15 puanlık bir fark koyduk, sanki gerçek ölçümmüş gibi kapıya sorduk ve bunu 200 kez yineledik. Betik: [gate_power.py](../scripts/gate_power.py).
 
-1. Birkaç piksellik insanları sayıp saymayacağımıza karar vermek.
-2. Elimizdeki gün ve insan sayısıyla ne kadar küçük bir farkı görebileceğimizi hesaplamak. 10 puanlık kapı bu veri için fazla sıkıysa bunu eğitimden önce bilmeliyiz.
-3. YOLO'yu iki kez eğitmek. A günleriyle eğitilen model B günlerini, B günleriyle eğitilen model A günlerini ölçecek.
-4. Saat saat yakalama oranını çizmek ve kapıya bakmak.
+**Ne çıktı?** Gerçek fark 20 puansa kapı neredeyse her zaman geçiliyor. 15 puansa şansa kalıyor, 10-12 puansa neredeyse hiç geçilmiyor. Tablonun tamamı [tasarim.md](tasarim.md) dosyasında, sayıların kaydı [run.json](../runs/20261223-190933-kapi-gucu/run.json) dosyasında.
+
+**Ne karar verdik?** Eşiği değiştirmedik, 10 puanda kaldı. Kapı küçük farkları kaçırabilir, ama olmayan bir farka "var" demesi çok zor. Zayıf bir etkinin üstüne koca bir ürün kurmaktansa bunu tercih ediyoruz.
+
+## Sırada ne var?
+
+1. YOLO'yu iki kez eğitmek. A günleriyle eğitilen model B günlerini, B günleriyle eğitilen model A günlerini ölçecek.
+2. Saat saat yakalama oranını çizmek ve kapıya bakmak.

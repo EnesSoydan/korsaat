@@ -12,7 +12,7 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 - [x] LTDv2'nin etiketlerini indir. Her saatte kaç gün ve kaç insan olduğunu çıkar.
 - [x] Günleri iki gruba ayır, kareleri seç ve indir (`scripts/download.py`).
 - [x] Birkaç piksellik insanlar için karar: boyu 8 pikselden kısa olan kapı ölçümüne girmez, ayrı raporlanır.
-- [ ] Bu sayılarla kapının kaç puanlık farkı görebildiğini hesapla. Eşik değişecekse model eğitilmeden değişsin.
+- [x] Bu sayılarla kapının kaç puanlık farkı görebildiğini hesapla (`scripts/gate_power.py`). Eşik 10 puanda kaldı.
 - [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit.
   - Her saat eğitimde eşit ağırlıkla görülsün; iki grupta saat başına düşen kare sayısı aynı değil.
   - Ultralytics kullanım istatistiği göndermesin: betik `YOLO_OFFLINE=true` ile başlasın.
