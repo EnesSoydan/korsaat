@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Sabit bir kameranın hangi noktada ve hangi saatte insan kaçırdığını haritalar"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["numpy>=2.3", "requests>=2.32", "scipy>=1.17"]
+dependencies = [
+    "matplotlib>=3.10",
+    "numpy>=2.3",
+    "requests>=2.32",
+    "scipy>=1.17",
+]
 
 [project.optional-dependencies]
 train = ["torch==2.11.0", "torchvision==0.26.0", "ultralytics>=8.4"]

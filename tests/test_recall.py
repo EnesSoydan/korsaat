@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from korsaat.recall import (
+    compare_frames,
     crowded,
     enters_gate,
     found_people,
@@ -43,6 +44,25 @@ def test_each_box_finds_one_person():
 def test_empty_frames():
     assert found_people([PERSON], [], []).tolist() == [False]
     assert found_people([], [PERSON], [0.9]).size == 0
+
+
+def test_boxes_are_compared_only_with_people_in_the_same_frame():
+    here, there = [100, 100, 8, 20], [200, 100, 8, 20]  # etiketler x, y, en, boy
+    box_here, box_there = [100, 100, 108, 120], [200, 100, 208, 120]
+    guesses = [
+        np.array([[*box_here, 0.9]]),  # karede kimse yok: yanlış alarm
+        np.array([[*box_there, 0.9], [*box_here, 0.2]]),  # ikincisine model güvenmiyor
+        np.empty((0, 5)),
+        np.array([[*box_here, 0.3], [*box_here, 0.8], [*box_there, 0.25]]),  # aynı insana iki kutu
+    ]
+    found, alarms = compare_frames([1, 1, 2, 3], [here, there, here, here], guesses)
+    assert found.tolist() == [False, True, False, True]
+    assert alarms.tolist() == [1, 0, 0, 2]
+
+
+def test_people_out_of_frame_order_are_refused():
+    with pytest.raises(ValueError, match="sırasında"):
+        compare_frames([1, 0], [[0, 0, 8, 20]] * 2, [np.empty((0, 5))] * 2)
 
 
 def test_tiny_and_overlapping_people_stay_out_of_the_gate():

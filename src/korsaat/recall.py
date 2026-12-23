@@ -7,6 +7,7 @@ haksız yere kötü görünür. Bu yüzden saatler aynı boydaki insanlar üzeri
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import NamedTuple
 
 import numpy as np
@@ -15,6 +16,8 @@ from numpy.typing import ArrayLike
 from korsaat.stats import MIN_GROUPS, Interval, day_bootstrap, resample_days, widen
 
 HOURS = 24
+MIN_IOU = 0.5
+MIN_SCORE = 0.25  # modelin kutuya güveni; her saatte aynı eşik
 MIN_HEIGHT = 8  # piksel; daha kısa görünen insan birkaç noktadan ibaret
 MAX_COVERED = 0.1
 SIZE_LIMITS = (15, 24)  # piksel; kapı ölçümüne giren insanları sayıca üç eşit gruba böler
@@ -27,7 +30,7 @@ class HourGap(NamedTuple):
 
 
 def found_people(
-    truth: ArrayLike, boxes: ArrayLike, scores: ArrayLike, min_iou: float = 0.5
+    truth: ArrayLike, boxes: ArrayLike, scores: ArrayLike, min_iou: float = MIN_IOU
 ) -> np.ndarray:
     """Bir karedeki her etiketli insan için, üstüne oturan bir tahmin olup olmadığı.
 
@@ -45,6 +48,29 @@ def found_people(
         if free.max() >= min_iou:
             found[free.argmax()] = True
     return found
+
+
+def compare_frames(
+    person_frame: ArrayLike, people: ArrayLike, guesses: Sequence[np.ndarray]
+) -> tuple[np.ndarray, np.ndarray]:
+    """Etiketlerle tahminleri kare kare karşılaştırır.
+
+    İnsanların kutuları x, y, en, boy sırasındadır. Tahminler kare başına bir dizidir; satırları x1,
+    y1, x2, y2, güven. Her insanın bulunup bulunmadığını ve her karede kaç kutunun boşa çizildiğini
+    verir. Kapı ölçümüne girmeyen bir insanı bulan kutu boşa çizilmiş sayılmaz.
+    """
+    person_frame, people = np.asarray(person_frame), np.asarray(people, float)
+    if (np.diff(person_frame) < 0).any():
+        raise ValueError("İnsanlar kare sırasında değil.")
+    corners = np.hstack([people[:, :2], people[:, :2] + people[:, 2:]])
+    by_frame = np.split(corners, np.searchsorted(person_frame, np.arange(1, len(guesses))))
+    found, alarms = [], []
+    for own, drawn in zip(by_frame, guesses, strict=True):
+        drawn = drawn[drawn[:, 4] >= MIN_SCORE]
+        hits = found_people(own, drawn[:, :4], drawn[:, 4])
+        found.append(hits)
+        alarms.append(len(drawn) - hits.sum())
+    return np.concatenate(found), np.array(alarms)
 
 
 def enters_gate(frames: ArrayLike, boxes: ArrayLike) -> np.ndarray:

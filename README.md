@@ -26,7 +26,7 @@ uv run scripts/download.py   # veri, yaklaşık 2,7 GB
 | Yol | İçinde ne var |
 |---|---|
 | `src/korsaat/` | Kod. `ltd.py` veri seti, `recall.py` saat başına yakalama, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
-| `scripts/` | Çalıştırılan betikler. `download.py` veriyi indirir, `gate_power.py` kapının ne kadar küçük bir farkı gördüğünü hesaplar, `train.py` hazır YOLO'yu bir grubun günleriyle eğitir |
+| `scripts/` | Çalıştırılan betikler. `download.py` veriyi indirir, `gate_power.py` kapının ne kadar küçük bir farkı gördüğünü hesaplar, `train.py` hazır YOLO'yu bir grubun günleriyle eğitir, `measure.py` iki modeli görmedikleri günlerle ölçer, `draw_hours.py` saat grafiğini çizer |
 | `kapi.toml` | Sonraki faza geçmek için sağlanması gereken sayılar |
 | `runs/` | Her ölçümün kaydı; git'e yalnız `run.json` girer |
 | `data/` | Veri setleri; git'e girmez |
