@@ -19,7 +19,19 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 
 **Bitti koşulu:** Farkın %95 alt sınırı en az 10 puan. Eğri düz çıkarsa fikir zayıftır; proje durur, sonuç yazılır.
 
-**Sonuç, 24 Aralık 2026: kapı geçilmedi.** Fark 8,8 puan [1,7, 15,9]; saatler arasında fark var, ama en az 10 puan olduğunu gösteremedik. Faz 1'e başlanmıyor, projenin nasıl süreceğine karar verilecek. Ayrıntısı [günlükte](docs/gunluk.md).
+**Sonuç, 24 Aralık 2026: kapı geçilmedi.** Fark 8,8 puan [1,7, 15,9]; saatler arasında fark var, ama en az 10 puan olduğunu gösteremedik. Ayrıntısı [günlükte](docs/gunluk.md).
+
+### İkinci soru: sıcaklık
+
+**Soru:** Aynı kamera, aynı uzaklıktaki insanı soğuk ve sıcak havada farklı oranda mı buluyor?
+
+Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ikinci-soru-sıcaklık) dosyasında.
+
+- [ ] Hava sıcaklığını etiketlerden al, farkı hesaplayan kodu yapay kayıtta sına.
+- [ ] Bu kuralla kapının kaç puanlık farkı görebildiğini hesapla.
+- [ ] Ölçümü bir kez yap, grafiğini çiz, kapı kaydını yaz.
+
+**Bitti koşulu:** Farkın alt ucu en az 10 puan, iki yıl arasındaki fark en çok 7,5 puan. Biri bile sağlanmazsa KörSaat kapanır, sonuç yazılır.
 
 ## Faz 1: ilk sürüm
 

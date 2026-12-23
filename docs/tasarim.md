@@ -106,6 +106,36 @@ Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../
 - **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7,0], oynak durumda %4,5 [3,3, 6,0] çıktı. Kayda girmeyen ön denemelerde pay biraz daha yüksekti, yani aralık bir miktar dar olabilir.
 - **Aralığı daha da genişletmedik.** Seyrek saatlerde insanların çoğu az sayıda günden geliyor. Bunu hesaba katan yolu da denedik: gereğinden temkinli çıktı, gerçek farkları daha sık kaçırdı.
 
+## İkinci soru: sıcaklık
+
+İlk kapı geçilmedi. Ortak plandaki kural bu durumda projeyi kapatıp sıradakine geçmek. 24 Aralık 2026'da tek seferlik bir istisna kararlaştırdık: kapatmadan önce bir soru daha soruluyor, o da geçmezse KörSaat kapanıyor. Nedenleri:
+
+- Bütün mevsimleri birlikte saymanın farkı küçültebileceğini ilk ölçümden önce sınır olarak yazmıştık.
+- Veri setinin yazarları, uzun dönemde başarının en çok sıcaklık, nem, gece-gündüz ve sahnedeki hareketle birlikte değiştiğini bulmuş ([Nikolov ve ark., 2021](https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/c45147dee729311ef5b5c3003946c48f-Abstract-round2.html)).
+- Sıcaklık kaydı ve modellerin tahminleri elimizde; yeni eğitim veya indirme gerekmiyor.
+
+**Soru:** Aynı kamera, aynı uzaklıktaki insanı günün aynı diliminde soğuk ve sıcak havada farklı oranda mı buluyor?
+
+Kurallar, sıcaklıkla modelin sonucuna birlikte bakılmadan önce yazıldı; sonuca bakıp değiştirilmez.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Tahminler | İlk ölçümün saklanan tahminleri kullanılır. Bulundu sayma, çok küçük insan, kalabalık ve uzaklık kuralları aynı kalır | Tek değişen soru olsun |
+| Sıcaklık | Karenin etiketindeki hava sıcaklığı kullanılır. Sınırlar 1, 6, 10 ve 15 derecedir; beş parçaya birbirine yakın sayıda kare düşer | Az kareli bir parçayı model eğitimde de az görmüş olurdu |
+| Karşılaştırma | Kapı yalnız en soğuk (1 derecenin altı) ile en sıcak (15 derece ve üstü) parçaya bakar. Ortadaki üçü grafikte görünür, karara girmez | Baştan seçilen tek karşılaştırma, bütün çiftlere bakmaktan daha küçük bir farkı görür |
+| Günün dilimi | İnsanlar uzaklığın yanında günün altışar saatlik dört dilimine göre de eşlenir | Sıcak karelerin çoğu gündüzden geliyor. Eşlenmezse gece-gündüz farkı sıcaklık sanılır |
+| Güven | Farkın aralığı %97,5 güvenle hesaplanır | Aynı veriye ikinci kez bakılıyor |
+| İki yıl | 6-12 derece arasında 2020 günleri ile 2021 günleri de karşılaştırılır. Fark 7,5 puanı geçerse kapı geçilmemiş sayılır | Soğuk günlerin hepsi 2021'den, sıcak günlerin neredeyse hepsi 2020'den. Arada kamera veya sahne değiştiyse bunu sıcaklık sanabiliriz |
+
+Bilinen sınırlar:
+
+- Kayıttaki, havanın sıcaklığı. Kameranın gördüğü zemin güneşte bundan çok daha sıcak olabilir.
+- Sıcaklık mevsimden ayrılamıyor. Yazın değişen başka bir şey de farkı doğurabilir. Fark çıkarsa "sıcak havada" diye yazılır, "sıcaklık yüzünden" diye değil.
+- Eğitimde en soğuk parçada en sıcaktakinden daha az insan var. Soğuk kötü çıkarsa nedeni bu olabilir.
+- En sıcak parçada gece az gün var, bu yüzden aralığı geniş tutuluyor.
+
+Kapı geçilirse Faz 1'de harita saat yerine sıcaklığa göre kurulur. Geçilmezse KörSaat kapanır, sonucu yazılır.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.

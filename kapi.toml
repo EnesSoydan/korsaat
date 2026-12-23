@@ -4,12 +4,29 @@
 [[gate]]
 name = "ilk-adim"
 question = "Yakalama oranı saatten saate gerçekten değişiyor mu?"
+replaced_by = "sicaklik"  # geçilmedi; yerine ikinci ve son bir soru soruluyor
 
 [[gate.criterion]]
 metric = "hour_gap_low"
 meaning = "En iyi ve en kötü saat arasındaki yakalama farkının %95 alt sınırı"
 rule = ">="
 threshold = 0.10
+
+[[gate]]
+name = "sicaklik"
+question = "İkinci soru: yakalama oranı soğuk ve sıcak havada gerçekten farklı mı?"
+
+[[gate.criterion]]
+metric = "temperature_gap_low"
+meaning = "En soğuk ve en sıcak hava arasındaki yakalama farkı, %97,5 aralığın alt ucu"
+rule = ">="
+threshold = 0.10
+
+[[gate.criterion]]
+metric = "year_gap"
+meaning = "Aynı sıcaklıkta (6-12 derece) 2020 ile 2021 arasındaki yakalama farkı"
+rule = "<="
+threshold = 0.075
 
 [[gate]]
 name = "ilk-surum"
