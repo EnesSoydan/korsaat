@@ -16,6 +16,7 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 - [ ] Hazır YOLO'yu tek sınıfla (insan) iki kez eğit.
   - Her saat eğitimde eşit ağırlıkla görülsün; iki grupta saat başına düşen kare sayısı aynı değil.
   - Ultralytics kullanım istatistiği göndermesin: betik `YOLO_OFFLINE=true` ile başlasın.
+  - Eğitim yöntemi (`optimizer`) elle seçilsin. Otomatik seçim toplam adım sayısına bakıyor; iki grubun kare sayısı farklı olduğu için iki modele ayrı yöntem verebilir.
 - [ ] Saat başına yakalama oranını aralığıyla, yanlış alarmı da yanında çiz. Gece az insan geçer; geniş aralığı kötü kamera sanma.
 - [ ] En iyi ve en kötü saat arasındaki farkı ölç, kapı kaydını yaz.
 

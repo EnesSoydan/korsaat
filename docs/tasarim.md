@@ -97,8 +97,10 @@ Modelin günden güne ne kadar oynayacağını henüz bilmiyoruz, bu yüzden iki
 
 Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../runs/20261223-190933-kapi-gucu/run.json).
 
-- **Eşik 10 puanda kaldı.** Kapı, 20 puanlık bir farkı büyük olasılıkla görür. 15 puan civarı şansa kalır; öyle çıkarsa "fark var ama yeterince kanıtlanamadı" diye yazılır.
-- **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7,0], oynak durumda %4,5 [3,3, 6,0] çıktı.
+- **Eşik 10 puanda kaldı.** Kapı, 20 puanlık bir farkı büyük olasılıkla görür. 15 puan civarı şansa kalır.
+- **Arada kalırsa kapı geçilmemiş sayılır.** Alt uç sıfırla 10 puan arasında çıkarsa sonuç "fark var ama yeterince büyük olduğu kanıtlanamadı" diye yazılır, eşik düşürülmez.
+- **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7,0], oynak durumda %4,5 [3,3, 6,0] çıktı. Kayda girmeyen ön denemelerde pay biraz daha yüksekti, yani aralık bir miktar dar olabilir.
+- **Aralığı daha da genişletmedik.** Seyrek saatlerde insanların çoğu az sayıda günden geliyor. Bunu hesaba katan yolu da denedik: gereğinden temkinli çıktı, gerçek farkları daha sık kaçırdı.
 
 ## Yakın işler
 
