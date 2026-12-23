@@ -12,6 +12,7 @@ import numpy as np
 import requests
 
 from korsaat.ltd import (
+    LABEL_FILES,
     Labels,
     RemoteFile,
     choose_frames,
@@ -50,7 +51,7 @@ def main() -> None:
             fetch_file(url, DATA / name, sha256)
             run.add_input(DATA / name)
 
-        labels = read_labels([DATA / "ltdv2/Train.json", DATA / "ltdv2/Valid.json"])
+        labels = read_labels([DATA / "ltdv2" / file for file in LABEL_FILES])
         chosen = labels.only(choose_frames(labels.hours, FRAMES_PER_HOUR))
         groups = split_days(chosen.days)
         fetch_frames(RemoteFile(f"{LTD}/data/frames.zip"), chosen.names.tolist(), DATA / "ltdv2")

@@ -26,7 +26,6 @@ from korsaat.recall import (
     size_group,
 )
 from korsaat.runs import ROOT, Run
-from korsaat.stats import Interval
 
 DATA = ROOT / "data/ltdv2"
 LOWEST_SCORE = 0.05  # ölçüm 0,25'in altına bakmaz; daha düşükler sonraki incelemeler için saklanır
@@ -99,13 +98,13 @@ def measure(labels: Labels, groups: np.ndarray, guesses: list[np.ndarray]) -> di
 
     people = days[gate], hours[gate], sizes[gate], found[gate]
     best, worst, gap = hour_gap(*people)
-    numbers = named("hour_gap", gap) | {"best_hour": best, "worst_hour": worst}
+    numbers = gap.named("hour_gap") | {"best_hour": best, "worst_hour": worst}
     numbers |= {"days": len(np.unique(people[0])), "boxes": gate.sum()}
     for hour, rate in rate_by_hour(*people).items():
-        numbers |= named(f"hour_{hour:02d}", rate)
+        numbers |= rate.named(f"hour_{hour:02d}")
     # Kare başına yanlış alarmın hesabı da aynı; insan yerine kareler, bulunan yerine alarm sayılır.
     for hour, rate in rate_by_hour(labels.days, labels.hours, 0 * alarms, alarms).items():
-        numbers |= named(f"hour_{hour:02d}_alarms", rate)
+        numbers |= rate.named(f"hour_{hour:02d}_alarms")
 
     parts = {
         "far": gate & (sizes == 0),
@@ -118,12 +117,8 @@ def measure(labels: Labels, groups: np.ndarray, guesses: list[np.ndarray]) -> di
     }
     for name, part in parts.items():
         together = np.zeros(part.sum(), int)  # saat ve boy ayrımı yok
-        numbers |= named(name, rate_by_hour(days[part], together, together, found[part])[0])
+        numbers |= rate_by_hour(days[part], together, together, found[part])[0].named(name)
     return numbers
-
-
-def named(name: str, interval: Interval) -> dict[str, float]:
-    return {name: interval.value, f"{name}_low": interval.low, f"{name}_high": interval.high}
 
 
 if __name__ == "__main__":

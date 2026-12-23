@@ -11,6 +11,7 @@ from korsaat.ltd import (
     fetch_frames,
     read_labels,
     read_tables,
+    read_temperatures,
     split_days,
     training_frames,
     write_tables,
@@ -89,6 +90,32 @@ def test_old_tables_are_refused(tmp_path):
     (tmp_path / "people.csv").write_text("frame,x,y,width,height\n", encoding="utf-8")
     with pytest.raises(ValueError, match="eski biçimde"):
         read_tables(tmp_path)
+
+
+def test_each_frame_gets_its_own_temperature(tmp_path):
+    names = [frame_name(second) for second in range(4)]
+    weather = {names[2]: 21, names[0]: -3.5, names[3]: 8.0, names[1]: 14.2}
+    for file, own in (("Train.json", names[:3]), ("Valid.json", names[3:])):
+        images = [
+            {"file_name": n, "meta": {"Temperature": t}} for n, t in weather.items() if n in own
+        ]
+        (tmp_path / file).write_text(json.dumps({"images": images}), encoding="utf-8")
+    chosen = np.array([names[0], names[2], names[3]])
+    assert read_temperatures(tmp_path, chosen).tolist() == [-3.5, 21, 8]
+
+    for file in ("Train.json", "Valid.json"):
+        (tmp_path / file).unlink()
+    assert read_temperatures(tmp_path, chosen).tolist() == [-3.5, 21, 8]  # tablodan okunur
+    with pytest.raises(ValueError, match="başka karelere"):
+        read_temperatures(tmp_path, np.array(names[:3]))
+
+
+def test_a_frame_without_a_temperature_is_refused(tmp_path):
+    names = np.array([frame_name(1), frame_name(2)])
+    lines = ["name,celsius", f"{names[0]},4.0", f"{names[1]},nan", ""]
+    (tmp_path / "temperatures.csv").write_text("\n".join(lines), encoding="utf-8")
+    with pytest.raises(ValueError, match="eksik"):
+        read_temperatures(tmp_path, names)
 
 
 def test_quiet_and_busy_hours_get_the_same_share():

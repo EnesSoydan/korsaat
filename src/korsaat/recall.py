@@ -118,6 +118,7 @@ def hour_gap(
     found: ArrayLike,
     confidence: float = 0.95,
     seed: int = 0,
+    only: Sequence[int] | None = None,
 ) -> HourGap:
     """En iyi ve en kötü saatin yakalama oranları arasındaki fark.
 
@@ -125,10 +126,14 @@ def hour_gap(
     büyük fark çıkar. Aralık bu yüzden bütün çiftlerde aynı anda geçerli olacak kadar geniştir ve
     alt sınırı en yüksek çift seçilir. Karar alt sınırla verilir; ortadaki değer en farklı görünen
     çift seçildiği için biraz yüksek çıkar.
+
+    Bakılacak saatler ölçümden önce seçildiyse `only` ile verilir; çift azaldıkça aralık daralır.
     """
     counts, weights = _count(days, hours, sizes, found)
     seen_days = _seen_days(counts)
     usable = np.flatnonzero(seen_days >= MIN_GROUPS)
+    if only is not None:
+        usable = np.intersect1d(usable, only)
     if len(usable) < 2:
         raise ValueError("Karşılaştırmaya yetecek kadar günü olan iki saat yok.")
     counts, seen_days = counts[:, usable], seen_days[usable]

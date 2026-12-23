@@ -30,6 +30,7 @@ COLUMNS = {
     "frames.csv": ("name", "day", "hour", "group"),
     "people.csv": ("frame", "person", "x", "y", "width", "height"),
 }
+LABEL_FILES = ("Train.json", "Valid.json")
 CONNECTIONS = 32  # sunucu yarım saniyede yanıt veriyor; hızı aynı anda soran sayısı belirliyor
 
 
@@ -156,6 +157,29 @@ def read_tables(folder: Path) -> tuple[Labels, np.ndarray]:
     boxes = np.array(box, float).T
     labels = Labels(names, days, hours.astype(int), frame.astype(int), person.astype(int), boxes)
     return labels, groups
+
+
+def read_temperatures(folder: Path, names: np.ndarray) -> np.ndarray:
+    """Karelerin çekildiği andaki hava sıcaklığı, derece.
+
+    İlk çağrıda etiketlerden küçük bir tabloya alınır; 1 GB'lık dosyalar bir daha okunmaz.
+    """
+    table = folder / "temperatures.csv"
+    if not table.exists():
+        measured = {}
+        for file in LABEL_FILES:
+            images = json.loads((folder / file).read_text(encoding="utf-8"))["images"]
+            measured |= {image["file_name"]: image["meta"]["Temperature"] for image in images}
+        lines = [f"{name},{float(measured[name])}" for name in names]
+        table.write_text("\n".join(["name,celsius", *lines, ""]), encoding="utf-8", newline="\n")
+    with table.open(encoding="utf-8", newline="") as file:
+        rows = np.array(list(csv.reader(file))[1:]).reshape(-1, 2)
+    if not np.array_equal(rows[:, 0], names):
+        raise ValueError("temperatures.csv başka karelere ait. Dosyayı sil, yeniden yazılır.")
+    celsius = rows[:, 1].astype(float)
+    if np.isnan(celsius).any():  # eksik değer sessizce en sıcak parçaya düşerdi
+        raise ValueError("Bazı karelerin hava sıcaklığı eksik.")
+    return celsius
 
 
 class RemoteFile(io.RawIOBase):

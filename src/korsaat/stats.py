@@ -26,6 +26,10 @@ class Interval(NamedTuple):
     def __str__(self) -> str:
         return f"{self.value:.3f} [{self.low:.3f}, {self.high:.3f}]"
 
+    def named(self, name: str) -> dict[str, float]:
+        """Ölçüm kaydına yazılacak üç sayı."""
+        return {name: self.value, f"{name}_low": self.low, f"{name}_high": self.high}
+
 
 def rate_interval(successes: int, trials: int, confidence: float = 0.95) -> Interval:
     """Bağımsız denemelerde oran ve iki yanlı Clopper-Pearson aralığı."""

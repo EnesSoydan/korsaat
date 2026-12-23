@@ -124,6 +124,7 @@ Kurallar, sıcaklıkla modelin sonucuna birlikte bakılmadan önce yazıldı; so
 | Sıcaklık | Karenin etiketindeki hava sıcaklığı kullanılır. Sınırlar 1, 6, 10 ve 15 derecedir; beş parçaya birbirine yakın sayıda kare düşer | Az kareli bir parçayı model eğitimde de az görmüş olurdu |
 | Karşılaştırma | Kapı yalnız en soğuk (1 derecenin altı) ile en sıcak (15 derece ve üstü) parçaya bakar. Ortadaki üçü grafikte görünür, karara girmez | Baştan seçilen tek karşılaştırma, bütün çiftlere bakmaktan daha küçük bir farkı görür |
 | Günün dilimi | İnsanlar uzaklığın yanında günün altışar saatlik dört dilimine göre de eşlenir | Sıcak karelerin çoğu gündüzden geliyor. Eşlenmezse gece-gündüz farkı sıcaklık sanılır |
+| Ağırlık | Uzaklık ve gün dilimi gruplarının ağırlığı her sıcaklık parçasında aynıdır ve beş parçadaki bütün insanlardan hesaplanır | Grafikteki iki ucun farkı, kapıdaki sayının kendisi olur |
 | Güven | Farkın aralığı %97,5 güvenle hesaplanır | Aynı veriye ikinci kez bakılıyor |
 | İki yıl | 6-12 derece arasında 2020 günleri ile 2021 günleri de karşılaştırılır. Fark 7,5 puanı geçerse kapı geçilmemiş sayılır | Soğuk günlerin hepsi 2021'den, sıcak günlerin neredeyse hepsi 2020'den. Arada kamera veya sahne değiştiyse bunu sıcaklık sanabiliriz |
 

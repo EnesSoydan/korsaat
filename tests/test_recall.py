@@ -102,6 +102,14 @@ def test_real_drop_is_found_at_the_right_hour():
     assert 0.3 < result.gap.low < 0.4 < result.gap.high
 
 
+def test_a_pair_chosen_beforehand_gets_a_narrower_interval():
+    drops_at_night = record(lambda hour, size: np.where(hour < 4, 0.7, 0.9), days=30)
+    all_pairs, chosen = hour_gap(*drops_at_night), hour_gap(*drops_at_night, only=(2, 14))
+    assert (chosen.best, chosen.worst) == (14, 2)
+    width = [result.gap.high - result.gap.low for result in (chosen, all_pairs)]
+    assert width[0] < 0.8 * width[1]
+
+
 def test_distant_people_do_not_make_an_hour_look_bad():
     day, hour, size, found = record(
         lambda hour, size: np.where(size == SMALL, 0.4, 0.9),
