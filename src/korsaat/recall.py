@@ -15,6 +15,9 @@ from numpy.typing import ArrayLike
 from korsaat.stats import MIN_GROUPS, Interval, day_bootstrap, resample_days, widen
 
 HOURS = 24
+MIN_HEIGHT = 8  # piksel; daha kısa görünen insan birkaç noktadan ibaret
+MAX_COVERED = 0.1
+SIZE_LIMITS = (15, 24)  # piksel; kapı ölçümüne giren insanları sayıca üç eşit gruba böler
 
 
 class HourGap(NamedTuple):
@@ -42,6 +45,33 @@ def found_people(
         if free.max() >= min_iou:
             found[free.argmax()] = True
     return found
+
+
+def enters_gate(frames: ArrayLike, boxes: ArrayLike) -> np.ndarray:
+    """Kapı ölçümüne giren insanlar: seçilebilecek kadar büyük olan ve kalabalıkta kaybolmayan.
+
+    Kutular x, y, en, boy sırasındadır. Dışarıda kalanlar ayrı raporlanır.
+    """
+    return (np.asarray(boxes, float)[:, 3] >= MIN_HEIGHT) & ~crowded(frames, boxes)
+
+
+def crowded(frames: ArrayLike, boxes: ArrayLike) -> np.ndarray:
+    """Kutusunun %10'undan fazlası aynı karedeki başka bir insanın kutusuyla örtüşenler."""
+    frames, boxes = np.asarray(frames), np.asarray(boxes, float)
+    corners = np.hstack([boxes[:, :2], boxes[:, :2] + boxes[:, 2:]])
+    order = np.argsort(frames, kind="stable")
+    covered = np.zeros(len(boxes))
+    for together in np.split(order, np.flatnonzero(np.diff(frames[order])) + 1):
+        shared = _shared(corners[together], corners[together])
+        own = shared.diagonal().copy()
+        np.fill_diagonal(shared, 0)
+        covered[together] = shared.max(axis=1, initial=0) / own
+    return covered > MAX_COVERED
+
+
+def size_group(boxes: ArrayLike) -> np.ndarray:
+    """Kutu boyuna göre uzak (0), orta (1) ve yakın (2) insanlar."""
+    return np.digitize(np.asarray(boxes, float)[:, 3], SIZE_LIMITS)
 
 
 def rate_by_hour(
@@ -122,8 +152,13 @@ def _rate(counts: np.ndarray, weights: np.ndarray) -> np.ndarray:
 
 def _iou(first: np.ndarray, second: np.ndarray) -> np.ndarray:
     """İki kutu listesindeki her çiftin örtüşme oranı."""
-    low = np.maximum(first[:, None, :2], second[None, :, :2])
-    high = np.minimum(first[:, None, 2:], second[None, :, 2:])
-    shared = np.clip(high - low, 0, None).prod(axis=2)
+    shared = _shared(first, second)
     areas = [(box[:, 2:] - box[:, :2]).prod(axis=1) for box in (first, second)]
     return shared / (areas[0][:, None] + areas[1][None, :] - shared)
+
+
+def _shared(first: np.ndarray, second: np.ndarray) -> np.ndarray:
+    """İki kutu listesindeki her çiftin ortak alanı."""
+    low = np.maximum(first[:, None, :2], second[None, :, :2])
+    high = np.minimum(first[:, None, 2:], second[None, :, 2:])
+    return np.clip(high - low, 0, None).prod(axis=2)

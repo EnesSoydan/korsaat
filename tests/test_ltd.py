@@ -4,7 +4,15 @@ import zipfile
 import numpy as np
 import pytest
 
-from korsaat.ltd import RemoteFile, choose_frames, fetch_frames, read_labels, split_days
+from korsaat.ltd import (
+    RemoteFile,
+    choose_frames,
+    fetch_frames,
+    read_labels,
+    read_tables,
+    split_days,
+    write_tables,
+)
 
 
 class LocalFile(RemoteFile):
@@ -27,7 +35,10 @@ def frame_name(second, day="20200514", clip="clip_22_2307"):
 
 def write_labels(path, names, labels):
     images = [{"id": number, "file_name": name} for number, name in enumerate(names)]
-    notes = [{"image_id": i, "category_id": kind, "bbox": box} for i, kind, box in labels]
+    notes = [
+        {"image_id": i, "category_id": kind, "bbox": box, "uid": 700 + n}
+        for n, (i, kind, box) in enumerate(labels)
+    ]
     path.write_text(json.dumps({"images": images, "annotations": notes}), encoding="utf-8")
 
 
@@ -55,7 +66,26 @@ def test_people_stay_with_their_frame(tmp_path):
     kept = read_labels([tmp_path / "a.json"]).only(np.array([1, 4]))
     assert kept.names.tolist() == [frame_name(1), frame_name(4)]
     assert kept.person_frame.tolist() == [0, 1]
+    assert kept.person_id.tolist() == [701, 704]
     assert kept.boxes.tolist() == [boxes[1], boxes[4]]
+
+
+def test_tables_give_back_what_was_written(tmp_path):
+    names = [frame_name(1), frame_name(1, day="20200515"), frame_name(2, day="20200515")]
+    write_labels(tmp_path / "a.json", names, [(0, 1, [10, 20, 8, 20]), (2, 1, [30, 40, 6, 9.5])])
+    labels = read_labels([tmp_path / "a.json"])
+    write_tables(tmp_path, labels, split_days(labels.days))
+    again, groups = read_tables(tmp_path)
+    assert groups.tolist() == ["A", "B", "B"]
+    for before, after in zip(labels, again, strict=True):
+        assert after.tolist() == before.tolist()
+
+
+def test_old_tables_are_refused(tmp_path):
+    (tmp_path / "frames.csv").write_text("name,day,hour,group\n", encoding="utf-8")
+    (tmp_path / "people.csv").write_text("frame,x,y,width,height\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="eski biçimde"):
+        read_tables(tmp_path)
 
 
 def test_quiet_and_busy_hours_get_the_same_share():

@@ -1,7 +1,14 @@
 import numpy as np
 import pytest
 
-from korsaat.recall import found_people, hour_gap, rate_by_hour
+from korsaat.recall import (
+    crowded,
+    enters_gate,
+    found_people,
+    hour_gap,
+    rate_by_hour,
+    size_group,
+)
 
 PERSON = [100, 100, 108, 120]  # LTDv2'de uzaktaki bir insan bu kadar: 8x20 piksel
 SMALL, LARGE = 0, 1
@@ -36,6 +43,28 @@ def test_each_box_finds_one_person():
 def test_empty_frames():
     assert found_people([PERSON], [], []).tolist() == [False]
     assert found_people([], [PERSON], [0.9]).size == 0
+
+
+def test_tiny_and_overlapping_people_stay_out_of_the_gate():
+    tiny, near_enough = [50, 50, 4, 7], [80, 50, 4, 8]
+    behind, in_front = [200, 100, 10, 20], [205, 100, 10, 20]  # yarı yarıya iç içe
+    assert enters_gate([0] * 4, [tiny, near_enough, behind, in_front]).tolist() == [
+        False,
+        True,
+        False,
+        False,
+    ]
+
+
+def test_only_the_covered_person_counts_as_crowded():
+    large, small = [100, 100, 30, 60], [125, 100, 6, 14]  # küçüğün çoğu büyüğün kutusunda
+    assert crowded([0, 0], [large, small]).tolist() == [False, True]
+    assert crowded([0, 1], [large, small]).tolist() == [False, False]  # ayrı kareler
+
+
+def test_size_groups_follow_box_height():
+    heights = [8, 14.9, 15, 23.9, 24, 90]
+    assert size_group([[0, 0, 10, height] for height in heights]).tolist() == [0, 0, 1, 1, 2, 2]
 
 
 def test_equal_hours_rarely_look_different(monkeypatch):

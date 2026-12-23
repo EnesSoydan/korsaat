@@ -6,6 +6,7 @@ yazan bir dizin var. Önce yalnız o dizin okunur, sonra seçilen karelerin bayt
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import re
@@ -24,6 +25,10 @@ from requests.adapters import HTTPAdapter, Retry
 
 PERSON = 1  # etiket dosyasındaki sınıf numarası
 NAME = re.compile(r"frames/(\d{8})/clip_\d+_(\d\d)\d\d/image_\d{4}\.jpg")
+COLUMNS = {
+    "frames.csv": ("name", "day", "hour", "group"),
+    "people.csv": ("frame", "person", "x", "y", "width", "height"),
+}
 CONNECTIONS = 32  # sunucu yarım saniyede yanıt veriyor; hızı aynı anda soran sayısı belirliyor
 
 
@@ -33,8 +38,9 @@ class Labels(NamedTuple):
     names: np.ndarray  # frames/20200514/clip_22_2307/image_0015.jpg
     days: np.ndarray  # 20200514
     hours: np.ndarray  # 23
-    person_frame: np.ndarray  # her insanın hangi karede olduğu
-    boxes: np.ndarray  # her insanın kutusu: x, y, en, boy
+    person_frame: np.ndarray  # her kutunun hangi karede olduğu
+    person_id: np.ndarray  # kutudaki insan; kimlik klip boyunca aynı kalır
+    boxes: np.ndarray  # x, y, en, boy
 
     def only(self, frames: np.ndarray) -> Labels:
         """Yalnız verilen kareleri ve içlerindeki insanları bırakır."""
@@ -47,6 +53,7 @@ class Labels(NamedTuple):
             self.days[frames],
             self.hours[frames],
             person_frame[kept],
+            self.person_id[kept],
             self.boxes[kept],
         )
 
@@ -60,18 +67,20 @@ def read_labels(paths: Iterable[Path]) -> Labels:
         people |= {name: [] for name in names.values()}
         for label in content["annotations"]:
             if label["category_id"] == PERSON and min(label["bbox"][2:]) > 0:
-                people[names[label["image_id"]]].append(label["bbox"])
+                people[names[label["image_id"]]].append([label["uid"], *label["bbox"]])
 
     ordered = sorted(people)
     parsed = [NAME.fullmatch(name) for name in ordered]
     if None in parsed:  # ad aynı zamanda diske yazılacak yol; tanınmayan bir yola yazılmaz
         raise ValueError(f"Beklenmeyen kare adı: {ordered[parsed.index(None)]}")
+    table = np.array([row for name in ordered for row in people[name]], float).reshape(-1, 5)
     return Labels(
         names=np.array(ordered),
         days=np.array([match[1] for match in parsed]),
         hours=np.array([int(match[2]) for match in parsed]),
         person_frame=np.repeat(np.arange(len(ordered)), [len(people[name]) for name in ordered]),
-        boxes=np.array([box for name in ordered for box in people[name]], float).reshape(-1, 4),
+        person_id=table[:, 0].astype(int),
+        boxes=table[:, 1:],
     )
 
 
@@ -94,6 +103,35 @@ def split_days(days: ArrayLike) -> np.ndarray:
     """Günleri sırayla A ve B grubuna dağıtır; böylece iki grup da her mevsimi görür."""
     _, order = np.unique(np.asarray(days), return_inverse=True)
     return np.where(order % 2 == 0, "A", "B")
+
+
+def write_tables(folder: Path, labels: Labels, groups: np.ndarray) -> list[Path]:
+    """Seçimi iki küçük tabloya yazar; sonraki adımlar 1 GB'lık etiketleri yeniden okumaz."""
+    tables = {
+        "frames.csv": (labels.names, labels.days, labels.hours, groups),
+        "people.csv": (labels.person_frame, labels.person_id, *labels.boxes.T),
+    }
+    for name, columns in tables.items():
+        with (folder / name).open("w", encoding="utf-8", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(COLUMNS[name])
+            writer.writerows(zip(*columns, strict=True))
+    return [folder / name for name in tables]
+
+
+def read_tables(folder: Path) -> tuple[Labels, np.ndarray]:
+    """`write_tables` ile yazılan seçimi ve her karenin gün grubunu okur."""
+    columns = []
+    for name, header in COLUMNS.items():
+        with (folder / name).open(encoding="utf-8", newline="") as file:
+            first, *rows = csv.reader(file)
+        if tuple(first) != header:
+            raise ValueError(f"{name} eski biçimde. scripts/download.py ile yeniden yaz.")
+        columns.append(np.array(rows).reshape(-1, len(header)).T)
+    (names, days, hours, groups), (frame, person, *box) = columns
+    boxes = np.array(box, float).T
+    labels = Labels(names, days, hours.astype(int), frame.astype(int), person.astype(int), boxes)
+    return labels, groups
 
 
 class RemoteFile(io.RawIOBase):

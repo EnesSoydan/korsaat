@@ -63,17 +63,16 @@
 
 Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez.
 
-**Açık konu:** Bazı etiketler yalnız birkaç piksel: çok uzakta ya da duvarın arkasında kalan insanlar. Modelin bunları bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık görüldükleri için, sayılırlarsa bu saatler haksız yere kötü çıkar. Kapı ölçümüne girip girmeyecekleri eğitimden önce karara bağlanacak.
-
 | Konu | Kural | Neden |
 |---|---|---|
 | Gün | Günler sırayla iki gruba dağıtılır (bir A, bir B), iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden kullanmıyoruz |
 | Kareler | Her saatten 1.290 kare, saatin kliplerine yayılarak eşit aralıkla seçilir | Gece 01-05 arasında klip az. Model bu saatleri az görürse düşüş kameranın değil eğitimin kusuru olur |
 | Bulundu sayma | Güven eşiği her saatte 0,25. Tahmin, etiketle en az 0,5 IoU ile örtüşür ve tek insanı karşılar | Eşik saate göre seçilirse saatler karşılaştırılamaz |
-| Uzaklık | İnsanlar kutu boyuna göre üç gruba ayrılır, gruplar her saatte aynı ağırlıkla sayılır | Uzaktan geçenin çok olduğu saat haksız yere kötü görünür |
+| Çok küçük insan | Boyu 8 pikselden kısa olan kapı ölçümüne girmez, ayrı raporlanır | Birkaç noktadan ibaret, modelin bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık oldukları için bu saatler haksız yere kötü çıkardı |
+| Uzaklık | İnsanlar kutu boyuna göre üç gruba ayrılır (15 pikselden kısa, 15-24 arası, 24 ve üstü), gruplar her saatte aynı ağırlıkla sayılır | Uzaktan geçenin çok olduğu saat haksız yere kötü görünür |
 | Kalabalık | Kutusunun %10'undan fazlası başka bir insanınkiyle örtüşen, kapı ölçümüne girmez; ayrı raporlanır | Kalabalıktan doğan kayıp ısıdan doğmuş gibi görünmesin |
 | Saat farkı | Günler yeniden çekilir; aralık bütün saat çiftlerinde aynı anda geçerli olacak kadar geniş tutulur | 24 saatin 276 çifti var. Saatler eşit olsa bile birinde şans eseri büyük fark çıkar |
-| Yanlış alarm | Saat başına ayrıca yazılır | Her yere kutu çizen model de çok insan bulur |
+| Yanlış alarm | Saat başına ayrıca yazılır. Ölçüme girmeyen bir insanın üstüne oturan kutu yanlış alarm sayılmaz | Her yere kutu çizen model de çok insan bulur |
 
 Bilinen sınırlar:
 

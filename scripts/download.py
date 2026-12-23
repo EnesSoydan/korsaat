@@ -5,15 +5,21 @@
 Toplam yaklaşık 2,7 GB. Yarıda kalırsa yeniden çalıştır; inenler atlanır.
 """
 
-import csv
 import hashlib
-from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
 import requests
 
-from korsaat.ltd import Labels, RemoteFile, choose_frames, fetch_frames, read_labels, split_days
+from korsaat.ltd import (
+    Labels,
+    RemoteFile,
+    choose_frames,
+    fetch_frames,
+    read_labels,
+    split_days,
+    write_tables,
+)
 from korsaat.runs import ROOT, Run
 
 DATA = ROOT / "data"
@@ -49,13 +55,8 @@ def main() -> None:
         groups = split_days(chosen.days)
         fetch_frames(RemoteFile(f"{LTD}/data/frames.zip"), chosen.names.tolist(), DATA / "ltdv2")
 
-        # Sonraki adımlar 1 GB'lık etiket dosyasını değil bu iki küçük tabloyu okur.
-        frames = zip(chosen.names, chosen.days, chosen.hours, groups, strict=True)
-        people = zip(chosen.person_frame, *chosen.boxes.T, strict=True)
-        write_table(DATA / "ltdv2/frames.csv", ["name", "day", "hour", "group"], frames)
-        write_table(DATA / "ltdv2/people.csv", ["frame", "x", "y", "width", "height"], people)
-        run.add_input(DATA / "ltdv2/frames.csv")
-        run.add_input(DATA / "ltdv2/people.csv")
+        for table in write_tables(DATA / "ltdv2", chosen, groups):
+            run.add_input(table)
 
         run.log(**summary(labels, "labelled"), **summary(chosen, "chosen"))
         days = days_with_people(chosen)
@@ -81,20 +82,14 @@ def fetch_file(url: str, path: Path, sha256: str) -> None:
     part.replace(path)
 
 
-def write_table(path: Path, header: list[str], rows: Iterable[tuple]) -> None:
-    with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(header)
-        writer.writerows(rows)
-
-
 def summary(labels: Labels, prefix: str) -> dict[str, int]:
     clips = {name.rsplit("/", 1)[0] for name in labels.names}
     return {
         f"{prefix}_days": len(np.unique(labels.days)),
         f"{prefix}_clips": len(clips),
         f"{prefix}_frames": len(labels.names),
-        f"{prefix}_people": len(labels.boxes),
+        f"{prefix}_people": len(np.unique(labels.person_id)),
+        f"{prefix}_boxes": len(labels.boxes),
     }
 
 
