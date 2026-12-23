@@ -91,9 +91,9 @@ Modelin günden güne ne kadar oynayacağını henüz bilmiyoruz, bu yüzden iki
 |---|---|---|
 | 10 puan | %0 [0, 2] | %0 [0, 2] |
 | 12,5 puan | %3 [1, 6] | %2 [1, 5] |
-| 15 puan | %42 [35, 49] | %24 [18, 30] |
+| 15 puan | %41,5 [35, 49] | %23,5 [18, 30] |
 | 17,5 puan | %88 [83, 92] | %63 [56, 70] |
-| 20 puan | %100 [97, 100] | %92 [88, 96] |
+| 20 puan | %99,5 [97, 100] | %92,5 [88, 96] |
 
 Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../runs/20261223-190933-kapi-gucu/run.json).
 
