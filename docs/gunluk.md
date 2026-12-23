@@ -110,6 +110,41 @@ Başka ne öğrendik?
 |---|---|
 | Grafik 22'ye "en iyi", 09'a "en kötü" diyordu. Oysa en yüksek nokta 06, en düşük nokta 18 | Etiketleri kaldırdık. Grafik artık farkı en kesin olan iki saati söylüyor |
 
+## 24 Aralık 2026: ikinci soru, sıcaklık
+
+![Hava sıcaklığına göre bulunan insanların yüzdesi ve yanlış alarm sayısı](sicaklik.png)
+
+**Ne çıktı?** Kapı yine geçilmedi: iki şarttan biri sağlandı, öteki kıl payı sağlanmadı. Kayıt: [run.json](../runs/20261223-233549-sicaklik/run.json).
+
+| Şart | İstenen | Çıkan |
+|---|---|---|
+| En soğuk ile en sıcak hava arasındaki fark | Alt ucu en az 10 puan | 14,9 puan [11,2, 18,6], sağlandı |
+| Aynı sıcaklıkta 2020 ile 2021 arasındaki fark | En çok 7,5 puan | 7,85 puan [-1,4, 17,1], sağlanmadı |
+
+**İkinci şart ne işe yarıyordu?** Soğuk günlerin hepsi 2021'in ilk aylarından, sıcak günlerin neredeyse hepsi 2020 yazından. Bu iki dönem arasında başka bir şey de değiştiyse onu sıcaklık sanırız. Bu yüzden iki dönemi bir de aynı sıcaklıkta karşılaştırdık. Fark orada da çıktı: hava aynı derecedeyken model 2021 günlerinde daha çok insan buldu. Aralığı geniş, yani kesin değil; ama bu şart zaten kesin kanıt değil, göz ardı edilemeyecek bir ihtimal arıyordu.
+
+**Yalnız 0,35 puan geçti, yine de geçmiş sayamaz mıyız?** Hayır. Eşiği ölçümden önce yazmıştık; sonucu görünce oynatırsak hiçbir eşiğin anlamı kalmaz. Üstelik arkasında gerçek bir neden var. Kapıdan sonra, kayda girmeyen bir incelemede her dönemin kendi içine baktık: sıcaklık arttıkça yakalama yine düşüyor, ama iki dönem birlikte bakınca görünenden daha yavaş. Yani farkın bir bölümü sıcaklıkla, bir bölümü iki dönem arasında değişen başka bir şeyle geliyor.
+
+**Kamera mı değişmiş?** Buna dair bir iz bulamadık. Aynı incelemede arka planı ay ay karşılaştırdık: kışın farklılaşıyor, nisanda yaz haline yaklaşıyor. Değişen, kameradan çok mevsim gibi duruyor. Tam olarak ne olduğunu bu veriyle ayıramıyoruz.
+
+Başka ne öğrendik?
+
+| İnsanlar | 1 derecenin altında | 15 derece ve üstünde |
+|---|---|---|
+| Yakın | %96,9 [95,6, 98,1] | %92,3 [91,1, 93,4] |
+| Orta | %94,9 [93,2, 96,2] | %77,8 [75,8, 79,9] |
+| Uzak | %63,3 [59,2, 67,9] | %39,9 [36,0, 44,3] |
+
+- **Kayıp uzakta büyüyor.** Model uzaktaki on insandan soğuk günlerde yaklaşık dördünü, sıcak günlerde altısını kaçırıyor.
+- **Sıcak günlerde yanlış alarm da çok.** 100 karede 72 [60, 84] yerine 143 [124, 161].
+- Bunlar "soğuk ve sıcak günlerde" diye okunmalı, "sıcaklık yüzünden" diye değil.
+
+**Sonuca neden güveniyoruz?** Kural, kod ve kapının görebildiği fark ölçümden önce commit'lendi. Ölçüm kodu, cevabını bildiğimiz dört uydurma durumda doğru sonucu verdi; birinde yalnız kamera değişmişti, onu iki yıl şartı yakaladı. Gerçek sayıları da projenin hesap kodunu kullanmayan ayrı bir betik yeniden hesapladı, aynısı çıktı.
+
+| Sorun | Çözüm |
+|---|---|
+| İlk kapının ne kadar küçük bir farkı gördüğünü fazla iyimser hesaplamışız; model günden güne varsaydığımızdan daha çok oynuyor | Gerçeğe yakın üçüncü bir durum ekledik. 20 puanlık farkı görme olasılığı %88,5 [83, 93], 15 puanlığı %16 [11, 22]. İlk kapının sonucu değişmiyor |
+
 ## Sırada ne var?
 
-Kapı geçilmediği için Faz 1'e başlanmıyor. Önce projenin nasıl süreceğine karar verilecek.
+İki kapı da geçilmedi. Önceden yazdığımız kural gereği KörSaat burada duruyor, Faz 1'e başlanmıyor. Sıradaki proje Kısaca.

@@ -61,8 +61,8 @@ def draw(
             continue
         value, low, high = (100 * numbers[key + end] for end in ("", "_low", "_high"))
         color = QUIET_POINT if hour in quiet else POINT
+        axes.plot(hour, value, "o", color=color, markersize=6, markeredgecolor="white")
         axes.plot([hour, hour], [low, high], color=color, linewidth=1.6)
-        axes.plot(hour, value, "o", color=color, markersize=7, markeredgecolor="white")
     axes.set_title(title, loc="left", size=10, color=TEXT)
     axes.set_axisbelow(True)
     axes.grid(axis="y", color=GRID, linewidth=0.7)

@@ -29,11 +29,15 @@ Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları
 
 - [x] Hava sıcaklığını etiketlerden al, farkı hesaplayan kodu yapay kayıtta sına.
 - [x] Bu kuralla kapının kaç puanlık farkı görebildiğini hesapla.
-- [ ] Ölçümü bir kez yap, grafiğini çiz, kapı kaydını yaz.
+- [x] Ölçümü bir kez yap, grafiğini çiz, kapı kaydını yaz.
 
 **Bitti koşulu:** Farkın alt ucu en az 10 puan, iki yıl arasındaki fark en çok 7,5 puan. Biri bile sağlanmazsa KörSaat kapanır, sonuç yazılır.
 
+**Sonuç, 24 Aralık 2026: kapı geçilmedi.** Soğuk ile sıcak arasında 14,9 puan [11,2, 18,6] fark var, birinci şart sağlandı. Ama aynı sıcaklıkta iki yıl arasında da 7,85 puan [-1,4, 17,1] çıktı; farkın ne kadarının sıcaklıktan geldiğini ayıramıyoruz. Ayrıntısı [günlükte](docs/gunluk.md).
+
 ## Faz 1: ilk sürüm
+
+Başlanmıyor: Faz 0'ın iki kapısı da geçilmedi. Aşağısı, kapı geçilseydi yapılacaklar.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 

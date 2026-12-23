@@ -87,23 +87,26 @@ Bilinen sınırlar:
 
 ### Kapı ne kadar küçük bir farkı görür?
 
-Eğitimden önce hesaplandı. Günler, saatler ve insanlar gerçek kayıttan, kimin bulunduğu uydurma. Saatler arasına bilinen bir fark konup kapının geçme olasılığına bakıldı.
+Günler, saatler ve insanlar gerçek kayıttan, kimin bulunduğu uydurma. Saatler arasına bilinen bir fark konup kapının geçme olasılığına bakıldı.
 
-Modelin günden güne ne kadar oynayacağını henüz bilmiyoruz, bu yüzden iki durum denendi. Ortalaması %80 olan bir saatin oranı, on günün dokuzunda sakin durumda %65-91, oynak durumda %58-95 arasında kalıyor.
+Bu hesap eğitimden önce, modelin günden güne ne kadar oynayacağı bilinmeden yapıldı; bu yüzden iki durum denendi. Ortalaması %80 olan bir saatin oranı, on günün dokuzunda sakin durumda %65-91, oynak durumda %58-95 arasında kalıyor.
 
-| Gerçek fark | Kapıdan geçme, sakin | Kapıdan geçme, oynak |
-|---|---|---|
-| 10 puan | %0 [0, 2] | %0 [0, 2] |
-| 12,5 puan | %3 [1, 6] | %2 [1, 5] |
-| 15 puan | %41,5 [35, 49] | %23,5 [18, 30] |
-| 17,5 puan | %88 [83, 92] | %63 [56, 70] |
-| 20 puan | %99,5 [97, 100] | %92,5 [88, 96] |
+İlk ölçümde gerçeğin ikisinden de oynak olduğu görüldü. Saat aralıkları ortalama 7,1 puan genişliğinde çıktı; sakin durum 4,8, oynak durum 6,5 puan öngörüyordu. Son sütun bu yüzden ölçümden sonra eklendi: oranlar ilk ölçümden, oynaklık da aynı genişliği verecek biçimde alındı (on günün dokuzunda %49-97).
 
-Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../runs/20261223-190933-kapi-gucu/run.json).
+| Gerçek fark | Sakin | Oynak | Gerçeğe yakın |
+|---|---|---|---|
+| 10 puan | %0 [0, 2] | %0 [0, 2] | %0,5 [0, 3] |
+| 12,5 puan | %3 [1, 6] | %2 [1, 5] | %1,5 [0, 4] |
+| 15 puan | %41,5 [35, 49] | %23,5 [18, 30] | %16 [11, 22] |
+| 17,5 puan | %88 [83, 92] | %63 [56, 70] | %52,5 [45, 60] |
+| 20 puan | %99,5 [97, 100] | %92,5 [88, 96] | %88,5 [83, 93] |
+| 25 puan | %100 [98, 100] | %100 [98, 100] | %100 [98, 100] |
 
-- **Eşik 10 puanda kaldı.** Kapı, 20 puanlık bir farkı büyük olasılıkla görür. 15 puan civarı şansa kalır.
+Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../runs/20261223-233238-kapi-gucu/run.json).
+
+- **Eşik 10 puanda kaldı.** Kapı 20 puanlık bir farkı büyük olasılıkla görür, 15 puanlığı çoğu zaman kaçırır.
 - **Arada kalırsa kapı geçilmemiş sayılır.** Alt uç sıfırla 10 puan arasında çıkarsa sonuç "fark var ama yeterince büyük olduğu kanıtlanamadı" diye yazılır, eşik düşürülmez.
-- **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7,0], oynak durumda %4,5 [3,3, 6,0] çıktı. Kayda girmeyen ön denemelerde pay biraz daha yüksekti, yani aralık bir miktar dar olabilir.
+- **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7], oynak durumda %4,5 [3,3, 6], gerçeğe yakın durumda %3,9 [2,8, 5,3] çıktı. Kayda girmeyen ön denemelerde pay biraz daha yüksekti, yani aralık bir miktar dar olabilir.
 - **Aralığı daha da genişletmedik.** Seyrek saatlerde insanların çoğu az sayıda günden geliyor. Bunu hesaba katan yolu da denedik: gereğinden temkinli çıktı, gerçek farkları daha sık kaçırdı.
 
 ## İkinci soru: sıcaklık
@@ -136,6 +139,8 @@ Bilinen sınırlar:
 - En sıcak parçada gece az gün var, bu yüzden aralığı geniş tutuluyor.
 
 Kapı geçilirse Faz 1'de harita saat yerine sıcaklığa göre kurulur. Geçilmezse KörSaat kapanır, sonucu yazılır.
+
+**Sonuç: geçilmedi.** Birinci şart sağlandı, iki yıl şartı sağlanmadı. Ayrıntısı [günlükte](gunluk.md#24-aralık-2026-ikinci-soru-sıcaklık).
 
 ### İkinci kapı ne kadar küçük bir farkı görür?
 
