@@ -67,6 +67,9 @@ Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez.
 |---|---|---|
 | Gün | Günler sırayla iki gruba dağıtılır (bir A, bir B), iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden kullanmıyoruz |
 | Kareler | Her saatten 1.290 kare, saatin kliplerine yayılarak eşit aralıkla seçilir | Gece 01-05 arasında klip az. Model bu saatleri az görürse düşüş kameranın değil eğitimin kusuru olur |
+| Eğitim | Hazır YOLO26n, tek sınıf (insan), 640 piksel, 30 tur. İki modelin bütün ayarları aynıdır. Kapı ölçümüne girmeyen küçük ve kalabalıktaki insanlar da eğitimde kalır | İki modelin sonucu birlikte sayılacak, aralarında günlerden başka fark olmamalı. Etiketi çıkarılan insanı model boş zemin diye öğrenir |
+| Eğitimde saatler | Karesi az olan saatin kareleri yinelenir; model bir turda her saatten eşit sayıda kare görür | Günler iki gruba bölününce saat başına düşen kare sayısı eşit kalmıyor |
+| En iyi tur | Her model kendi günlerinden onda birini ayırır, en iyi turunu onlarla seçer. Öteki grup eğitim bitene kadar kullanılmaz | Tur öteki grupla seçilseydi model sınav sorularını önceden görmüş olurdu |
 | Bulundu sayma | Güven eşiği her saatte 0,25. Tahmin, etiketle en az 0,5 IoU ile örtüşür ve tek insanı karşılar | Eşik saate göre seçilirse saatler karşılaştırılamaz |
 | Çok küçük insan | Boyu 8 pikselden kısa olan kapı ölçümüne girmez, ayrı raporlanır | Birkaç noktadan ibaret, modelin bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık oldukları için bu saatler haksız yere kötü çıkardı |
 | Uzaklık | İnsanlar kutu boyuna göre üç gruba ayrılır (15 pikselden kısa, 15-24 arası, 24 ve üstü), gruplar her saatte aynı ağırlıkla sayılır | Uzaktan geçenin çok olduğu saat haksız yere kötü görünür |
@@ -79,6 +82,7 @@ Bilinen sınırlar:
 - Sahnenin yalnız termal görüntüsü var. Etiketleyenin de göremediği insan kayıtta yoktur; gerçek fark ölçtüğümüzden büyük olabilir.
 - Etiketler tam değil. Örneğin 30 Ağustos 2020, 02.48 klibinde uzaktaki bir grup insan görünüyor ama etiketlenmemiş. Model onları bulursa yanlış alarm sayılır.
 - Bütün mevsimler birlikte ölçülür. Kör saat yazın ve kışın farklıysa fark olduğundan küçük çıkar.
+- Eğitimde saatlerin kare sayısı eşit, insan sayısı değil. Gece az insan geçer, model gece insanını daha az görerek öğrenir. Gece kötü çıkarsa nedeni ısı değil bu olabilir; ısıya bağlamadan önce denetlenir.
 - Kapı temkinlidir: gerçek fark 10 puanı az aşıyorsa büyük olasılıkla geçmez. Ne kadarını gördüğü aşağıda.
 
 ### Kapı ne kadar küçük bir farkı görür?
