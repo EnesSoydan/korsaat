@@ -54,8 +54,9 @@ def main() -> None:
         run.log(**measure(labels, groups, guesses))
         found = run.record["metrics"]
         print(
-            f"En iyi saat {found['best_hour']:.0f}, en kötü saat {found['worst_hour']:.0f}, fark"
-            f" {found['hour_gap']:.3f} [{found['hour_gap_low']:.3f}, {found['hour_gap_high']:.3f}]"
+            f"Farkı en kesin olan saatler {found['best_hour']:02.0f} ile"
+            f" {found['worst_hour']:02.0f}: {found['hour_gap']:.3f}"
+            f" [{found['hour_gap_low']:.3f}, {found['hour_gap_high']:.3f}]"
         )
 
 

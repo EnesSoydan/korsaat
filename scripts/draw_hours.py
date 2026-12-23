@@ -29,11 +29,13 @@ def main() -> None:
     figure.suptitle(title, x=0.01, ha="left", size=13, weight="bold", color=TEXT)
 
     gap, low, high = (percent(numbers[f"hour_gap{end}"]) for end in ("", "_low", "_high"))
-    summary = f"En iyi ve en kötü saat arası {gap} puan [{low}, {high}]"
+    # Kapı en uçtaki iki noktaya değil, farkından en emin olduğu iki saate bakar.
+    best, worst = (f"{numbers[which]:02.0f}" for which in ("best_hour", "worst_hour"))
+    summary = f"Farkı en kesin olan saatler {best} ile {worst}: {gap} puan [{low}, {high}]"
     draw(rates, numbers, "hour_{:02d}", f"Bulunan insanların yüzdesi. {summary}")
     rates.set_ylim(0, 100)
-    mark(rates, numbers, "en iyi", "best_hour", above=True)
-    mark(rates, numbers, "en kötü", "worst_hour", above=False)
+    mark(rates, numbers, best, above=True)
+    mark(rates, numbers, worst, above=False)
 
     draw(alarms, numbers, "hour_{:02d}_alarms", "100 karede yanlış alarm")
     alarms.set_ylim(0, 1.1 * alarms.get_ylim()[1])
@@ -64,13 +66,12 @@ def draw(axes: Axes, numbers: dict[str, float], name: str, title: str) -> None:
     axes.tick_params(length=0, labelcolor=SOFT_TEXT)
 
 
-def mark(axes: Axes, numbers: dict[str, float], text: str, which: str, above: bool) -> None:
-    """Bir saatin adını ve oranını, aralığını örtmeden yanına yazar."""
-    hour = int(numbers[which])
-    end = numbers[f"hour_{hour:02d}" + ("_high" if above else "_low")]
+def mark(axes: Axes, numbers: dict[str, float], hour: str, above: bool) -> None:
+    """Bir saatin oranını, aralığını örtmeden yanına yazar."""
+    end = numbers[f"hour_{hour}" + ("_high" if above else "_low")]
     axes.annotate(
-        f"{text}\n%{percent(numbers[f'hour_{hour:02d}'])}",
-        (hour, 100 * end),
+        f"%{percent(numbers[f'hour_{hour}'])}",
+        (int(hour), 100 * end),
         xytext=(0, 6 if above else -6),
         textcoords="offset points",
         ha="center",
