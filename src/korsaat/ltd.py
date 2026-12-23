@@ -24,6 +24,7 @@ from numpy.typing import ArrayLike
 from requests.adapters import HTTPAdapter, Retry
 
 PERSON = 1  # etiket dosyasındaki sınıf numarası
+FRAME_SIZE = (384, 288)  # karelerin eni ve boyu, piksel
 NAME = re.compile(r"frames/(\d{8})/clip_\d+_(\d\d)\d\d/image_\d{4}\.jpg")
 COLUMNS = {
     "frames.csv": ("name", "day", "hour", "group"),
@@ -103,6 +104,29 @@ def split_days(days: ArrayLike) -> np.ndarray:
     """Günleri sırayla A ve B grubuna dağıtır; böylece iki grup da her mevsimi görür."""
     _, order = np.unique(np.asarray(days), return_inverse=True)
     return np.where(order % 2 == 0, "A", "B")
+
+
+def training_frames(
+    labels: Labels, groups: np.ndarray, group: str
+) -> tuple[np.ndarray, np.ndarray]:
+    """Bir grubun eğitim ve doğrulama karelerini seçer; öteki gruptan hiç kare almaz.
+
+    Karesi az olan saatlerin kareleri eğitimde yinelenir, model her saati eşit sayıda görür.
+    """
+    days = np.unique(labels.days[groups == group])
+    held_out = np.isin(labels.days, days[4::10])  # grubun her onuncu günü doğrulamaya ayrılır
+    train = np.flatnonzero((groups == group) & ~held_out)
+    by_hour = [train[labels.hours[train] == hour] for hour in np.unique(labels.hours[train])]
+    most = max(map(len, by_hour))
+    # Yinelenenler listeye eşit aralıkla dağılır; hepsi aynı günden gelmez.
+    equal = [frames[np.arange(most) * len(frames) // most] for frames in by_hour]
+    return np.concatenate(equal), np.flatnonzero((groups == group) & held_out)
+
+
+def yolo_boxes(boxes: np.ndarray) -> np.ndarray:
+    """Kutuları YOLO'nun okuduğu biçime çevirir: merkez, en ve boy, karenin boyutuna oranla."""
+    corner, size = boxes[:, :2], boxes[:, 2:]
+    return np.hstack([corner + size / 2, size]) / np.tile(FRAME_SIZE, 2)
 
 
 def write_tables(folder: Path, labels: Labels, groups: np.ndarray) -> list[Path]:

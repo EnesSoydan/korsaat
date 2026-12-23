@@ -5,13 +5,16 @@ import numpy as np
 import pytest
 
 from korsaat.ltd import (
+    Labels,
     RemoteFile,
     choose_frames,
     fetch_frames,
     read_labels,
     read_tables,
     split_days,
+    training_frames,
     write_tables,
+    yolo_boxes,
 )
 
 
@@ -100,6 +103,29 @@ def test_quiet_and_busy_hours_get_the_same_share():
 def test_neighbouring_days_go_to_different_groups():
     days = ["20200516", "20200514", "20200515", "20200514", "20210101"]
     assert split_days(days).tolist() == ["A", "A", "B", "A", "B"]
+
+
+def test_a_model_sees_every_hour_equally_and_never_the_other_group():
+    days = np.repeat([f"202005{day:02d}" for day in range(1, 41)], 5)
+    hours = np.tile([4, 4, 15, 15, 15], 40)  # gece günde iki, öğleden sonra üç kare
+    labels = Labels(days, days, hours, *np.empty((3, 0)))
+    groups = split_days(days)
+    for group in "AB":
+        train, validation = training_frames(labels, groups, group)
+        assert set(groups[train]) == set(groups[validation]) == {group}
+        assert not set(days[train]) & set(days[validation])
+        assert len(set(days[train])) == 18
+        assert len(set(days[validation])) == 2
+        assert len(validation) == len(set(validation)) == 2 * 5  # doğrulamada kare yinelenmez
+        assert np.bincount(hours[train])[[4, 15]].tolist() == [18 * 3, 18 * 3]
+        repeated = np.flatnonzero(np.bincount(train) > 1)
+        assert set(days[repeated]) == set(days[train])  # yinelenenler bütün günlere yayılır
+
+
+def test_boxes_are_given_in_the_form_yolo_reads():
+    whole_frame, small = [0, 0, 384, 288], [96, 72, 192, 72]
+    boxes = yolo_boxes(np.array([whole_frame, small], float))
+    assert boxes.tolist() == [[0.5, 0.5, 1, 1], [0.5, 0.375, 0.5, 0.25]]
 
 
 @pytest.fixture
