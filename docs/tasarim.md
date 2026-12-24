@@ -1,8 +1,8 @@
 # Tasarım
 
-**Aşağıdaki sekiz sistemin hiçbiri henüz yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru) ve [Kör nokta haritası](#kör-nokta-haritası). Sırada [Yerleştirilen insanlar](#yerleştirilen-insanlar) var; kuralları yazıldı, daha ölçülmedi.
+**Aşağıdaki sekiz sistemin hiçbiri henüz bütünüyle yapılmadı.** 2, 3 ve 4 numaralıların yalnız bu kameraya yeten ilk halleri [yerleştirme deneyinde](#yerleştirilen-insanlar) kullanıldı. Yapılan ölçümler ve kuralları şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru), [Kör nokta haritası](#kör-nokta-haritası) ve [Yerleştirilen insanlar](#yerleştirilen-insanlar).
 
-İlk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler var; ötekiler ilk sürümün kapısı geçilince açılır.
+İlk sürümün kapsamı 1, 3, 4 ve 5 numaralı sistemlerdi; kapısı 24 Aralık 2026'da geçildi. Kalan adımlar [PLAN.md](../PLAN.md) dosyasında, öteki sistemlerin sırası onlar bitince belirlenecek.
 
 ## 1. Kalibrasyon
 
@@ -265,11 +265,11 @@ Kurallar, modele insan yapıştırılmış tek bir kare gösterilmeden önce yaz
 | Kesilen insan | En az 20 piksel boyunda, tek başına, bütünüyle kadrajın içinde; önünden direk ya da halat geçmiyor. Boyu, durduğu yerden beklenenin %80'i ile %125'i arasında | Yarısı görünen insanı kesersek başka yerde de yarım görünür |
 | Nereye konur | Yer ve boy, o hücreden aynı havada geçmiş gerçek bir insanın etiketinden alınır. O insanın bulunup bulunmadığı kullanılmaz | İki harita aynı yerleri ve aynı boyları saysın |
 | Kim konur | Aynı klipten, sınanan yerden en az 48 piksel (iki hücre) uzakta duran biri | Bir yerin sonucu, zaten oradan kesilmiş bir insanla bulunmasın |
-| Küçültme | İnsan küçültülür, en çok %10 büyütülür. Küçülürken kaybolan keskinlik geri verilir | Kamera küçük ayrıntıları kendisi güçlendiriyor; uzaktaki gerçek insan, düz küçültülmüş olandan keskin |
+| Küçültme | İnsan küçültülür, en çok %10 büyütülür. Küçülürken kaybolan keskinlik geri verilir | Kamera küçük ayrıntıları kendisi öne çıkarıyor; uzaktaki gerçek insan, düz küçültülmüş olandan keskin |
 | Parlaklık | İki yol denenir. Ham: insanın kendi parlaklığı aynen taşınır. Poisson: insanla arkasındaki zemin arasındaki fark taşınır. Hazırlık günlerinde gerçeğe yakın çıkan seçilir, bir daha değişmez | Güneşli yerden gölgeye taşınan insanda ikisi farklı sonuç verir |
 | Öndeki engel | Direk ve dokuz halat, konan insanın da önünde kalır. Yerleri ve ne kadar örttükleri karelerden ölçülür | Kör hücrelerin çoğu bunların yanında. Engel konmazsa harita onları göremez |
-| Yarım görünen insan | Etiketteki boy beklenenin %80'inden kısaysa insan tam boyunda konur, etiketin bittiği yerde alttan kesilir. Etiketin yarısından azı görünecekse, örneğin kutusu direğin üstündeyse, konmaz | Bu yerlerde çit, çiçeklik ya da görüntünün kenarı bacakları gizliyor. Yarısından azı görünen insan zaten etiketlenmemiş |
-| Kim ölçer | O günü hiç görmemiş model. Bulundu sayma kuralı ve eşikler değişmez | Tek değişen, insanın oraya bizim tarafımızdan konmuş olması olsun |
+| Yarım görünen insan | Etiketteki boy beklenenin %80'inden kısaysa insan tam boyunda konur, etiketin bittiği yerde alttan kesilir. Etiketin yarısından azı görünecekse, örneğin kutusu direğin üstündeyse, konmaz | Bu yerlerde çit, çiçeklik ya da görüntünün kenarı bacakları gizliyor. Yarısından azı görünen insan etiketlerde de yok |
+| Kim ölçer | O günü hiç görmemiş model. Bulundu sayma kuralı ve eşikler değişmez | Tek değişen, insanı oraya bizim koymuş olmamız olsun |
 
 ### Kontrol deneyi
 
@@ -298,16 +298,16 @@ Ham yöntem gerçeğe daha yakın ve günden güne daha az oynuyor; o seçildi v
 
 ### Kontrol deneyinin sonucu: geçildi
 
-Deney kalan günlerde bir kez yapıldı (kayıt: `runs/20261224-025345-kontrol`). Koşul, farkın %95 aralığının ±5 puanın, uzağa koymadaki boy gruplarında ±10 puanın içinde kalmasıydı.
+Deney kalan günlerde bir kez yapıldı (kayıt: `runs/20261224-025345-kontrol`). Koşul, farkın %95 aralığının ±5 puanın, uzağa koymadaki boy gruplarında ±10 puanın içinde kalmasıydı. Parantezdeki sayı, kaç insan konduğu.
 
-| İnsanlar | Sayı | Gerçek | Konan | Fark, puan |
-|---|---|---|---|---|
-| Aynı yere, hepsi | 16.152 | %96,8 | %96,9 | 0,0 [0,0, +0,1] |
-| Uzağa, hepsi | 15.654 | %84,6 | %86,7 | +2,1 [+1,5, +2,7] |
-| Uzağa, 8-15 piksel | 4.683 | %66,6 | %69,9 | +3,3 [+1,9, +4,7] |
-| Uzağa, 15-24 piksel | 7.315 | %90,3 | %92,5 | +2,2 [+1,4, +3,0] |
-| Uzağa, 24 piksel ve üstü | 3.656 | %96,4 | %96,8 | +0,4 [-0,3, +1,0] |
-| Uzağa, direğin ya da halatların arkasında (karara girmez) | 3.360 | %80,8 | %83,2 | +2,4 [+1,1, +3,6] |
+| İnsanlar | Gerçek | Konan | Fark, puan |
+|---|---|---|---|
+| Aynı yere, hepsi (16.152) | %96,8 | %96,9 | 0,0 [0,0, +0,1] |
+| Uzağa, hepsi (15.654) | %84,6 | %86,7 | +2,1 [+1,5, +2,7] |
+| Uzağa, 8-15 piksel (4.683) | %66,6 | %69,9 | +3,3 [+1,9, +4,7] |
+| Uzağa, 15-24 piksel (7.315) | %90,3 | %92,5 | +2,2 [+1,4, +3,0] |
+| Uzağa, 24 piksel ve üstü (3.656) | %96,4 | %96,8 | +0,4 [-0,3, +1,0] |
+| Uzağa, direğin ya da halatların arkasında (3.360; karara girmez) | %80,8 | %83,2 | +2,4 [+1,1, +3,6] |
 
 Konan insan gerçeğinden biraz kolay bulunuyor ve bu fark uzakta büyüyor. Harita bu yüzden uzaktaki yerleri olduğundan birkaç puan iyi gösterebilir.
 
@@ -348,6 +348,29 @@ Bilinen sınırlar:
 - Islak zemindeki yansıma ve gölge taşınmıyor. Dubaların ve kutuların arkasında kalan insan da önündeymiş gibi görünür.
 - İnsan yalnız, içinde kesilebilen biri olan kliplere konabiliyor. Konanlar günün saatlerine gerçeklerden biraz daha eşit dağılıyor.
 - Tek kamera, tek sahne, yalnız uzun dalga termal.
+
+### Harita sınavının sonucu: geçildi
+
+24 Aralık 2026'da bir kez ölçüldü. İki şartı da soğuk ve sıcak haritanın ikisi birden sağladı. Kayıt: [run.json](../runs/20261224-025921-yerlestirme/run.json). Toplam 66.758 insan kondu; 86 hücrenin hepsine, kuralın istediği kadar insan konabildi.
+
+| Sayı | Soğuk harita | Sıcak harita |
+|---|---|---|
+| Konan insanların haritası ile gerçek haritanın uyumu (şart: en az 0,6) | 0,83 [0,77, 0,87] | 0,91 [0,87, 0,94] |
+| Yalnız uzaklığın uyumu | 0,74 [0,67, 0,80] | 0,77 [0,70, 0,82] |
+| İkisinin farkı (şart: alt uç sıfırın üstünde) | 0,086 [0,008, 0,164] | 0,147 [0,072, 0,223] |
+| Gerçekte kör olup konan insanlarla da kör çıkan hücre | 4'te 3 | 8'de 7 |
+| Yalnız konan insanlarla kör çıkan hücre | 1 | 1 |
+| Etiketsiz halinin uyumu (karara girmez) | 0,65 [0,55, 0,73] | 0,82 [0,75, 0,87] |
+| Etiketsiz halinin uzaklıktan farkı (karara girmez) | -0,093 [-0,192, 0,007] | 0,052 [-0,022, 0,125] |
+
+Aralıklar %97,5. İki harita yan yana: [yerlestirme.png](yerlestirme.png).
+
+- **Yerleştirilen insanlar gerçek ölçümün sırasını veriyor.** Kameranın zayıf yerlerini, kayıttan kesilip oraya konmuş insanlarla da bulabiliyoruz.
+- **Soğuk harita ikinci şartı kıl payı geçti.** Farkın alt ucu 0,008. Günleri başka rastgele sayılarla 11 kez daha çektik, alt uç hep 0,0076 ile 0,0084 arasında kaldı (kayda girmedi). Sonuç çekilişe bağlı değil, ama soğukta yer bilgisinin uzaklığa kattığı çok küçük olabilir.
+- **Sıraya güvenilir, tek tek yüzdelere güvenilmez.** Konan insanlar hücrelerin çoğunda gerçeklerden birkaç puan kolay, sahnenin en uzak sırasında ise daha zor bulunuyor.
+- **Etiketsiz hali tutmadı.** Yer ve boy yalnız zeminin eğiminden alınınca harita, uzaklık tahmininden iyi olduğunu gösteremiyor. Uyum kaybının çoğu iki tür hücreden geliyor: direğin yanı ve insanın bacaklarının görünmediği yerler. Gerçek insanların etiketleri, insanın orada ne kadarının göründüğünü de söylüyordu; zeminin eğimi bunu bilmiyor ve insanı olduğundan daha görünür koyuyor. Bu açıklama sonuçtan sonra, kayıtlı yerleştirmelere bakılarak bulundu; ayrıca sınanmadı.
+
+Okuma kuralı, kapı geçilirse haritanın kimsenin geçmediği yerlere genişletilmesini söylüyordu. Oralarda etiket yok, elde yalnız etiketsiz hali var. Bu yüzden araya bir adım giriyor: her noktada insanın önünde ne durduğunu ve ne kadarının görüneceğini görüntüden çıkarmak, sonra etiketsiz haritayı gerçek insanların geçtiği yerlerde yeniden sınamak.
 
 ## Yakın işler
 

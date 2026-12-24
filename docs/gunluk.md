@@ -190,8 +190,38 @@ Başka ne öğrendik?
 | Koda bilerek hata koyunca testlerin bir bölümünü yakalamadığını gördük | Eksik testleri ekledik, denediğimiz hataların hepsi artık yakalanıyor |
 | Haritanın arkasına sahnenin görüntüsü gerekiyordu, ama insan görünen kare paylaşmak istemiyorduk | Her günden bir gündüz karesi alıp ortancasını çizdik. Geçip gidenler kayboluyor, sahne kalıyor |
 
+## 24 Aralık 2026: görüntüye insan yerleştirmek
+
+![Dört harita: solda gerçek insanlar, sağda bizim koyduklarımız; üstte soğuk, altta sıcak günler. Kör hücreler iki yanda da sol üstte](yerlestirme.png)
+
+**Ne yaptık?** Kayıttaki bir insanı kesip aynı dakikanın bir karesinde başka bir yere koyduk ve modelin onu bulup bulmadığına baktık. Bunu 86 hücrede toplam 66.758 kez yaptık, çıkan haritayı gerçek insanların haritasıyla karşılaştırdık. Kuralları ölçümden önce yazdık.
+
+**Önce yapıştırmanın kendisini denedik.** İnsanı silip aynı yere geri koyunca bulunma oranı değişmedi. Sonra daha zorunu yaptık: aynı kişinin yakındaki görüntüsünü küçültüp uzaktaki görüntüsünün yerine koyduk. Gerçeğinin %84,6'sı, bizim koyduğumuzun %86,7'si bulundu. Fark 2,1 puan [1,5, 2,7], sınırımız 5 puandı. Kayıt: [run.json](../runs/20261224-025345-kontrol/run.json).
+
+**Ne çıktı?** Kapı geçildi, iki şartı da iki harita birden sağladı. Kayıt: [run.json](../runs/20261224-025921-yerlestirme/run.json).
+
+| Şart | Soğuk harita | Sıcak harita |
+|---|---|---|
+| Konan insanların haritası, gerçek haritayla benzer sırayı vermeli; uyum en az 0,6 | 0,83 [0,77, 0,87] | 0,91 [0,87, 0,94] |
+| Yalnız uzaklığa bakan tahminden daha uyumlu olmalı; farkın alt ucu sıfırdan büyük | 0,086 [0,008, 0,164] | 0,147 [0,072, 0,223] |
+
+**Bu ne demek?** Kameranın nerede insan kaçırdığını, kayıttan kesip taşıdığımız insanlarla da bulabiliyoruz. Soğukta kör olan 4 hücrenin 3'ü, sıcakta kör olan 8 hücrenin 7'si bu yolla da kör çıktı. Birer hücre de yalnız konan insanlarla kör çıktı; ikisi de gerçekte zayıf yerlerdi.
+
+**Neyi daha yapamıyoruz?** İnsanı nereye ve hangi boyda koyacağımızı, oradan gerçekten geçmiş insanların etiketlerinden aldık. Kimsenin geçmediği yerde böyle bir etiket yok. O durumu denemek için yeri ve boyu yalnız zeminin eğiminden alıp haritayı bir daha çıkardık. Bu harita, yalnız uzaklığa bakan tahminden iyi olduğunu gösteremedi. Kaybın çoğu iki yerden geliyor: direğin yanı ve insanın bacaklarının görünmediği yerler. Etiketler, insanın orada ne kadarının göründüğünü de söylüyormuş; zeminin eğimi bunu bilmiyor, insanı olduğundan daha görünür koyuyor.
+
+**Sonuca neden güveniyoruz?** Yalnız uzaklığı bilen bir yerleştirme, 1.000 uydurma denemenin hiçbirinde bu kapıdan geçemedi. Kapının sayılarını projenin harita kodunu kullanmayan ayrı bir betik yeniden hesapladı, aynısı çıktı. Yine de soğuk harita ikinci şartı kıl payı geçti: farkın alt ucu 0,008.
+
+| Sorun | Çözüm |
+|---|---|
+| Kesilen insanın arkasındaki zemin de onunla geliyordu | Aynı klibin karelerinden insansız bir zemin çıkardık, insanı bu zeminden farkı olarak taşıdık |
+| Küçülttüğümüz insan, uzaktaki gerçek insandan bulanık çıktı; kamera küçük ayrıntıları kendisi keskinleştiriyor | Kaybolan keskinliği geri verdik. Miktarını, aynı kişinin yakın ve uzak görüntülerini karşılaştırarak bulduk |
+| İnsan güneşli yerden gölgeye taşınınca parlaklığı ne olmalı? | İki yolu 21 hazırlık gününde denedik. Kendi parlaklığını aynen taşımak gerçeğe daha yakın çıktı |
+| Direk ve halatlar konan insanın arkasında kalsa harita en önemli kör yerleri göremezdi | Yerlerini ve ne kadar örttüklerini karelerden ölçtük, konan insanın da önünde kalıyorlar. Engelleri bilgisayara buldurmayı da denedik, olmayan engeller gösterdi |
+| İlk deneme, kutusu direğin üstüne düşen bir etikette durdu: konan insan hiç görünmüyordu | Yarısından azı görünecek insanı koymuyoruz. Ölçüm günlerine daha bakmamıştık |
+| Testler, koda bilerek koyduğumuz 28 hatanın 10'unu yakalamadı | Eksik testleri ekledik, şimdi hepsi yakalanıyor |
+
 ## Sırada ne var?
 
-Aynı haritayı, görüntüye sonradan yerleştirilen insanlarla çıkarmak. Tutarsa kayıtta hiç insan geçmeyen yerleri de sahaya kimseyi göndermeden sınayabiliriz. İlk iş yerleştirmenin kendisini denemek: gerçek bir insanı kesip aynı yere geri yapıştıracağız. Model onu eskisi kadar bulmuyorsa kusur yapıştırmadadır.
+Haritayı kimsenin geçmediği yerlere taşımak. Önce bir eksiği kapatmak gerekiyor: orada bir insanın ne kadarı görünürdü? Bunu görüntünün kendisinden çıkarmaya çalışacağız. Sonra etiketsiz haritayı, gerçek insanların geçtiği yerlerde yeniden sınayacağız; orada tutarsa boş yerlere geçeriz.
 
-Ondan önce o kapıya bir şart daha gerekiyor. Uzaklık tek başına 0,70 uyum veriyor, kapı ise yalnız 0,6 istiyor; yeri hiç bilmeyen bir harita da geçebilir. Yaklaşımı onaylayınca kuralları yazıp başlıyoruz.
+İkinci büyük iş, aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.

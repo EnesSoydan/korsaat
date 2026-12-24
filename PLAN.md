@@ -57,22 +57,31 @@ Yeni eğitim ve indirme gerekmiyor. Kurallar [docs/tasarim.md](docs/tasarim.md#k
 
 **Sonuç, 24 Aralık 2026: kapı geçildi.** İki yarının uyumu soğuk haritada 0,83 [0,73, 0,89], sıcak haritada 0,87 [0,79, 0,92]. İki harita da yalnız uzaklığa bakan tahmini geçti; farkın alt ucu soğukta 0,02, sıcakta 0,09. Ayrıntısı [günlükte](docs/gunluk.md).
 
-### Sıradaki adım: yerleştirilen insanlardan harita
+### İkinci adım: yerleştirilen insanlardan harita
 
 Gerçek insanların haritası tuttu, sıra bunda. Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#yerleştirilen-insanlar) dosyasına yazıldı.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 
 - [x] Kapıya ikinci şart: harita, yalnız uzaklığa bakan tahminden de iyi olmalı. Uzaklık tek başına 0,70 uyum veriyor; 0,6'lık eşik yeri bilen haritayı bilmeyenden ayıramaz.
-- [ ] Sahne ayarı: görüntünün her noktasında duran insan kaç piksel görünür, direk ve halatlar onu ne kadar örter?
-- [ ] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir, birini 21 hazırlık gününde seç.
-- [ ] Kontrol deneyi: gerçek kişiyi kesip aynı yere geri koy; sonra yakındaki görüntüsünü uzaktakinin yerine koy. Yakalama oranı değişiyorsa kusur yapıştırmadadır, haritaya geçme.
-- [ ] Kapının gücü: yerleştirme ne kadar iyi olursa kapı geçilir?
-- [ ] Harita: her hücreye soğuk ve sıcakta yaklaşık 400 insan koy, gerçek haritayla karşılaştır.
-- [ ] Metre: görüntüdeki nokta kaç metre uzakta? Kameranın odak uzaklığı gerekir.
-- [ ] İkinci sahne: izin alınmış bir alanda kendi yürüyüş çekimin.
+- [x] Sahne ayarı: görüntünün her noktasında duran insan kaç piksel görünür, direk ve halatlar onu ne kadar örter? (`scripts/calibrate_scene.py`)
+- [x] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir, birini 21 hazırlık gününde seç (`placement.py`). Ham seçildi.
+- [x] Kontrol deneyi: gerçek kişiyi kesip aynı yere geri koy; sonra yakındaki görüntüsünü uzaktakinin yerine koy. Yakalama oranı değişiyorsa kusur yapıştırmadadır, haritaya geçme (`scripts/measure_control.py`).
+- [x] Kapının gücü: yerleştirme ne kadar iyi olursa kapı geçilir? (`scripts/placement_power.py`)
+- [x] Harita: her hücreye soğuk ve sıcakta yaklaşık 400 insan koy, gerçek haritayla karşılaştır (`scripts/measure_placed_map.py`).
 
 **Bitti koşulu:** Harita ile gerçekte ölçülen yakalama oranı arasında Spearman en az 0,6 ve harita, yalnız uzaklığa bakan tahminden daha iyi. Sağlanmazsa modül ekleme, hedef fabrikasını düzelt.
+
+**Sonuç, 24 Aralık 2026: kapı geçildi.** Konan insanların haritası ile gerçek haritanın uyumu soğukta 0,83 [0,77, 0,87], sıcakta 0,91 [0,87, 0,94]. Yalnız uzaklığa bakan tahminden farkın alt ucu soğukta 0,008, sıcakta 0,072; soğuk harita kıl payı geçti. Yer ve boy etiketten değil yalnız zeminin eğiminden alınınca harita bu tahminden iyi olduğunu gösteremiyor. Ayrıntısı [günlükte](docs/gunluk.md).
+
+### Kalan adımlar
+
+Sıra ve şartlar başlamadan önce yazılacak.
+
+- [ ] Etiketsiz harita: bir insanın her noktada ne kadarı görünürdü? Bunu görüntüden çıkar, haritayı gerçek insanların geçtiği yerlerde yeniden sına.
+- [ ] Tutarsa haritayı kimsenin geçmediği yerlere genişlet.
+- [ ] İkinci sahne: izin alınmış bir alanda kendi yürüyüş çekimin.
+- [ ] Metre: görüntüdeki nokta kaç metre uzakta? Kameranın odak uzaklığı gerekir.
 
 ## Sonra
 

@@ -16,7 +16,7 @@ from matplotlib.patches import FancyBboxPatch
 
 from korsaat.runs import ROOT
 
-WIDTH, HEIGHT = 900, 758  # 100 birim bir inç
+WIDTH, HEIGHT = 900, 946  # 100 birim bir inç
 MIDDLE = WIDTH / 2
 LINE = 19
 GAP = 12  # yazının iki yanında en az bu kadar boşluk kalır
@@ -27,6 +27,7 @@ BANDS = {
     "model": (10, 172, 880, 188),
     "decision": (10, 406, 880, 154),
     "map": (10, 594, 880, 154),
+    "placement": (10, 782, 880, 154),
 }
 BOXES = {
     "labels": (25, 46, 250, 78),
@@ -42,7 +43,10 @@ BOXES = {
     "go_on": (615, 442, 260, 104),
     "cells": (25, 630, 260, 104),
     "holds": (320, 630, 260, 104),
-    "next": (615, 630, 260, 104),
+    "blind": (615, 630, 260, 104),
+    "put": (25, 818, 260, 104),
+    "same": (320, 818, 260, 104),
+    "next": (615, 818, 260, 104),
 }
 ARROWS = [
     ("labels", "chosen", None),
@@ -54,7 +58,9 @@ ARROWS = [
     ("hour", "weather", None),
     ("weather", "go_on", None),
     ("cells", "holds", None),
-    ("holds", "next", None),
+    ("holds", "blind", None),
+    ("put", "same", None),
+    ("same", "next", None),
 ]
 
 # Kutular: başlık, açıklama, varsa sonuç
@@ -85,7 +91,19 @@ WORDS = {
         "map": "4. Harita",
         "cells": ("Hücreler", "86 yer, 24×24 piksel;\nsoğuk ve sıcak günler ayrı"),
         "holds": ("Kapı 3: harita", "görmediği günlerde de\ntutuyor mu?", "tutuyor, kapı geçildi"),
-        "next": ("Sırada: yerleştirme", "görüntüye insan koyup\nharitayı yeniden çıkarmak"),
+        "blind": (
+            "Kör hücreler",
+            "insanların yarısından\nçoğunun kaçtığı yerler",
+            "soğukta 4, sıcakta 8",
+        ),
+        "placement": "5. Yerleştirme",
+        "put": (
+            "İnsan koymak",
+            "kayıttan kesilen insan\nbaşka bir yere konur",
+            "kontrol deneyi geçildi",
+        ),
+        "same": ("Kapı 4: yerleştirme", "aynı zayıf yerler\nçıkıyor mu?", "çıkıyor, kapı geçildi"),
+        "next": ("Sırada: boş yerler", "haritayı kimsenin\ngeçmediği yerlere taşımak"),
     },
     ("flow.png", "flow-dark.png"): {
         "data": "1. Data",
@@ -113,7 +131,19 @@ WORDS = {
         "map": "4. Map",
         "cells": ("Cells", "86 places, 24×24 pixels;\ncold and warm days apart"),
         "holds": ("Gate 3: map", "does it hold on days\nit has not seen?", "it does, gate passed"),
-        "next": ("Next: placed people", "put people into the image\nand draw the map again"),
+        "blind": (
+            "Blind cells",
+            "places where more than\nhalf are missed",
+            "4 on cold days, 8 on warm",
+        ),
+        "placement": "5. Placed people",
+        "put": (
+            "Placing people",
+            "cut from the footage and\nput somewhere else",
+            "control test passed",
+        ),
+        "same": ("Gate 4: placement", "does it give the same\nweak spots?", "it does, gate passed"),
+        "next": ("Next: empty places", "take the map to places\nwhere nobody walks"),
     },
 }
 

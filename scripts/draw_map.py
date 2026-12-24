@@ -166,7 +166,8 @@ def draw_maps(
 def paint_rate(axes: Axes, place: tuple[int, int], numbers: dict[str, float], name: str) -> None:
     """Kaçan insan arttıkça koyulaşan turuncu; kör hücrenin çerçevesi kalın."""
     rate, blind = numbers[name], numbers[f"{name}_high"] < 0.5
-    text = f"{100 * rate:.0f}" if rate < CLEAR_RATE else ""
+    percent = round(100 * rate)
+    text = str(percent) if percent < 100 * CLEAR_RATE else ""
     paint_cell(axes, place, MISSED, 1 - rate, text, framed=blind)
 
 
