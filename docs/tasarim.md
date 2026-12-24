@@ -1,6 +1,6 @@
 # Tasarım
 
-**Aşağıdaki sekiz sistemin hiçbiri henüz yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru) ve [Kör nokta haritası](#kör-nokta-haritası).
+**Aşağıdaki sekiz sistemin hiçbiri henüz yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru) ve [Kör nokta haritası](#kör-nokta-haritası). Sırada [Yerleştirilen insanlar](#yerleştirilen-insanlar) var; kuralları yazıldı, daha ölçülmedi.
 
 İlk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler var; ötekiler ilk sürümün kapısı geçilince açılır.
 
@@ -249,6 +249,66 @@ Köşeli parantezdekiler %95 aralık; ilk satır 1.000, ötekiler 200 denemeden.
 - **Soğuk harita ikinci şartı az farkla geçti.** Uzaklıktan fazlasını söylüyor, ama bu fazlalık çok küçük de olabilir.
 - **Sınanan, haritanın bütünü.** Resimlerdeki hücrelerin aralığı tek tek %95. İki haritada 172 hücre var, birkaçı şansa sapmış olabilir.
 - **Sonraki kapı sıkılaştırıldı.** Yalnız uzaklığa bakan tahmin bile 0,70 uyum veriyor, `ilk-surum` kapısı ise yalnız 0,6 istiyordu; yeri hiç bilmeyen bir harita da geçebilirdi. O kapıya da, daha ölçülmeden, "yalnız uzaklıktan daha iyi" şartı eklendi.
+
+## Yerleştirilen insanlar
+
+Faz 1'in ikinci adımı; kapısı `ilk-surum`. Gerçek insanların haritası yalnız birilerinin geçtiği yerleri gösteriyor. Kayıttaki bir insanı kesip görüntünün başka bir yerine koyabilirsek hiç insan geçmeyen yerleri de sınayabiliriz.
+
+**Soru:** Model, bizim koyduğumuz insanı gerçek insanı bulduğu kadar buluyor mu? Buluyorsa bu insanlardan çıkan harita, gerçekte ölçülen haritayla aynı sırayı veriyor mu?
+
+Kurallar, modele insan yapıştırılmış tek bir kare gösterilmeden önce yazıldı.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Hazırlık günleri | Her dokuzuncu gün, toplam 21 gün, ayar için ayrılır. Kontrol deneyi ve harita kalan 160 günde ölçülür | Yapıştırma yöntemi, sınanacağı günlere bakılarak seçilmesin |
+| Boş zemin | Aynı klibin (bir dakikalık videonun) kareleri üst üste konur. İnsan kutuları çıkarılır, her noktada kalanların ortancası alınır | Bir dakika içinde hava da kameranın ayarı da değişmiyor |
+| Kesilen insan | En az 20 piksel boyunda, tek başına, bütünüyle kadrajın içinde; önünden direk ya da halat geçmiyor. Boyu, durduğu yerden beklenenin %80'i ile %125'i arasında | Yarısı görünen insanı kesersek başka yerde de yarım görünür |
+| Nereye konur | Yer ve boy, o hücreden aynı havada geçmiş gerçek bir insanın etiketinden alınır. O insanın bulunup bulunmadığı kullanılmaz | İki harita aynı yerleri ve aynı boyları saysın |
+| Kim konur | Aynı klipten, sınanan yerden en az 48 piksel (iki hücre) uzakta duran biri | Bir yerin sonucu, zaten oradan kesilmiş bir insanla bulunmasın |
+| Küçültme | İnsan küçültülür, en çok %10 büyütülür. Küçülürken kaybolan keskinlik geri verilir | Kamera küçük ayrıntıları kendisi güçlendiriyor; uzaktaki gerçek insan, düz küçültülmüş olandan keskin |
+| Parlaklık | İki yol denenir. Ham: insanın kendi parlaklığı aynen taşınır. Poisson: insanla arkasındaki zemin arasındaki fark taşınır. Hazırlık günlerinde gerçeğe yakın çıkan seçilir, bir daha değişmez | Güneşli yerden gölgeye taşınan insanda ikisi farklı sonuç verir |
+| Öndeki engel | Direk ve dokuz halat, konan insanın da önünde kalır. Yerleri ve ne kadar örttükleri karelerden ölçülür | Kör hücrelerin çoğu bunların yanında. Engel konmazsa harita onları göremez |
+| Yarım görünen insan | Etiketteki boy beklenenin %80'inden kısaysa insan tam boyunda konur, etiketin bittiği yerde alttan kesilir | Bu yerlerde çit, çiçeklik ya da görüntünün kenarı bacakları gizliyor |
+| Kim ölçer | O günü hiç görmemiş model. Bulundu sayma kuralı ve eşikler değişmez | Tek değişen, insanın oraya bizim tarafımızdan konmuş olması olsun |
+
+### Kontrol deneyi
+
+Haritadan önce gelir. İki bölümü var:
+
+- **Aynı yere:** Kesilebilen insanlar kareden silinir ve oldukları yere geri konur. Fark çıkarsa kod görüntüyü bozuyor demektir. Bu bölüm kolaydır, çünkü insanın hiçbir şeyi değişmiyor.
+- **Uzağa:** Aynı klipte hem yakında hem uzakta görünen insanlar alınır; uzaktaki boyu, yakındakinin en çok %80'i olmalı. Uzaktaki görüntüsü silinir, yerine aynı insanın yakındaki görüntüsü küçültülüp konur. İnsan aynı, yer aynı, dakika aynı; tek fark görüntüyü bizim koymamız. Asıl sınav budur.
+
+**Geçme koşulu:** Konan ile gerçek insanın bulunma oranları arasındaki farkın %95 aralığı, iki bölümde de ±5 puanın içinde kalmalı. Uzağa koymada ayrıca üç boy grubunun (8-15, 15-24, 24 piksel ve üstü) her birinde ±10 puanın içinde kalmalı. Haritada aranan yer etkisi 13-16 puan; beş puanlık bir kusur bunun üçte biri eder.
+
+Önünden direk ya da halat geçen insanların farkı ayrıca yazılır, karara girmez. Koşul sağlanmazsa harita ölçülmez; yöntem hazırlık günlerinde düzeltilir ve her yeni deneme ayrıca kaydedilir.
+
+### Harita sınavı
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Hücreler | Gerçek haritanın 86 hücresi. Her birine soğuk ve sıcak havada en az 10 ayrı günde, en az 100 insan konmuş olmalı. Olmayan hücre sıralamaya girmez, kaç tane olduğu yazılır | Aynı günün kareleri ayrı kanıt sayılmaz |
+| Sayı | Bir kareye en çok 4 insan, gerçek insanlara ve birbirlerine değmeden. Hücre başına hedef 400 | 400 deneme, oranı yaklaşık ±5 puanla verir |
+| Gerçek ölçüm | Kayıttaki bütün günlerin gerçek insanlarından çıkan hücre oranları | Elimizdeki en kesin ölçüm |
+| Birinci şart | Konan insanların haritası ile gerçek ölçümün sıralama uyumu en az 0,6 | `kapi.toml`, ilk günden beri |
+| İkinci şart | Bu uyum, yalnız uzaklığa bakan tahminin uyumundan yüksek olmalı. Farkın %97,5 aralığında alt uç sıfırın üstünde | Uzaklık tek başına 0,70 uyum veriyor |
+| Uzaklığa bakan tahmin | Önceki kapıdaki gibi: aynı havada, aynı boydaki gerçek insanların oranı | Yerini bilmeyen ama gerçek sonuçları bilen, zorlu bir rakip |
+| İki harita | Soğuk ve sıcak harita iki şartı ayrı ayrı sağlamalı; kapıya düşük olan yazılır | Biri ötekini kurtarmasın |
+| Aralık | Günler yeniden çekilir, iki harita da aynı çekilişle baştan hesaplanır | Aynı günün insanları birbirine benziyor |
+| Etiketsiz hali | Yer ve boy etiketten değil, yalnız zeminin eğiminden alınarak da ölçülür. Karara girmez | Hiç insan geçmeyen yerde etiket yok; orada elimizde yalnız bu var |
+
+Sonuç şöyle okunacak:
+
+- **İki şart da sağlanırsa** yerleştirilen insanlar gerçek ölçümün yerini tutuyor demektir. Sıradaki adım, haritayı kimsenin geçmediği yerlere genişletmek olur.
+- **Yalnız ikinci şart sağlanmazsa** yerleştirme uzaklığı doğru, yeri yanlış taklit ediyordur. Sonuç böyle yazılır, haritayı genişletmek için kullanılmaz.
+- **Birinci şart sağlanmazsa** yerleştirilen insanlar gerçeğin yerini tutmuyordur.
+
+Bilinen sınırlar:
+
+- Gerçek haritayı bu kuralları yazmadan önce gördüm. Direğin ve halatların önemli olduğunu oradan biliyorum. Yerleştirmede modelin hiçbir sonucu kullanılmıyor, ama tasarım bütünüyle habersiz değil.
+- Kesilen insanlar temiz görünenler: tek başına ve yakın. Oranlar gerçektekinden biraz yüksek çıkabilir. Kapı bu yüzden oranlara değil sıraya bakıyor.
+- Islak zemindeki yansıma ve gölge taşınmıyor. Dubaların ve kutuların arkasında kalan insan da önündeymiş gibi görünür.
+- Gerçek insanlar çoğunlukla gündüz geçiyor, konanlar günün her saatine eşit dağılıyor.
+- Tek kamera, tek sahne, yalnız uzun dalga termal.
 
 ## Yakın işler
 

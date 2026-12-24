@@ -59,16 +59,17 @@ Yeni eğitim ve indirme gerekmiyor. Kurallar [docs/tasarim.md](docs/tasarim.md#k
 
 ### Sıradaki adım: yerleştirilen insanlardan harita
 
-Gerçek insanların haritası tuttu, sıra bunda.
+Gerçek insanların haritası tuttu, sıra bunda. Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#yerleştirilen-insanlar) dosyasına yazıldı.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 
 - [x] Kapıya ikinci şart: harita, yalnız uzaklığa bakan tahminden de iyi olmalı. Uzaklık tek başına 0,70 uyum veriyor; 0,6'lık eşik yeri bilen haritayı bilmeyenden ayıramaz.
-- [ ] Zemin homografisi: görüntüdeki nokta zeminde kaç metre uzakta?
-- [ ] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir.
-- [ ] Kontrol deneyi: gerçek kişiyi kesip aynı yere geri yapıştır. Yakalama oranı değişiyorsa kusur yapıştırmadadır, haritaya geçme.
-- [ ] Sınama motoru: her nokta ve saat için yeterli sayıda deneme yap.
-- [ ] Harita: yakalama olasılığını piksel boyu, kontrast ve konuma bağla; her hücrede aralığını göster.
+- [ ] Sahne ayarı: görüntünün her noktasında duran insan kaç piksel görünür, direk ve halatlar onu ne kadar örter?
+- [ ] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir, birini 21 hazırlık gününde seç.
+- [ ] Kontrol deneyi: gerçek kişiyi kesip aynı yere geri koy; sonra yakındaki görüntüsünü uzaktakinin yerine koy. Yakalama oranı değişiyorsa kusur yapıştırmadadır, haritaya geçme.
+- [ ] Kapının gücü: yerleştirme ne kadar iyi olursa kapı geçilir?
+- [ ] Harita: her hücreye soğuk ve sıcakta yaklaşık 400 insan koy, gerçek haritayla karşılaştır.
+- [ ] Metre: görüntüdeki nokta kaç metre uzakta? Kameranın odak uzaklığı gerekir.
 - [ ] İkinci sahne: izin alınmış bir alanda kendi yürüyüş çekimin.
 
 **Bitti koşulu:** Harita ile gerçekte ölçülen yakalama oranı arasında Spearman en az 0,6 ve harita, yalnız uzaklığa bakan tahminden daha iyi. Sağlanmazsa modül ekleme, hedef fabrikasını düzelt.
