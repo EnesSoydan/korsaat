@@ -3,12 +3,15 @@ import pytest
 
 from korsaat.scene_map import (
     COLUMNS,
+    RARE_CELLS,
+    cell_centers,
     cell_rate,
     compare_maps,
     examine,
     foot_cell,
     map_cells,
     mean_by_day,
+    rank_people,
     rate_of_height,
     worst_elsewhere,
 )
@@ -45,6 +48,12 @@ def test_people_are_counted_where_their_feet_are():
     first, *last = foot_cell([head_in_the_cell_above, at_the_far_corner, past_the_edge])
     assert first == 1 * COLUMNS + 4
     assert last == [12 * COLUMNS - 1] * 2
+
+
+def test_the_center_of_a_cell_is_in_that_cell():
+    x, y = cell_centers(np.arange(12 * COLUMNS))
+    boxes = np.column_stack([x - 1, y - 5, np.full(len(x), 2), np.full(len(x), 5)])
+    assert foot_cell(boxes).tolist() == list(range(12 * COLUMNS))
 
 
 def test_a_cell_needs_enough_days_in_every_part():
@@ -155,3 +164,58 @@ def test_cells_outside_the_map_do_not_change_the_comparison():
     inside = placed[1] < 30
     only = tuple(column[inside] for column in placed)
     assert compare_maps((day, cell, height, found), only, CELLS[:30], draws=200) == whole
+
+
+def test_a_fixed_guess_replaces_the_labelled_heights():
+    day, _, cell, heights, found = record(
+        lambda _, cell: 0.3 + 0.1 * ROW[cell] - 0.25 * BLIND[cell]
+    )
+    placed = day, cell, found
+    by_label = compare_maps((day, cell, heights, found), placed, CELLS)
+    knows_nothing = compare_maps((day, cell, heights, found), placed, CELLS, guess=CELLS % 8)
+    knows_all = compare_maps((day, cell, heights, found), placed, CELLS, guess=-1.0 * BLIND + ROW)
+    assert knows_nothing.agreement == by_label.agreement
+    assert knows_nothing.distance.value < by_label.distance.value < knows_all.distance.value
+
+
+def rare_exam(chance, told, days=60):
+    """Seyrek hücrelerden geçen birkaç insan ve aynı günlerde oraya konanlar."""
+    weather, turn = np.arange(days) % 2 == 1, np.arange(len(RARE_CELLS))
+    sides = []
+    for rate, per_cell, seed in ((chance, 2, 1), (told, 10, 2)):
+        rng = np.random.default_rng(seed)
+        day, place, _ = (x.ravel() for x in np.indices((days, len(turn), per_cell)))
+        found = rng.random(day.size) < rate(weather[day], place)
+        sides.append((day, weather[day], RARE_CELLS[place], found))
+    return rank_people(*sides, RARE_CELLS, guess=turn)
+
+
+def hidden(_, place):
+    return np.where(place % 3 == 0, 0.2, 0.8)
+
+
+def test_a_map_that_knows_the_hidden_places_ranks_people_better():
+    exam = rare_exam(hidden, hidden)
+    assert exam.agreement.value > 0.75
+    assert exam.gain.low > 0
+
+
+def test_a_map_that_only_repeats_the_distance_ranks_no_better():
+    exam = rare_exam(hidden, lambda _, place: 0.3 + 0.02 * place)
+    assert exam.gain.low < 0
+
+
+def test_equal_notes_count_as_a_coin_toss():
+    assert rare_exam(hidden, lambda _, place: np.ones(len(place))).agreement.value == 0.5
+
+
+def test_people_are_only_compared_within_the_same_weather():
+    by_weather_alone = rare_exam(
+        lambda warm, _: np.where(warm, 0.2, 0.9), lambda warm, _: np.where(warm, 0.2, 0.9)
+    )
+    assert by_weather_alone.agreement.value == pytest.approx(0.5, abs=0.06)
+
+
+def test_the_rare_cells_are_sorted_and_apart():
+    assert len(RARE_CELLS) == 20
+    assert (np.diff(RARE_CELLS) > 0).all()

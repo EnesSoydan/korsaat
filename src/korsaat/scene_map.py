@@ -34,6 +34,22 @@ WARM = 10  # derece; bunun altındaki günler soğuk haritaya girer
 HEIGHT_GROUPS = 20
 WORST_SHARE = 5  # hücrelerin beşte biri
 CONFIDENCE = 0.975  # aynı veriye yeniden bakılıyor
+RARE_CELLS = np.array(  # yolun çevresinde, haritaya girecek kadar geçilmemiş hücreler
+    [
+        row * COLUMNS + column
+        for row, columns in (
+            (3, (7, 8, 9)),
+            (4, (1, 11, 12)),
+            (5, (1, 15)),
+            (6, (14, 15)),
+            (7, (3, 4, 15)),
+            (8, (4, 5)),
+            (9, (5, 7)),
+            (10, (5, 6, 7)),
+        )
+        for column in columns
+    ]
+)
 
 
 class Exam(NamedTuple):
@@ -53,6 +69,12 @@ def foot_cell(boxes: ArrayLike) -> np.ndarray:
     column = np.clip((x + width / 2) // CELL, 0, COLUMNS - 1)
     row = np.clip((y + height) // CELL, 0, ROWS - 1)
     return (row * COLUMNS + column).astype(int)
+
+
+def cell_centers(cells: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
+    """Hücrelerin ortası: x ve y, piksel."""
+    row, column = np.divmod(np.asarray(cells), COLUMNS)
+    return (column + 0.5) * CELL, (row + 0.5) * CELL
 
 
 def map_cells(cells: ArrayLike, days: ArrayLike, parts: ArrayLike) -> np.ndarray:
@@ -119,11 +141,14 @@ def compare_maps(
     on_map: np.ndarray,
     seed: int = 0,
     draws: int | None = None,
+    guess: ArrayLike | None = None,
 ) -> Exam:
     """Yerleştirilen insanların haritasını, gerçek insanlarla ölçülen haritayla karşılaştırır.
 
     `real` gerçek insanların günü, hücresi, boyu ve bulunup bulunmadığı; `placed` konanların günü,
     hücresi ve bulunup bulunmadığıdır. İkisi aynı günlerden geldiği için günler birlikte çekilir.
+    Uzaklığa bakan tahmin etiketteki boyları kullanır; `guess` verilirse onun yerine hücre başına
+    verilen o notları kullanır.
     """
     days, cells, heights, found = map(np.asarray, real)
     placed_days, placed_cells, placed_found = map(np.asarray, placed)
@@ -139,14 +164,47 @@ def compare_maps(
         inside = [np.asarray(column, float)[here] for column in columns]
         tables.append(_table(*at, (len(names), len(on_map)), inside))
     total = _resampled(np.concatenate(tables, axis=-1), seed, draws)
-    seen, guess = np.moveaxis(_rates(total[..., :2], total[..., 2:3]), -1, 0)
+    seen, by_height = np.moveaxis(_rates(total[..., :2], total[..., 2:3]), -1, 0)
     own = _rates(total[..., 3], total[..., 4])
-    whole, distance = spearman(own, seen, axis=-1), spearman(guess, seen, axis=-1)
+    rival = by_height if guess is None else np.broadcast_to(np.asarray(guess, float), seen.shape)
+    whole, distance = spearman(own, seen, axis=-1), spearman(rival, seen, axis=-1)
     return Exam(
         _correlation(whole, len(names)),
         _correlation(distance, len(names)),
         _around(whole - distance, len(names)),
     )
+
+
+def rank_people(
+    real: tuple[ArrayLike, ArrayLike, ArrayLike, ArrayLike],
+    placed: tuple[ArrayLike, ArrayLike, ArrayLike, ArrayLike],
+    cells: np.ndarray,
+    guess: ArrayLike,
+    seed: int = 0,
+    draws: int | None = None,
+) -> Exam:
+    """Haritaya hiç girmemiş hücrelerde sınav: harita kimin kaçacağını doğru sıralıyor mu?
+
+    Aynı havadan biri bulunan, biri kaçan iki gerçek insan alınır. Kaçanın hücresine daha düşük not
+    veren doğru bilmiştir, eşit not yarım sayılır; sonuç doğru bilinen çiftlerin payıdır (AUC).
+    `real` ve `placed` insanların günü, havası (sıcak mı), hücresi ve bulunup bulunmadığıdır.
+    `guess`, yalnız uzaklığa bakan tahminin hücrelere verdiği not.
+    """
+    people = [[np.asarray(column) for column in side] for side in (real, placed)]
+    names = np.unique(np.concatenate([side[0] for side in people]))
+    tables = []
+    for days, warm, cell, found in people:
+        here = np.isin(cell, cells)
+        place = len(cells) * warm[here].astype(int) + np.searchsorted(cells, cell[here])
+        hits, shape = found[here].astype(float), (len(names), 2 * len(cells))
+        tables.append(_table(np.searchsorted(names, days[here]), place, shape, (hits, 1 - hits)))
+    total = _resampled(np.concatenate(tables, axis=-1), seed, draws)
+    by_weather = total.reshape(len(total), 2, len(cells), 4)
+    found, missed, hits, misses = np.moveaxis(by_weather, -1, 0)
+    own = _ranked_right(found, missed, _rates(hits, hits + misses))
+    rival = _ranked_right(found, missed, np.broadcast_to(np.asarray(guess, float), found.shape))
+    seen_days = len(np.unique(people[0][0][np.isin(people[0][2], cells)]))
+    return Exam(*(_around(values, seen_days) for values in (own, rival, own - rival)))
 
 
 def worst_elsewhere(halves: ArrayLike, cells: ArrayLike, values: ArrayLike) -> np.ndarray:
@@ -218,6 +276,13 @@ def _rates(hits: np.ndarray, trials: np.ndarray) -> np.ndarray:
     with np.errstate(invalid="ignore"):  # hiç günü çekilmeyen hücre: 0/0
         rates = hits / trials
     return np.where(np.isnan(rates), rates[0], rates)
+
+
+def _ranked_right(found: np.ndarray, missed: np.ndarray, notes: np.ndarray) -> np.ndarray:
+    """(çekiliş, hava, hücre) sayıları ve notlarından, doğru sıralanan çiftlerin payı."""
+    ahead = (np.sign(notes[..., :, None] - notes[..., None, :]) + 1) / 2
+    pairs = found[..., :, None] * missed[..., None, :]
+    return (ahead * pairs).sum(axis=(1, 2, 3)) / pairs.sum(axis=(1, 2, 3))
 
 
 def _around(values: np.ndarray, days: int) -> Interval:
