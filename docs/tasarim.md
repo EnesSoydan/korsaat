@@ -443,6 +443,38 @@ Bilinen sınırlar:
 
 Bu yol burada durdu.
 
+### Yeni yol: tahmin etmek yerine ölçmek
+
+Kapısı `seyrek-olcum`; `seyrek-yerler` kapısının yerine geçer. İlk seçimde her saatten 1.290 kare almıştık. Verinin tamamında bu 20 hücreden 2.635 ayrı insan geçiyor, bizdeki karelerde 787'si var. Aynı kuralla daha sık kare seçilirse hücrelerin bir bölümü haritaya gerçek insanlarla girebilir.
+
+Kurallar kareler inmeden önce yazıldı. Sayılar yalnız etiketlerden geliyor.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Seçim | İlk seçimin kuralı sekiz kat sık uygulanır: her saatten eşit aralıkla en çok 10.320 kare. Bunlardan yalnız, seyrek hücrelerden birinde insan olanlar iner | Kareler, kimin bulunduğuna bakılmadan seçilsin. Oran, eski haritadaki gibi rastgele bir karenin oranı olsun |
+| Model | Önceki iki model. Her günü, o günü eğitimde görmemiş olan ölçer | Günlerin A ve B ayrımı değişmiyor |
+| Sayma | Bulundu sayma, boy, kalabalık ve ayak hücresi kuralları aynı kalır | Yeni hücreler eskileriyle karşılaştırılabilsin |
+| Haritaya girme | Dört grubun her birinde en az 10 ayrı gün. Ayrıca yakalama oranının %95 aralığı iki havada da en çok 40 puan genişliğinde | Eski haritanın en geniş aralığı 41 puan; ondan belirsiz bir hücre eklenmesin |
+| Kontrol | Yeni karelerdeki insanlar bilinen 86 hücrede de sayılır ve eski haritayla karşılaştırılır. Eski ölçümün kareleri bu karşılaştırmaya girmez | Seçim ya da ölçüm bir şeyi bozduysa burada görünür |
+
+Kapının iki şartı var:
+
+- En az 10 seyrek hücre haritaya girmeli.
+- Kontrolde sıralama uyumu (Spearman) soğukta da sıcakta da en az 0,75 olmalı.
+
+İki şarta önceden uydurma sonuçlarla bakıldı (kayda girmedi). 12 hücrenin girmesi, uyumun da 0,83 ile 0,94 arasında çıkması bekleniyor.
+
+Sonuç şöyle okunacak:
+
+- **İki şart da sağlanırsa** harita, şartı sağlayan seyrek hücrelerle genişler.
+- **Yalnız birinci sağlanmazsa** bu yerlerin yeterince kesin ölçülemediği yazılır, harita 86 hücrede kalır.
+- **İkinci sağlanmazsa** yeni ölçüm eskisiyle bağdaşmıyordur. Nedeni bulunmadan hiçbir hücre eklenmez.
+
+Bilinen sınırlar:
+
+- Yeni karelerin bir bölümü eskilerle aynı kliplerden. Kontrol bağımsız bir doğrulama değildir, yalnız işin bozulmadığını gösterir.
+- Bir hücreden az kişi geçiyorsa oran o kişilere özgü olabilir. Aralık bu yüzden geniştir ve haritada yanında yazılır.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.

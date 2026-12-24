@@ -67,6 +67,7 @@ threshold = 0.0
 [[gate]]
 name = "seyrek-yerler"
 question = "Bir yerin etiketlerine bakmadan çıkarılan harita orada tutuyor mu?"
+replaced_by = "seyrek-olcum"  # geçilmedi; tahmin etmek yerine daha çok kareyle ölçülüyor
 
 [[gate.criterion]]
 metric = "hidden_cells_f1"
@@ -91,3 +92,19 @@ metric = "rare_gain_low"
 meaning = "Haritaya girmeyen seyrek hücrelerdeki gerçek insanlarda doğru sıralama payı (AUC), aynı tahmininkinden ne kadar yüksek; %97,5 aralığın alt ucu"
 rule = ">"
 threshold = 0.0
+
+[[gate]]
+name = "seyrek-olcum"
+question = "Az geçilen yerler, daha çok kareyle ve gerçek insanlarla haritaya girebilir mi?"
+
+[[gate.criterion]]
+metric = "new_cells"
+meaning = "Seyrek 20 hücreden, haritanın gün kuralını sağlayan ve yakalama oranının %95 aralığı iki havada da en çok 40 puan olanlar"
+rule = ">="
+threshold = 10
+
+[[gate.criterion]]
+metric = "known_agreement"
+meaning = "Yeni karelerin, bilinen hücrelerde eski haritayla sıralama uyumu (Spearman); soğuk ve sıcaktan düşük olanı"
+rule = ">="
+threshold = 0.75
