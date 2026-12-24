@@ -155,6 +155,43 @@ Başka ne öğrendik?
 |---|---|
 | README'deki akış şemasında yazıların sağı bazı tarayıcılarda kesiliyordu. GitHub şemayı tarayıcıda o an çiziyor, kutu yazıdan dar kalabiliyor | Şemayı resme çevirdik. Çizen betik ([draw_flow.py](../scripts/draw_flow.py)) yerine sığmayan bir yazı görürse duruyor |
 
+## 24 Aralık 2026: kör nokta haritası
+
+![Soğuk ve sıcak günler için iki harita. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu](harita.png)
+
+**Ne yaptık?** Görüntüyü 24×24 piksellik hücrelere böldük, kayıttaki her insanı ayağının bastığı hücrede saydık. Yeni eğitim ve indirme gerekmedi, ilk ölçümün sakladığı tahminleri kullandık. Kuralları, kodu ve kapının ne kadar küçük bir etkiyi görebildiğini, kimin nerede bulunduğuna bakmadan önce commit'ledik.
+
+**Ne çıktı?** Kapı geçildi, iki şartı da iki harita birden sağladı. Kayıt: [run.json](../runs/20261224-014514-harita/run.json).
+
+| Şart | Soğuk harita | Sıcak harita |
+|---|---|---|
+| Günlerin iki yarısı hücreleri benzer sıraya koymalı, uyum en az 0,6 | 0,83 [0,73, 0,89] | 0,87 [0,79, 0,92] |
+| Harita, yalnız uzaklığa bakan tahminden daha uyumlu olmalı, farkın alt ucu sıfırdan büyük | 0,12 [0,02, 0,22] | 0,17 [0,09, 0,25] |
+
+**Bu ne demek?** Kamera insanları her gün başka yerde değil, hep aynı yerlerde kaçırıyor. Günlerin bir yarısında en kötü çıkan beşte bir hücreye öteki yarıda baktık: insanların soğuk günlerde %59,3'ü [56,6, 62,0], sıcak günlerde %42,4'ü [39,4, 45,6] bulunmuş. En iyi beşte bir hücrede bu oran %96,9 [95,5, 98,0] ve %94,9 [92,8, 96,5].
+
+**Haritada ne görünüyor?**
+
+- **Kör hücreler:** insanların yarısından çoğunun kaçtığı yerler. Soğukta 4, sıcakta 8 tane. Çoğu sahnenin uzak ucunda, insanların görüntüde çok küçük kaldığı yerde.
+- **Direk ve halatlar:** buradaki hücreler, aynı uzaklıktaki öteki yerlerden de kötü. Aşağıdaki resimde uzaklığın payı çıkarıldı.
+
+![Aynı sahnede, hücrelerin aynı uzaklıktaki öteki yerlerden kaç puan farklı olduğu](harita-esit-uzaklik.png)
+
+**Neden oralar?** Ölçmedik. Kaçan insanlardan örnek karelere baktık: direğin yanındakilerin çoğu kısmen direğin arkasında kalmış, halat bölgesindekilerin önünden halat geçiyor. Oralardan hep aynı saatlerde geçiliyor olabilir miydi? İnsanları günün aynı altı saatlik diliminde karşılaştırınca farklar neredeyse aynı kaldı. Bu iki inceleme kayda girmedi.
+
+**Sonuca neden güveniyoruz?** Kapının baktığı sayıları, projenin harita kodunu kullanmayan ayrı bir betikle yeniden hesapladık, aynısı çıktı. Yerin hiç etkisinin olmadığı 1.000 uydurma denemenin hiçbirinde de kapı geçilmemişti. Yine de soğuk harita ikinci şartı az farkla geçti: uzaklıktan fazlasını söylüyor, ne kadar fazlasını söylediği belirsiz.
+
+| Sorun | Çözüm |
+|---|---|
+| Kamera sekiz ayda kımıldadıysa aynı hücre başka bir yere bakardı | Kaymayı görüntülerin kendisinden ölçtük: 1 pikselden az, hücre ise 24 piksel |
+| Uzaktakiler her gün kaçıyor. Harita yalnız bunu tekrarlasa da "tutuyor" görünürdü | Haritayı, yeri bilmeyip yalnız uzaklığa bakan bir tahminle yarıştırdık |
+| Bir yerin kötü olduğunu aynı günlerde hem seçip hem ölçmek, şansı da kötülük gibi gösterir | Yeri günlerin bir yarısında seçip öteki yarısında ölçtük |
+| Günleri yeniden çekince iki yarının uyumu olduğundan düşük çıkıyordu; her çekiliş iki yarıya da fazladan gürültü ekliyor | Aralığı kurarken çekilişlerin nerede toplandığına değil, ne kadar oynadığına baktık |
+| Koda bilerek hata koyunca testlerin bir bölümünü yakalamadığını gördük | Eksik testleri ekledik, denediğimiz hataların hepsi artık yakalanıyor |
+| Haritanın arkasına sahnenin görüntüsü gerekiyordu, ama insan görünen kare paylaşmak istemiyorduk | Her günden bir gündüz karesi alıp ortancasını çizdik. Geçip gidenler kayboluyor, sahne kalıyor |
+
 ## Sırada ne var?
 
-Faz 1'in ilk adımı: kameranın nerede ve hangi havada insan kaçırdığını gösteren harita. Yaklaşımı onaylayınca kuralları yazıp başlıyoruz.
+Aynı haritayı, görüntüye sonradan yerleştirilen insanlarla çıkarmak. Tutarsa kayıtta hiç insan geçmeyen yerleri de sahaya kimseyi göndermeden sınayabiliriz. İlk iş yerleştirmenin kendisini denemek: gerçek bir insanı kesip aynı yere geri yapıştıracağız. Model onu eskisi kadar bulmuyorsa kusur yapıştırmadadır.
+
+Ondan önce o kapıya bir şart daha gerekiyor. Uzaklık tek başına 0,70 uyum veriyor, kapı ise yalnız 0,6 istiyor; yeri hiç bilmeyen bir harita da geçebilir. Yaklaşımı onaylayınca kuralları yazıp başlıyoruz.

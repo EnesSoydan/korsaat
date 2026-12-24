@@ -1,11 +1,13 @@
 # KörSaat
 
-How much does person detection on a thermal security camera change with the hour, the weather and the distance? I measured it on 181 days of footage.
+Where does a thermal security camera miss people? I mapped it from 181 days of footage, with separate maps for cold and warm days.
 
 [Türkçe](README.md) | **English**
 
 > [!NOTE]
-> **The project is going on, and the map is next.** I want to build a map of the places and conditions where a camera misses people. Before starting on the map, I had to show that the misses change enough with the hour or the weather. I measured it: one condition was clearly not met, another only narrowly. I loosened the narrow one and decided to go on; the reason is [below](#were-the-conditions-met). This repository holds the code, the records and the result of the measurement so far.
+> **The project is going on, and the first map is out.** I want to build a map of the places and conditions where a camera misses people. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). The map's own gate was passed: a map made from half of the days holds on the other half. Next is making the same map with people placed into the image.
+
+![Two maps over the same scene, for cold and warm days. The numbers are the share of people found among those who passed through a cell. The lowest are at the top left, the far end of the scene: 30 to 41 percent in the blind cells on cold days, 10 to 34 percent on warm days. Cells around the pole are also lower than their neighbours. At the bottom right most people are found](docs/map.png)
 
 "Kör saat" is Turkish for "blind hour". The design notes, the diary and the code comments are in Turkish; names in the code are in English.
 
@@ -26,7 +28,7 @@ The share of people found is called **recall**.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
-  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. Next is the blind-spot map.">
+  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. 4, map: the image is split into 86 cells, the maps for cold and warm days are tested on days they have not seen, and the gate is passed. Next is placing people into the image and drawing the map again.">
 </picture>
 </p>
 
@@ -36,9 +38,22 @@ The share of people found is called **recall**.
 4. **Comparison with the labels.** A person counts as found when the model's box overlaps the label's box enough (IoU of at least 0.5). The model's confidence threshold is 0.25 everywhere.
 5. **Equal terms.** A distant person is small in the image and hard to find. To keep an hour from looking bad only because more people passed far away, I held the mix of near, middle and far people constant across hours.
 6. **Confidence intervals.** Frames from the same day are not independent trials, so the intervals come from resampling days, not frames (bootstrap).
-7. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
+7. **Map.** I split the image into cells of 24×24 pixels and counted each person in the cell where their feet are. 86 cells had people on enough separate days. I tested the map made from half of the days on the other half, and had it compete there with a guess that knows only distance.
+8. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
 
 ## Results
+
+Square brackets are 95% confidence intervals: the range where the true value may lie.
+
+### Where does it miss people?
+
+- **Most blind spots are at the far end of the scene.** More than half of the people are missed in 4 cells on cold days and in 8 cells on warm days. The four cells that are blind on cold days are blind on warm days too. All of them have a white frame on the [map above](docs/map.png).
+- **The map holds on days it has not seen.** I took the worst fifth of the cells on one half of the days and looked at them on the other half. There, 59.3% [56.6, 62.0] of the people were found on cold days and 42.4% [39.4, 45.6] on warm days. In the best fifth it was 96.9% [95.5, 98.0] and 94.9% [92.8, 96.5].
+- **Distance does not explain everything.** Some cells are worse than other places at the same distance. I chose these on one half of the days and measured them on the other half too: they are 13.2 points [10.7, 15.7] behind on cold days and 15.6 points [12.7, 18.6] behind on warm days. Most are around the pole, and some are behind the cables.
+
+![Two maps with the share of distance removed, for cold and warm days. The numbers say how many points a cell differs from other places at the same distance. On both maps it is worse around the pole and behind the cables, by 11 to 36 points. A few cells are 10 to 14 points better](docs/map-equal-distance.png)
+
+### Distance, temperature, hour
 
 <p>
 <picture>
@@ -47,31 +62,33 @@ The share of people found is called **recall**.
 </picture>
 </p>
 
-Square brackets are 95% confidence intervals: the range where the true value may lie.
-
 - **Distance matters most.** The model finds 94.3% [93.1, 95.3] of near people and 54.5% [52.1, 56.9] of far ones.
 - **It finds fewer people on warm days.** Recall is 85.3% [83.6, 87.1] below 1 °C and 70.4% [68.4, 72.5] at 15 °C and above. I cannot tell how much of that comes from temperature; the next section explains why.
 - **The hours are closer together.** The two hours whose difference is most certain are 22:00 and 09:00: 83.3% [81.1, 85.5] and 74.5% [70.9, 77.9].
 
-More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
+More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
 ## Were the conditions met?
 
-I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. I wrote its conditions before measuring too.
+I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself. I wrote their conditions before measuring too.
 
 | Gate | Condition | Result |
 |---|---|---|
 | 1.&nbsp;Hour | Lower end of the gap between two hours is at least 10 points | 8.8 points [1.7, 15.9]. **Not met** |
 | 2.&nbsp;Temperature | Lower end of the gap between the coldest and warmest weather is at least 10 points | 14.9 points [11.2, 18.6]. **Met** |
 | 2.&nbsp;Temperature | At the same temperature, 2020 and 2021 differ by at most 7.5 points | 7.85 points [-1.4, 17.1]. **Not met** |
+| 3.&nbsp;Map | The two halves of the days must rank the cells alike, with an agreement of at least 0.6 | Cold 0.83 [0.73, 0.89], warm 0.87 [0.79, 0.92]. **Met** |
+| 3.&nbsp;Map | The map must agree better than a guess that knows only distance; the lower end of the difference is above zero | Cold 0.12 [0.02, 0.22], warm 0.17 [0.09, 0.25]. **Met** |
 
-Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was looking at the same data a second time.
+A gate with two conditions needs both of them. The intervals there are 97.5%, because I was looking at the same data again.
 
 **Hour.** The lower end of the interval is 1.7 points, so the true gap may be very small. This does not mean "the hours are the same". It means "I could not show that the gap is large enough".
 
 **Temperature.** The gap is large, but all 67 of the coldest days are from 2021 and 61 of the 64 warmest days are from 2020. When the temperature changes, the year changes with it, and I cannot tell which one causes the gap. This is called a confounder. To check it, I compared the two years at the same temperature, and the gap was there too.
 
-**Why am I going on?** The gap between cold and warm weather is large. The only condition missing for gate 2 was the gap between the years, and it broke its limit by 0.35 points. I raised that limit from 7.5 to 10 points, the smallest gap I had counted as important from the start. Because I changed the threshold after seeing the result, passing the gate now is not evidence but a risk I take knowingly. That is why the map will say "on cold and warm days", not "because of the temperature". The map's own condition has not changed.
+**Why did I go on?** The gap between cold and warm weather was large. The only condition missing for gate 2 was the gap between the years, and it broke its limit by 0.35 points. I raised that limit from 7.5 to 10 points, the smallest gap I had counted as important from the start. Because I changed the threshold after seeing the result, passing the second gate now is not evidence but a risk I take knowingly. That is why the map says "on cold and warm days", not "because of the temperature".
+
+**Map.** The agreement says how similarly the two halves rank the cells (Spearman): 1 is the same order, 0 is no relation. The first condition says little on its own, because far people are missed on both halves of the days. In 1,000 made-up trials where the place had no effect at all, it was still met 75% [72, 78] of the time, but the whole gate was never passed. The second condition is the one that tells them apart; the warm map met it easily, the cold map only narrowly. I did not change the conditions of this gate afterwards.
 
 **Could this measurement have seen a large gap?** Yes. I tried the gates on made-up data with a known answer. If the hours were really 20 points apart, the first gate would have seen it with 88.5% [83, 93] probability. For 15 points that drops to 16% [11, 22], so I may have missed a medium-sized gap.
 
@@ -89,11 +106,12 @@ Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was loo
 | pytest, Ruff, GitHub Actions | Tests and code checks on every push |
 | `kapi.toml`, `run.json` | Conditions are written before measuring; every result is stored with the commit that produced it |
 
-**Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), and a check for a confounder.
+**Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), a check for a confounder, and a simple distance-only guess as the baseline the map has to beat.
 
 ## What there is so far
 
-- **A finding.** Describing a camera with a single number is misleading. The same model finds nearly all near people and only a little more than half of the far ones. Distance should be reported separately.
+- **A map.** It shows where this camera misses people, and it holds beyond the days it was made from.
+- **Two findings.** Describing a camera with a single number is misleading: the same model finds nearly all near people and only a little more than half of the far ones. Place matters at equal distance too: more people are missed around the pole and behind the cables.
 - **Reusable parts.** The measurement record (`runs.py`) and the confidence intervals (`stats.py`) moved on to my next projects.
 - **A way of working.** Conditions are written before measuring, and every result is stored with the code that produced it. The one threshold that changed later is recorded with its old value and the reason.
 
@@ -103,18 +121,20 @@ Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was loo
 - The camera is long-wave infrared (LWIR). The result says nothing about mid-wave (MWIR) or ordinary cameras.
 - The labels are incomplete; some very distant people are not labelled. A person the annotator could not see never enters the measurement.
 - People overlapping in a crowd (56.9% [55.0, 58.8]) and people shorter than 8 pixels (15.1% [12.9, 17.5]) are left out of the numbers above and were measured separately.
-- I did not measure the cause. I can say "it finds fewer people on warm days", not "because of the temperature".
+- The rates on the map are per frame. A person crossing a cell appears in many frames; a blind cell does not mean that nobody passing there is ever noticed.
+- Each cell on the map has its own 95% interval. A few cells may be off by chance; what I tested is the map as a whole, not single cells.
+- I did not measure the cause. I can say "it finds fewer people on warm days", not "because of the temperature". In sample frames I saw the pole and the cables covering people, but I do not know how much of the loss comes from that.
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/); it installs Python 3.12 itself. The tests and charts need neither the data nor a GPU:
+You need [uv](https://docs.astral.sh/uv/); it installs Python 3.12 itself. The tests and all charts except the map need neither the data nor a GPU:
 
 ```bash
 git clone https://github.com/EnesSoydan/korsaat
 cd korsaat
 uv sync
 uv run pytest
-uv run scripts/draw_summary.py   # draws the chart above from the records
+uv run scripts/draw_summary.py   # draws the distance, temperature and hour chart
 ```
 
 Repeating the measurement takes hours and needs an NVIDIA GPU:
@@ -126,14 +146,16 @@ uv run scripts/train.py A               # train on A days
 uv run scripts/train.py B               # train on B days
 uv run scripts/measure.py               # first question: hour
 uv run scripts/measure_temperature.py   # second question: temperature
+uv run scripts/measure_map.py           # the map and its test
+uv run scripts/draw_map.py              # draws the map over the scene
 ```
 
 ## Folders
 
 | Path | Contents |
 |---|---|
-| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `stats.py` confidence intervals, `runs.py` measurement records |
-| `scripts/` | Download, training, measuring and drawing. `gate_power.py` and `temperature_power.py` compute how small a gap the gates can see |
+| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `stats.py` confidence intervals, `runs.py` measurement records |
+| `scripts/` | Download, training, measuring and drawing. `gate_power.py`, `temperature_power.py` and `map_power.py` compute how small a gap the gates can see |
 | `tests/` | Tests |
 | `kapi.toml` | Conditions for continuing |
 | `runs/` | The record of every measurement (`run.json`) |
@@ -141,6 +163,6 @@ uv run scripts/measure_temperature.py   # second question: temperature
 
 ## Data and sources
 
-- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. This repository contains no frames or labels from the dataset; the script downloads them from the source.
+- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. The dataset's frames and labels are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. For that reason those pictures cannot be used commercially either.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. The trained weights are not in the repository.
 - **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license.

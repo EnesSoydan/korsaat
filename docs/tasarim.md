@@ -67,12 +67,12 @@ Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez. Ne çıktığ
 
 | Konu | Kural | Neden |
 |---|---|---|
-| Gün | Günler sırayla iki gruba dağıtılır (bir A, bir B), iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden kullanmıyoruz |
+| Gün | Günler sırayla iki gruba dağıtılır (bir A, bir B), iki model eğitilir. Her günü, o günü hiç görmemiş model ölçer | Aynı günün kareleri birbirine çok benzer, model ezberden bulur. Yazarların ayrımı aynı günü iki tarafa da koyuyor, o yüzden almadık |
 | Kareler | Her saatten 1.290 kare, saatin kliplerine yayılarak eşit aralıkla seçilir | Gece 01-05 arasında klip az. Model bu saatleri az görürse düşüş kameranın değil eğitimin kusuru olur |
 | Eğitim | Hazır YOLO26n, tek sınıf (insan), 640 piksel, 30 tur. İki modelin bütün ayarları aynıdır. Kapı ölçümüne girmeyen küçük ve kalabalıktaki insanlar da eğitimde kalır | İki modelin sonucu birlikte sayılacak, aralarında günlerden başka fark olmamalı. Etiketi çıkarılan insanı model boş zemin diye öğrenir |
 | Eğitimde saatler | Karesi az olan saatin kareleri yinelenir; model bir turda her saatten eşit sayıda kare görür | Günler iki gruba bölününce saat başına düşen kare sayısı eşit kalmıyor |
 | En iyi tur | Her model kendi günlerinden onda birini ayırır, en iyi turunu onlarla seçer. Öteki grup eğitim bitene kadar kullanılmaz | Tur öteki grupla seçilseydi model sınav sorularını önceden görmüş olurdu |
-| Bulundu sayma | Güven eşiği her saatte 0,25. Tahmin, etiketle en az 0,5 IoU ile örtüşür ve tek insanı karşılar | Eşik saate göre seçilirse saatler karşılaştırılamaz |
+| Bulundu sayma | Güven eşiği her saatte 0,25. Tahmin, etiketle en az 0,5 IoU ile örtüşür ve tek insanı karşılar | Eşik saate göre seçilirse saatler arasında kıyas olmaz |
 | Çok küçük insan | Boyu 8 pikselden kısa olan kapı ölçümüne girmez, ayrı raporlanır | Birkaç noktadan ibaret, modelin bulması hangi saatte olursa olsun çok zor. Gece ve sabah daha sık oldukları için bu saatler haksız yere kötü çıkardı |
 | Uzaklık | İnsanlar kutu boyuna göre üç gruba ayrılır (15 pikselden kısa, 15-24 arası, 24 ve üstü), gruplar her saatte aynı ağırlıkla sayılır | Uzaktan geçenin çok olduğu saat haksız yere kötü görünür |
 | Kalabalık | Kutusunun %10'undan fazlası başka bir insanınkiyle örtüşen, kapı ölçümüne girmez; ayrı raporlanır | Kalabalıktan doğan kayıp ısıdan doğmuş gibi görünmesin |
@@ -187,8 +187,8 @@ Kurallar, kimin nerede bulunduğuna bakılmadan önce yazıldı. Hücre ve gün 
 | Haritaya giren hücre | A ve B günlerinin soğuk ve sıcak olanlarında, yani dört grubun her birinde, en az 10 ayrı günde insan geçmiş olmalı | Aynı günün kareleri ayrı kanıt sayılmaz. 192 hücrenin 86'sı kalıyor, etiketli insanların %98'i onlarda |
 | Sınav | A günlerinden çıkan harita B günlerinde ölçülenle, B'ninki A'da ölçülenle karşılaştırılır | İki yarıyı farklı modeller ölçtü. Tutan bir harita tek bir güne de tek bir modele de bağlı değildir |
 | Birinci şart | İki yarı, hücreleri yakalama oranına göre benzer sıraya koymalı. Sıralama uyumu (Spearman; 1 aynı sıra, 0 ilgisiz) en az 0,6 | Haritanın asıl kapısındaki eşikle aynı |
-| İkinci şart | Harita öteki yarının sırasını, yalnız uzaklığa bakan bir tahminden daha iyi bilmeli. İki uyumun farkının %97,5 aralığında alt uç sıfırın üstünde olmalı | Uzaktakilerin kaçtığını zaten biliyoruz; yalnız bunu tekrarlayan harita bir şey eklemez |
-| Uzaklığa bakan tahmin | İnsanlar boylarına göre 20 eşit gruba ayrılır, her grubun oranı bulunur. Hücrenin tahmini, oradan geçenlerin gruplarının ortalamasıdır | Haritayla aynı günlerden çıkar. Tek eksiği, insanın nerede durduğunu bilmemesidir |
+| İkinci şart | Harita öteki yarının sırasını, yalnız uzaklığa bakan bir tahminden daha iyi bilmeli. İki uyumun farkının %97,5 aralığında alt uç sıfırın üstünde olmalı | Uzaktaki insanın kaçtığını zaten biliyoruz; yalnız bunu tekrarlayan harita bir şey eklemez |
+| Uzaklığa bakan tahmin | İnsanlar boylarına göre 20 eşit gruba ayrılır, her grubun oranı bulunur. Hücrenin tahmini, oradan geçenlerin gruplarının ortalaması | Haritayla aynı günlerden çıkar. Tek eksiği, insanın nerede durduğunu bilmemesi |
 | İki harita | Soğuk ve sıcak harita iki şartı ayrı ayrı sağlamalı. Kapıya ikisinden düşük olanın sayısı yazılır | Biri ötekini kurtarmasın |
 | Aralık | Günler yeniden çekilir, iki yarının hücreleri her çekilişte baştan hesaplanır | Komşu hücrelerden aynı gün aynı insan geçiyor, hücreler ayrı kanıt sayılamaz |
 | Kör hücre | Yakalama oranının %95 aralığı tümüyle %50'nin altında kalan hücre | Baştan yazılmazsa tanım sonuca göre seçilebilir |
@@ -215,7 +215,7 @@ Bilinen sınırlar:
 
 Ölçümden önce, öteki kapılardaki yöntemle hesaplandı: günler, yerler ve insanların boyu gerçek, kimin bulunduğu uydurma. Bulunma oranı önce boya göre verildi, sonra her yere bütün günlerde aynı kalan rastgele bir fark kondu. İlk sütun bu farkların standart sapması: 5 puan, yerlerin yaklaşık üçte ikisinin uzaklıktan beklenene 5 puandan yakın olduğu anlamına gelir.
 
-| Yerlerin farkı | İki yarının uyumu | Yalnız uzaklığın uyumu | Kapıdan geçme |
+| Yerlerin farkı | İki yarının uyumu | Yalnız uzaklık uyumu | Kapıdan geçme |
 |---|---|---|---|
 | Yok | 0,66 | 0,74 | %0 [0, 0,4] |
 | 2 puan | 0,74 | 0,72 | %0 [0, 2] |
@@ -229,6 +229,26 @@ Köşeli parantezdekiler %95 aralık; ilk satır 1.000, ötekiler 200 denemeden.
 - **Birinci şart tek başına yetmez.** Yerin hiç etkisi yokken bile denemelerin %75'inde [72, 78] sağlandı, çünkü uzaktakiler iki yarıda da kaçıyor. Haritanın yeni bir şey söyleyip söylemediğini ikinci şart ayırıyor.
 - **Yerin etkisi yokken kapı boş yere geçmiyor.** 1.000 denemenin hiçbirinde geçilmedi.
 - **Küçük etkileri kaçırır.** Yerlerin farkı 5 puansa on seferin sekizinden fazlasında görür, 3 puansa çoğu zaman görmez.
+
+### Harita ölçümünün sonucu
+
+24 Aralık 2026'da bir kez ölçüldü. **Kapı geçildi:** iki şartı da soğuk ve sıcak haritanın ikisi birden sağladı. Kayıt: [run.json](../runs/20261224-014514-harita/run.json).
+
+| Sayı | Soğuk harita | Sıcak harita |
+|---|---|---|
+| İki yarının uyumu (şart: en az 0,6) | 0,83 [0,73, 0,89] | 0,87 [0,79, 0,92] |
+| Yalnız uzaklığın uyumu | 0,71 [0,64, 0,76] | 0,70 [0,63, 0,75] |
+| İkisinin farkı (şart: alt uç sıfırın üstünde) | 0,12 [0,02, 0,22] | 0,17 [0,09, 0,25] |
+| En kötü beşte bir hücre, öteki yarıda | %59,3 [56,6, 62,0] | %42,4 [39,4, 45,6] |
+| En iyi beşte bir hücre, öteki yarıda | %96,9 [95,5, 98,0] | %94,9 [92,8, 96,5] |
+| Uzaklığına göre kötü yerler, öteki yarıda | -13,2 puan [-15,7, -10,7] | -15,6 puan [-18,6, -12,7] |
+| Kör hücre sayısı | 4 | 8 |
+
+İlk üç satırın aralığı %97,5, ötekilerin %95. Harita, yukarıdaki okuma kuralına göre çizildi: [yakalama oranları](harita.png) ve [aynı uzaklıktaki yerlere göre farklar](harita-esit-uzaklik.png).
+
+- **Soğuk harita ikinci şartı az farkla geçti.** Uzaklıktan fazlasını söylüyor, ama bu fazlalık çok küçük de olabilir.
+- **Sınanan, haritanın bütünü.** Resimlerdeki hücrelerin aralığı tek tek %95. İki haritada 172 hücre var, birkaçı şansa sapmış olabilir.
+- **Sonraki kapı bu haliyle zayıf.** Yalnız uzaklığa bakan tahmin bile 0,70 uyum veriyor, `ilk-surum` kapısı ise 0,6 istiyor. Yeri hiç bilmeyen bir harita da geçebilir. O ölçümden önce kapıya "yalnız uzaklıktan daha iyi" şartını eklemek gerekir.
 
 ## Yakın işler
 

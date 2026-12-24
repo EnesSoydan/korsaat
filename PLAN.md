@@ -50,16 +50,20 @@ Yeni eğitim ve indirme gerekmiyor. Kurallar [docs/tasarim.md](docs/tasarim.md#k
 - [x] Kuralları ve şartları kimin nerede bulunduğuna bakmadan yaz.
 - [x] Haritayı ve sınavını hesaplayan kodu yapay kayıtta sına (`scene_map.py`).
 - [x] Kapının ne kadar küçük bir yer etkisini görebildiğini hesapla (`scripts/map_power.py`).
-- [ ] Ölçümü bir kez yap, kapı kaydını yaz, haritayı çiz.
+- [x] Ölçümü bir kez yap, kapı kaydını yaz (`scripts/measure_map.py`).
+- [x] Haritayı sahnenin üstüne çiz (`scripts/draw_map.py`).
 
 **Bitti koşulu:** Soğuk ve sıcak haritanın her birinde günlerin iki yarısı arasındaki sıralama uyumu en az 0,6 ve harita, yalnız uzaklığa bakan tahminden daha iyi.
 
-### Sonra: yerleştirilen insanlardan harita
+**Sonuç, 24 Aralık 2026: kapı geçildi.** İki yarının uyumu soğuk haritada 0,83 [0,73, 0,89], sıcak haritada 0,87 [0,79, 0,92]. İki harita da yalnız uzaklığa bakan tahmini geçti; farkın alt ucu soğukta 0,02, sıcakta 0,09. Ayrıntısı [günlükte](docs/gunluk.md).
 
-Aşağıdaki sıra ilk tasarımdan. Gerçek insanların haritası tutarsa başlar.
+### Sıradaki adım: yerleştirilen insanlardan harita
+
+Gerçek insanların haritası tuttu, sıra bunda. İlk madde yeni bir öneri ve onay bekliyor, ötekiler ilk tasarımdan.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 
+- [ ] Kapıya ikinci şart: harita, yalnız uzaklığa bakan tahminden de iyi olmalı. Uzaklık tek başına 0,70 uyum veriyor; 0,6'lık eşik yeri bilen haritayı bilmeyenden ayıramaz.
 - [ ] Zemin homografisi: görüntüdeki nokta zeminde kaç metre uzakta?
 - [ ] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir.
 - [ ] Kontrol deneyi: gerçek kişiyi kesip aynı yere geri yapıştır. Yakalama oranı değişiyorsa kusur yapıştırmadadır, haritaya geçme.

@@ -16,13 +16,18 @@ from matplotlib.patches import FancyBboxPatch
 
 from korsaat.runs import ROOT
 
-WIDTH, HEIGHT = 900, 664  # 100 birim bir inç
+WIDTH, HEIGHT = 900, 758  # 100 birim bir inç
 MIDDLE = WIDTH / 2
 LINE = 19
 GAP = 12  # yazının iki yanında en az bu kadar boşluk kalır
 
 # Sol, üst, en, boy
-BANDS = {"data": (10, 10, 880, 128), "model": (10, 172, 880, 188), "decision": (10, 406, 880, 154)}
+BANDS = {
+    "data": (10, 10, 880, 128),
+    "model": (10, 172, 880, 188),
+    "decision": (10, 406, 880, 154),
+    "map": (10, 594, 880, 154),
+}
 BOXES = {
     "labels": (25, 46, 250, 78),
     "chosen": (325, 46, 250, 78),
@@ -35,7 +40,9 @@ BOXES = {
     "hour": (25, 442, 260, 104),
     "weather": (320, 442, 260, 104),
     "go_on": (615, 442, 260, 104),
-    "map": (225, 594, 450, 60),
+    "cells": (25, 630, 260, 104),
+    "holds": (320, 630, 260, 104),
+    "next": (615, 630, 260, 104),
 }
 ARROWS = [
     ("labels", "chosen", None),
@@ -46,6 +53,8 @@ ARROWS = [
     ("model_b", "compare", "measures_a"),
     ("hour", "weather", None),
     ("weather", "go_on", None),
+    ("cells", "holds", None),
+    ("holds", "next", None),
 ]
 
 # Kutular: başlık, açıklama, varsa sonuç
@@ -73,7 +82,10 @@ WORDS = {
             "yıl şartı kıl payı sağlanmadı",
         ),
         "go_on": ("Devam kararı", "yıl farkının sınırı", "7,5 puandan 10'a çıktı"),
-        "map": ("Sırada: kör nokta haritası", "kamera nerede ve hangi havada insan kaçırıyor?"),
+        "map": "4. Harita",
+        "cells": ("Hücreler", "86 yer, 24×24 piksel;\nsoğuk ve sıcak günler ayrı"),
+        "holds": ("Kapı 3: harita", "görmediği günlerde de\ntutuyor mu?", "tutuyor, kapı geçildi"),
+        "next": ("Sırada: yerleştirme", "görüntüye insan koyup\nharitayı yeniden çıkarmak"),
     },
     ("flow.png", "flow-dark.png"): {
         "data": "1. Data",
@@ -98,7 +110,10 @@ WORDS = {
             "year check narrowly failed",
         ),
         "go_on": ("Going on", "limit on the year gap", "raised from 7.5 to 10 points"),
-        "map": ("Next: blind-spot map", "where, and in what weather, are people missed?"),
+        "map": "4. Map",
+        "cells": ("Cells", "86 places, 24×24 pixels;\ncold and warm days apart"),
+        "holds": ("Gate 3: map", "does it hold on days\nit has not seen?", "it does, gate passed"),
+        "next": ("Next: placed people", "put people into the image\nand draw the map again"),
     },
 }
 
@@ -122,7 +137,7 @@ def draw_flow(words: dict, look: Look) -> None:
         frame(axes, place, facecolor=(look.grid, 0.4), edgecolor="none")
         write(axes, left + 15, top + 19, words[name], width - 30, ha="left", color=look.soft_text)
     for name, place in BOXES.items():
-        later = {"linestyle": (0, (5, 4)), "edgecolor": look.point} if name == "map" else {}
+        later = {"linestyle": (0, (5, 4)), "edgecolor": look.point} if name == "next" else {}
         frame(axes, place, **{"facecolor": look.surface, "edgecolor": look.baseline} | later)
         fill(axes, place, words[name], look)
 
@@ -133,7 +148,7 @@ def draw_flow(words: dict, look: Look) -> None:
         if label:
             room, center = right - left - width, (left + width + right) / 2
             write(axes, center, middle - 11, words[label], room, ha="center", color=look.soft_text)
-    for (_, top, _, height), below in pairwise([*BANDS.values(), BOXES["map"]]):
+    for (_, top, _, height), below in pairwise(BANDS.values()):
         arrow(axes, (MIDDLE, top + height), (MIDDLE, below[1]), look)
     between = BANDS["decision"][1] - 23
     write(axes, MIDDLE + 14, between, words["result"], 400, ha="left", color=look.soft_text)

@@ -1,11 +1,13 @@
 # KörSaat
 
-Termal bir güvenlik kamerasında insan tespiti saate, havaya ve uzaklığa göre ne kadar değişiyor? 181 günlük kayıtta ölçtüm.
+Termal bir güvenlik kamerası insanları nerede kaçırıyor? 181 günlük kayıttan, soğuk ve sıcak günler için ayrı ayrı haritasını çıkardım.
 
 **Türkçe** | [English](README.en.md)
 
 > [!NOTE]
-> **Proje sürüyor, sırada harita var.** Amacım, kameranın insan kaçırdığı yerleri ve koşulları gösteren bir harita yapmak. Haritaya başlamadan önce kaybın saate veya havaya göre yeterince değiştiğini göstermem gerekiyordu. Ölçtüm: şartlardan biri açıkça, biri kıl payı sağlanmadı. Kıl payı kalanı gevşetip devam etmeye karar verdim; gerekçesi [aşağıda](#şartlar-sağlandı-mı). Bu depoda şimdiye kadarki ölçümün kodu, kayıtları ve sonucu var.
+> **Proje sürüyor, ilk harita çıktı.** Amacım, kameranın insan kaçırdığı yerleri ve koşulları gösteren bir harita yapmak. Önce kaybın saate veya havaya göre yeterince değişip değişmediğini ölçtüm; bu iki kapı geçilmedi. Kıl payı kalan bir şartı gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Haritanın kendi kapısı geçildi: günlerin yarısından çıkan harita öteki yarısında da tutuyor. Sırada aynı haritayı, görüntüye sonradan yerleştirilen insanlarla çıkarmak var.
+
+![Aynı sahnenin üstünde iki harita, soğuk ve sıcak günler. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu. En düşük oranlar sol üstte, sahnenin uzak ucunda: soğuk günlerde kör hücrelerde yüzde 30 ile 41, sıcak günlerde yüzde 10 ile 34 arasında. Direğin çevresindeki hücrelerde de oran komşularından düşük. Sağ altta insanların çoğu bulunuyor](docs/harita.png)
 
 ## Fikir
 
@@ -24,7 +26,7 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/akis-koyu.png">
-  <img src="docs/akis.png" alt="Akış. 1, veri: etiketlerden (181 gün, 373.149 kare) her saatten 1.290, toplam 30.960 kare seçilir, 48 GB'lık zip'ten yalnız bunlar indirilir. 2, eğitim ve ölçüm: A modeli A günleriyle, B modeli B günleriyle eğitilir; her model öteki grubun günlerini ölçer, sonuç etiketle karşılaştırılır. 3, karar: saat kapısı ve sıcaklık kapısı geçilmez, yıl farkının sınırı 7,5 puandan 10'a çıkarılıp devam edilir. Sırada kör nokta haritası var.">
+  <img src="docs/akis.png" alt="Akış. 1, veri: etiketlerden (181 gün, 373.149 kare) her saatten 1.290, toplam 30.960 kare seçilir, 48 GB'lık zip'ten yalnız bunlar indirilir. 2, eğitim ve ölçüm: A modeli A günleriyle, B modeli B günleriyle eğitilir; her model öteki grubun günlerini ölçer, sonuç etiketle karşılaştırılır. 3, karar: saat kapısı ve sıcaklık kapısı geçilmez, yıl farkının sınırı 7,5 puandan 10'a çıkarılıp devam edilir. 4, harita: görüntü 86 hücreye ayrılır, soğuk ve sıcak günlerin haritası görmediği günlerde sınanır, kapı geçilir. Sırada görüntüye insan yerleştirip haritayı yeniden çıkarmak var.">
 </picture>
 </p>
 
@@ -34,11 +36,24 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 4. **Etiketle karşılaştırma.** Modelin kutusu etiketteki kutuyla yeterince örtüşüyorsa (IoU en az 0,5) insan bulunmuş sayılıyor. Modelin güven eşiği her yerde 0,25.
 5. **Eşit şartlar.** Uzaktaki insan görüntüde küçüktür, zor bulunur. Uzaktan geçenin çok olduğu saat haksız yere kötü görünmesin diye yakın, orta ve uzaktakilerin payını her saatte aynı tuttum.
 6. **Güven aralığı.** Aynı günün kareleri ayrı deneme sayılmaz. Bu yüzden aralıkları kareleri değil, günleri yeniden çekerek hesapladım (bootstrap).
-7. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
+7. **Harita.** Görüntüyü 24×24 piksellik hücrelere böldüm, her insanı ayağının bastığı hücrede saydım. Yeterince ayrı günde insan geçen 86 hücre kaldı. Günlerin yarısından çıkan haritayı öteki yarısında sınadım, orada bir de yalnız uzaklığa bakan bir tahminle yarıştırdım.
+8. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
 
 Kuralların tamamı, gerekçeleriyle birlikte [docs/tasarim.md](docs/tasarim.md#ölçüm-kuralları) dosyasında.
 
 ## Ne çıktı?
+
+Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceği yer.
+
+### Nerede kaçırıyor?
+
+- **Kör yerlerin çoğu sahnenin uzak ucunda.** Soğuk günlerde 4, sıcak günlerde 8 hücrede insanların yarısından çoğu kaçıyor. Soğukta kör olan dört hücre sıcakta da kör. Hepsi [yukarıdaki haritada](docs/harita.png) beyaz çerçeveli.
+- **Harita görmediği günlerde de tutuyor.** Günlerin bir yarısında en kötü çıkan beşte bir hücreye öteki yarıda baktım. İnsanların soğuk günlerde %59,3'ü [56,6, 62,0], sıcak günlerde %42,4'ü [39,4, 45,6] bulunmuş. En iyi beşte bir hücrede bu oran %96,9 [95,5, 98,0] ve %94,9 [92,8, 96,5].
+- **Uzaklık her şeyi açıklamıyor.** Bazı hücreler, aynı uzaklıktaki öteki yerlerden de kötü. Bunları da günlerin bir yarısında seçip öteki yarısında ölçtüm: soğukta 13,2 puan [10,7, 15,7], sıcakta 15,6 puan [12,7, 18,6] gerideler. Çoğu direğin çevresinde, bir bölümü halatların arkasında.
+
+![Uzaklığın payı çıkarılmış iki harita, soğuk ve sıcak günler. Sayılar, hücrenin aynı uzaklıktaki öteki yerlerden kaç puan farklı olduğu. Direğin çevresi ve halatların arkası iki haritada da daha kötü; farklar 11 ile 36 puan arasında. Birkaç hücre 10 ile 14 puan daha iyi](docs/harita-esit-uzaklik.png)
+
+### Uzaklık, sıcaklık, saat
 
 <p>
 <picture>
@@ -47,31 +62,33 @@ Kuralların tamamı, gerekçeleriyle birlikte [docs/tasarim.md](docs/tasarim.md#
 </picture>
 </p>
 
-Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceği yer.
-
 - **En belirgin etken uzaklık.** Model yakındaki insanların %94,3'ünü [93,1, 95,3], uzaktakilerin %54,5'ini [52,1, 56,9] buluyor.
 - **Sıcak günlerde daha az buluyor.** Hava 1 derecenin altındayken oran %85,3 [83,6, 87,1], 15 derece ve üstündeyken %70,4 [68,4, 72,5]. Bu farkın ne kadarının sıcaklıktan geldiğini ayıramıyorum; nedeni bir sonraki bölümde.
 - **Saatler birbirine daha yakın.** Farkı en kesin olan iki saat 22 ile 09: %83,3 [81,1, 85,5] ve %74,5 [70,9, 77,9].
 
-Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [saat ölçümü](runs/20261223-224701-saatler/run.json), [sıcaklık ölçümü](runs/20261223-233549-sicaklik/run.json).
+Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
 
 ## Şartlar sağlandı mı?
 
-Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Onun şartlarını da ölçmeden önce yazdım.
+Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Üçüncü kapı haritanın kendisi için. Onların şartlarını da ölçmeden önce yazdım.
 
 | Kapı | Şart | Çıkan |
 |---|---|---|
 | 1.&nbsp;Saat | İki saat arasındaki farkın alt ucu en az 10 puan | 8,8 puan [1,7, 15,9]. **Sağlanmadı** |
 | 2.&nbsp;Sıcaklık | En soğuk ile en sıcak hava arasındaki farkın alt ucu en az 10 puan | 14,9 puan [11,2, 18,6]. **Sağlandı** |
 | 2.&nbsp;Sıcaklık | Aynı sıcaklıkta 2020 ile 2021 arasındaki fark en çok 7,5 puan | 7,85 puan [-1,4, 17,1]. **Sağlanmadı** |
+| 3.&nbsp;Harita | Günlerin iki yarısı hücreleri benzer sıraya koymalı, uyum en az 0,6 | Soğukta 0,83 [0,73, 0,89], sıcakta 0,87 [0,79, 0,92]. **Sağlandı** |
+| 3.&nbsp;Harita | Harita, yalnız uzaklığa bakan tahminden daha uyumlu olmalı; farkın alt ucu sıfırdan büyük | Soğukta 0,12 [0,02, 0,22], sıcakta 0,17 [0,09, 0,25]. **Sağlandı** |
 
-Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Oradaki aralıklar %97,5, çünkü aynı veriye ikinci kez bakıyordum.
+İki şartlı kapılarda ikisinin birden sağlanması gerekiyor. Oradaki aralıklar %97,5, çünkü aynı veriye yeniden bakıyordum.
 
 **Saat.** Aralığın alt ucu 1,7 puan, yani gerçek fark çok küçük de olabilir. Bu "saatler arasında fark yok" demek değil, "yeterince büyük olduğunu gösteremedim" demek.
 
 **Sıcaklık.** Fark büyük, ama en soğuk 67 günün hepsi 2021'den, en sıcak 64 günün 61'i 2020'den. Sıcaklık değişirken yıl da değişiyor, hangisinin farkı doğurduğu belli değil. Böyle bir etkene karıştırıcı değişken (confounder) deniyor. Bunu denetlemek için iki yılı aynı sıcaklıkta karşılaştırdım; fark orada da çıktı.
 
-**Neden devam ediyorum?** Soğukla sıcak arasındaki fark büyük. İkinci kapıda eksik kalan tek şart yıl farkıydı, o da sınırı 0,35 puan aştı. Bu sınırı 7,5'ten 10 puana çıkardım; 10 puan, baştan beri önemli saydığım en küçük fark. Eşiği sonucu gördükten sonra değiştirdiğim için kapının artık geçilmesi bir kanıt değil, bilerek aldığım bir risk. Bu yüzden haritada kaybı "sıcaklık yüzünden" diye değil, "soğuk ve sıcak günlerde" diye yazacağım. Haritanın kendi şartı değişmedi.
+**Neden devam ettim?** Soğukla sıcak arasındaki fark büyüktü. İkinci kapıda eksik kalan tek şart yıl farkıydı, o da sınırı 0,35 puan aştı. Bu sınırı 7,5'ten 10 puana çıkardım; 10 puan, baştan beri önemli saydığım en küçük fark. Eşiği sonucu gördükten sonra değiştirdiğim için ikinci kapının artık geçilmesi bir kanıt değil, bilerek aldığım bir risk. Bu yüzden haritada kaybı "sıcaklık yüzünden" diye değil, "soğuk ve sıcak günlerde" diye yazıyorum.
+
+**Harita.** Uyum, iki yarının hücreleri ne kadar aynı sıraya koyduğunu söylüyor (Spearman): 1 aynı sıra, 0 ilgisiz. İlk şart tek başına az şey söyler, çünkü uzaktakiler günlerin iki yarısında da kaçıyor. Yerin hiç etkisinin olmadığı 1.000 uydurma denemede bu şart %75 [72, 78] oranında yine sağlandı, ama kapının tamamı hiç geçilmedi. Ayırt eden ikinci şart; onu sıcak harita rahat, soğuk harita az farkla geçti. Bu kapının şartlarını sonradan değiştirmedim.
 
 **Bu ölçüm büyük bir farkı görebilir miydi?** Evet. Kapıları, cevabı belli uydurma verilerle denedim. Saatler arasında gerçekten 20 puan fark olsaydı ilk kapı bunu %88,5 [83, 93] olasılıkla görürdü. 15 puanlık farkı ise %16 [11, 22] olasılıkla görürdü, yani orta büyüklükte bir farkı kaçırmış olabilirim. Tablonun tamamı [tasarim.md](docs/tasarim.md#kapı-ne-kadar-küçük-bir-farkı-görür) dosyasında.
 
@@ -89,11 +106,12 @@ Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Ora
 | pytest, Ruff, GitHub Actions | Testler ve kod denetimi, her gönderimde |
 | `kapi.toml`, `run.json` | Şartlar ölçümden önce yazılıyor; her ölçümün sonucu, hangi commit ile alındığıyla birlikte saklanıyor |
 
-**Yöntemler:** iki katlı çapraz doğrulama, gün bazında bootstrap, birçok saati birlikte karşılaştırırken eşzamanlı güven aralığı, uydurma verilerle güç analizi (kapının ne kadar küçük bir farkı görebildiği), karıştırıcı değişken denetimi.
+**Yöntemler:** iki katlı çapraz doğrulama, gün bazında bootstrap, birçok saati birlikte karşılaştırırken eşzamanlı güven aralığı, uydurma verilerle güç analizi (kapının ne kadar küçük bir farkı görebildiği), karıştırıcı değişken denetimi, haritayı yalnız uzaklığı bilen basit bir tahminle yarıştırma (baseline).
 
 ## Elde ne var?
 
-- **Bir bulgu.** Bir kameranın başarısını tek sayıyla anlatmak yanıltıcı. Aynı model yakındaki insanların neredeyse hepsini, uzaktakilerin yarısından biraz fazlasını buluyor. Uzaklık ayrı yazılmalı.
+- **Bir harita.** Bu kameranın nerede insan kaçırdığını gösteriyor ve çıkarıldığı günlerin dışında da tutuyor.
+- **İki bulgu.** Bir kameranın başarısını tek sayıyla anlatmak yanıltıcı: aynı model yakındaki insanların neredeyse hepsini, uzaktakilerin yarısından biraz fazlasını buluyor. Uzaklık aynıyken de yer önemli: direğin çevresinde ve halatların arkasında daha çok insan kaçıyor.
 - **Yeniden kullanılan parçalar.** Ölçüm kaydı (`runs.py`) ve güven aralıkları (`stats.py`) sonraki projelerime de taşındı.
 - **Bir düzen.** Şartlar ölçümden önce yazılıyor, her sonuç hangi kodla alındığıyla saklanıyor. Sonradan değişen tek eşiğin eski hali ve nedeni de kayıtlı.
 
@@ -103,18 +121,20 @@ Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Ora
 - Kamera uzun dalga kızılötesi (LWIR). Sonuç, orta dalga (MWIR) veya normal kameralar için bir şey söylemez.
 - Etiketler tam değil; çok uzaktaki bazı insanlar etiketlenmemiş. Etiketleyenin göremediği insan ölçüme hiç girmiyor.
 - Kalabalıkta üst üste binenler (%56,9 [55,0, 58,8]) ve 8 pikselden kısa görünenler (%15,1 [12,9, 17,5]) yukarıdaki oranlara girmiyor, ayrı ölçüldü.
-- Nedenini ölçmedim. "Sıcak günlerde daha az buluyor" diyebiliyorum, "sıcaklık yüzünden" diyemiyorum.
+- Haritadaki oranlar tek kareye göre. Bir insan hücreden geçerken birçok karede görünür; kör hücre "oradan geçen hiç fark edilmez" demek değil.
+- Haritadaki her hücrenin aralığı tek başına %95. Birkaç hücre şansa sapmış olabilir; sınadığım şey tek tek hücreler değil, haritanın bütünü.
+- Nedenini ölçmedim. "Sıcak günlerde daha az buluyor" diyebiliyorum, "sıcaklık yüzünden" diyemiyorum. Direkle halatların insanların önünü kapattığını örnek karelerde gördüm, kaybın ne kadarının bundan geldiğini bilmiyorum.
 
 ## Kendin dene
 
-[uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi kendisi kurar. Testler ve grafikler için veri ya da ekran kartı gerekmez:
+[uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi kendisi kurar. Testler ve harita dışındaki grafikler için veri ya da ekran kartı gerekmez:
 
 ```bash
 git clone https://github.com/EnesSoydan/korsaat
 cd korsaat
 uv sync
 uv run pytest
-uv run scripts/draw_summary.py   # yukarıdaki grafiği kayıtlardan çizer
+uv run scripts/draw_summary.py   # uzaklık, sıcaklık ve saat grafiğini çizer
 ```
 
 Ölçümü baştan yapmak saatler sürer ve NVIDIA ekran kartı ister:
@@ -126,14 +146,16 @@ uv run scripts/train.py A               # A günleriyle eğit
 uv run scripts/train.py B               # B günleriyle eğit
 uv run scripts/measure.py               # birinci soru: saat
 uv run scripts/measure_temperature.py   # ikinci soru: sıcaklık
+uv run scripts/measure_map.py           # harita ve sınavı
+uv run scripts/draw_map.py              # haritayı sahnenin üstüne çizer
 ```
 
 ## Klasörler
 
 | Yol | İçinde ne var |
 |---|---|
-| `src/korsaat/` | `ltd.py` veri seti ve kısmi indirme, `recall.py` saat başına yakalama, `temperature.py` sıcaklığa göre yakalama, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
-| `scripts/` | İndirme, eğitim, ölçüm ve grafik betikleri. `gate_power.py` ve `temperature_power.py`, kapıların ne kadar küçük bir farkı görebildiğini hesaplar |
+| `src/korsaat/` | `ltd.py` veri seti ve kısmi indirme, `recall.py` saat başına yakalama, `temperature.py` sıcaklığa göre yakalama, `scene_map.py` harita ve sınavı, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `scripts/` | İndirme, eğitim, ölçüm ve grafik betikleri. `gate_power.py`, `temperature_power.py` ve `map_power.py`, kapıların ne kadar küçük bir farkı görebildiğini hesaplar |
 | `tests/` | Testler |
 | `kapi.toml` | Devam etmenin şartları |
 | `runs/` | Her ölçümün kaydı (`run.json`) |
@@ -142,6 +164,6 @@ uv run scripts/measure_temperature.py   # ikinci soru: sıcaklık
 
 ## Veri ve kaynaklar
 
-- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinden kare veya etiket yok, betik kaynağından indiriyor.
+- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinin kareleri ve etiketleri yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Bu yüzden o resimler de ticari işte kullanılamaz.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. Eğitilmiş ağırlıklar depoda yok.
 - **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor.
