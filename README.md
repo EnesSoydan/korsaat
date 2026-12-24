@@ -76,11 +76,11 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 - **Sıcak günlerde daha az buluyor.** Hava 1 derecenin altındayken oran %85,3 [83,6, 87,1], 15 derece ve üstündeyken %70,4 [68,4, 72,5]. Bu farkın ne kadarının sıcaklıktan geldiğini ayıramıyorum; nedeni bir sonraki bölümde.
 - **Saatler birbirine daha yakın.** Farkı en kesin olan iki saat 22 ile 09: %83,3 [81,1, 85,5] ve %74,5 [70,9, 77,9].
 
-Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
+Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
 
 ## Şartlar sağlandı mı?
 
-Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Üçüncü kapı haritanın kendisi, dördüncüsü görüntüye konan insanlar için. Onların şartlarını da ölçmeden önce yazdım.
+Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Üçüncü kapı haritanın kendisi, dördüncüsü görüntüye konan insanlar, son ikisi az geçilen yerler için. Onların şartlarını da ölçmeden önce yazdım.
 
 | Kapı | Şart | Çıkan |
 |---|---|---|
@@ -95,7 +95,7 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 | 6. Az geçilen yerler | 20 az geçilen hücrenin en az 10'u, eski kuralla ve en çok 40 puanlık aralıkla haritaya girmeli | 11 hücre. **Sağlandı** |
 | 6. Az geçilen yerler | Yeni kareler bilinen hücrelerde eski haritayı vermeli, uyum en az 0,75 | Soğukta 0,82, sıcakta 0,91. **Sağlandı** |
 
-İki şartlı kapılarda ikisinin birden sağlanması gerekiyor. Oradaki aralıklar %97,5, çünkü aynı veriye yeniden bakıyordum.
+İki şartlı kapılarda ikisinin birden sağlanması gerekiyor. 2, 3 ve 4. kapılardaki aralıklar %97,5, çünkü aynı veriye yeniden bakıyordum.
 
 **Saat.** Aralığın alt ucu 1,7 puan, yani gerçek fark çok küçük de olabilir. Bu "saatler arasında fark yok" demek değil, "yeterince büyük olduğunu gösteremedim" demek.
 
@@ -183,7 +183,7 @@ uv run scripts/draw_surfaces.py         # yüzeylerin resmini çizer
 
 | Yol | İçinde ne var |
 |---|---|
-| `src/korsaat/` | `ltd.py` veri seti ve kısmi indirme, `recall.py` saat başına yakalama, `temperature.py` sıcaklığa göre yakalama, `scene_map.py` harita ve sınavı, `scene.py` boş sahne ve öndeki engeller, `placement.py` insanı kesip başka yere koymak, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `src/korsaat/` | `ltd.py` veri seti ve kısmi indirme, `recall.py` saat başına yakalama, `temperature.py` sıcaklığa göre yakalama, `scene_map.py` harita ve sınavı, `surfaces.py` ısınmasından yüzeylere ayrılmış sahne, `scene.py` boş sahne ve öndeki engeller, `placement.py` insanı kesip başka yere koymak, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
 | `scripts/` | İndirme, eğitim, ölçüm ve grafik betikleri. `gate_power.py`, `temperature_power.py`, `map_power.py` ve `placement_power.py`, kapıların ne kadar küçük bir farkı görebildiğini hesaplar |
 | `tests/` | Testler |
 | `kapi.toml` | Devam etmenin şartları |

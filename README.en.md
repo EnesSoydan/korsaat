@@ -78,11 +78,11 @@ Square brackets are 95% confidence intervals: the range where the true value may
 - **It finds fewer people on warm days.** Recall is 85.3% [83.6, 87.1] below 1 °C and 70.4% [68.4, 72.5] at 15 °C and above. I cannot tell how much of that comes from temperature; the next section explains why.
 - **The hours are closer together.** The two hours whose difference is most certain are 22:00 and 09:00: 83.3% [81.1, 85.5] and 74.5% [70.9, 77.9].
 
-More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
+More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
 ## Were the conditions met?
 
-I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself, the fourth for people placed into the image. I wrote their conditions before measuring too.
+I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself, the fourth for people placed into the image, the last two for rarely walked places. I wrote their conditions before measuring too.
 
 | Gate | Condition | Result |
 |---|---|---|
@@ -97,7 +97,7 @@ I had written the conditions for continuing before seeing any result. When the f
 | 6. Rarely walked | At least 10 of 20 rarely walked cells must join the map under the old rule, with an interval of at most 40 points | 11 cells. **Met** |
 | 6. Rarely walked | The new frames must repeat the old map in the known cells, with an agreement of at least 0.75 | Cold 0.82, warm 0.91. **Met** |
 
-A gate with two conditions needs both of them. The intervals there are 97.5%, because I was looking at the same data again.
+A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4 are 97.5%, because I was looking at the same data again.
 
 **Hour.** The lower end of the interval is 1.7 points, so the true gap may be very small. This does not mean "the hours are the same". It means "I could not show that the gap is large enough".
 
@@ -185,7 +185,7 @@ uv run scripts/draw_surfaces.py         # draws the surfaces
 
 | Path | Contents |
 |---|---|
-| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `scene.py` the empty scene and what stands in front, `placement.py` cutting a person out and placing them, `stats.py` confidence intervals, `runs.py` measurement records |
+| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `surfaces.py` the scene split by how it warms, `scene.py` the empty scene and what stands in front, `placement.py` cutting a person out and placing them, `stats.py` confidence intervals, `runs.py` measurement records |
 | `scripts/` | Download, training, measuring and drawing. `gate_power.py`, `temperature_power.py`, `map_power.py` and `placement_power.py` compute how small a gap the gates can see |
 | `tests/` | Tests |
 | `kapi.toml` | Conditions for continuing |
