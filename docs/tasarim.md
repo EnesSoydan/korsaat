@@ -455,7 +455,7 @@ Kurallar kareler inmeden önce yazıldı. Sayılar yalnız etiketlerden geliyor.
 | Model | Önceki iki model. Her günü, o günü eğitimde görmemiş olan ölçer | Günlerin A ve B ayrımı değişmiyor |
 | Sayma | Bulundu sayma, boy, kalabalık ve ayak hücresi kuralları aynı kalır | Yeni hücreler eskileriyle aynı ölçüyle sayılsın |
 | Haritaya girme | Dört grubun her birinde en az 10 ayrı gün. Ayrıca yakalama oranının %95 aralığı iki havada da en çok 40 puan genişliğinde | Eski haritanın en geniş aralığı 41 puan; ondan belirsiz bir hücre eklenmesin |
-| Kontrol | Yeni karelerdeki insanlar bilinen 86 hücrede de sayılır ve eski haritayla karşılaştırılır. Eski ölçümün kareleri bu karşılaştırmaya girmez | Seçim ya da ölçüm bir şeyi bozduysa burada görünür |
+| Kontrol | Yeni karelerdeki insanlar bilinen 86 hücrede de sayılır, eski haritayla kıyaslanır. Eski ölçümün kareleri bu kıyasa girmez | Seçim ya da ölçüm bir şeyi bozduysa burada görünür |
 
 Kapının iki şartı var:
 
@@ -473,7 +473,36 @@ Sonuç şöyle okunacak:
 Bilinen sınırlar:
 
 - Yeni karelerin bir bölümü eskilerle aynı kliplerden. Kontrol bağımsız bir doğrulama değildir, yalnız işin bozulmadığını gösterir.
-- Bir hücreden az kişi geçiyorsa oran o kişilere özgü olabilir. Aralık bu yüzden geniştir ve haritada yanında yazılır.
+- Bir hücreden az kişi geçiyorsa oran o kişilere özgü olabilir. Aralık bu yüzden geniştir; haritada bu hücrelerin köşesinde bir nokta var.
+
+### Ölçümün sonucu: kapı geçildi
+
+24 Aralık 2026'da bir kez ölçüldü (kayıt: `runs/20261224-205033-seyrek-olcum`). 10.454 yeni kare indi, 511 MB. Seçilen karelerde seyrek hücrelerden 2.166 ayrı insan geçiyor.
+
+- **Haritaya giren hücre:** 12 hücre gün kuralını sağladı, 11'inin aralığı yeterince dar çıktı (şart en az 10). Harita 86 hücreden 97'ye çıktı.
+- **Kontrol:** Yeni kareler bilinen hücrelerde eski haritayı verdi. Uyum soğukta 0,82, sıcakta 0,91 (şart en az 0,75).
+
+| Hücre | Nerede? | Soğuk | Sıcak |
+|---|---|---|---|
+| 3.9 | Binaların önü, sahnenin uzak ucu | %18 [10, 31] | %9 [1, 17] |
+| 4.11 | Binaların önü | %49 [33, 61] | %47 [38, 57] |
+| 5.15 | Sağdaki çalıların arkası | %72 [59, 86] | %73 [61, 85] |
+| 6.14 | Sağdaki çalıların arkası | %76 [59, 86] | %48 [31, 66] |
+| 6.15 | Sağdaki çalıların arkası | %65 [49, 81] | %45 [19, 79] |
+| 7.4 | Rıhtımın kenarı | %97 [92, 100] | %89 [77, 97] |
+| 7.15 | Görüntünün sağ kenarı | %44 [30, 57] | %50 [31, 65] |
+| 8.5 | Rıhtımın kenarı | %95 [90, 100] | %89 [73, 98] |
+| 9.5 | Rıhtımın kenarı | %99 [97, 100] | %86 [69, 95] |
+| 9.7 | Direğin dibi | %78 [69, 85] | %61 [50, 71] |
+| 10.6 | Direğin solu | %96 [90, 100] | %93 [89, 98] |
+| 10.7 | Direğin dibi, kameraya yakın | %62 [50, 74] | %25 [15, 39] |
+
+6.15 hücresi haritaya girmedi; sıcaktaki aralığı 61 puan genişliğinde.
+
+- **Rıhtımın kenarı sağlam.** Kıyı boyunca yürüyenlerin çoğu iki havada da bulunuyor.
+- **Kör noktanın uzakta olması gerekmiyor.** Kameraya yakın olan, direğin dibindeki 10.7 hücresinde sıcak günlerde insanların yalnız dörtte biri bulunuyor. Aynı boyda görünenler başka yerlerde 69 puan [54, 79] daha çok bulunuyor.
+- **Bu hücre bir sayma hatası mı?** Kaçanlara tek tek baktık (kayda girmedi). %69'unun yakınında hiç kutu yok, yani model onları görmüyor. Kutusunun çoğu direğin üstünde kalan etiketler çıkarılınca da oran %27.
+- Sayılar, projenin sayma ve istatistik kodunu kullanmayan ayrı bir betikle yeniden hesaplandı, aynısı çıktı.
 
 ## Yakın işler
 

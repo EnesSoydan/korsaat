@@ -91,11 +91,13 @@ Bu sahnede hiç geçilmeyen yürünebilir yer neredeyse yok, ama haritaya girece
 
 Verinin indirilmemiş karelerinde aynı 20 hücreden çok daha fazla insan geçiyor. Kurallar kareler inmeden önce [docs/tasarim.md](docs/tasarim.md#yeni-yol-tahmin-etmek-yerine-ölçmek) dosyasına yazıldı.
 
-- [ ] İlk seçimin kuralını sekiz kat sık uygula, seyrek hücrelerde insan olan kareleri indir (yaklaşık 470 MB).
-- [ ] İki modele göster, hücrelerin oranını aralığıyla ölç.
-- [ ] Kontrol: yeni kareler bilinen hücrelerde eski haritayı veriyor mu?
+- [x] İlk seçimin kuralını sekiz kat sık uygula, seyrek hücrelerde insan olan kareleri indir (511 MB).
+- [x] İki modele göster, hücrelerin oranını aralığıyla ölç.
+- [x] Kontrol: yeni kareler bilinen hücrelerde eski haritayı veriyor mu?
 
 **Kapı (`seyrek-olcum`):** En az 10 seyrek hücre haritaya girer ve kontrolde uyum en az 0,75 çıkar.
+
+**Sonuç, 24 Aralık 2026: kapı geçildi.** 11 hücre haritaya girdi, harita 97 hücre oldu. Kontrolde uyum soğukta 0,82, sıcakta 0,91. Ayrıntısı [günlükte](docs/gunluk.md).
 
 ### Kalan adımlar
 

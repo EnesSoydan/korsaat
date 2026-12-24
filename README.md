@@ -5,9 +5,9 @@ Termal bir güvenlik kamerası insanları nerede kaçırıyor? 181 günlük kay�
 **Türkçe** | [English](README.en.md)
 
 > [!NOTE]
-> **Proje sürüyor.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir harita yapmak. Önce kaybın saate veya havaya göre yeterince değişip değişmediğini ölçtüm; bu iki kapı geçilmedi. Kıl payı kalan bir şartı gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Sonraki iki kapı geçildi: günlerin yarısından çıkan harita öteki yarısında da tutuyor, görüntüye yerleştirilen insanlar da çoğunlukla aynı zayıf yerleri gösteriyor. Sırada haritayı kimsenin geçmediği yerlere taşımak var.
+> **Proje sürüyor.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir harita yapmak. Önce kaybın saate veya havaya göre yeterince değişip değişmediğini ölçtüm; bu iki kapı geçilmedi. Kıl payı kalan bir şartı gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Sonra üç kapı geçildi: günlerin yarısından çıkan harita öteki yarısında da tutuyor, görüntüye yerleştirilen insanlar çoğunlukla aynı zayıf yerleri gösteriyor, az geçilen 11 yer daha haritaya girdi. Bir denemem de tutmadı: bir yerin zayıf olup olmadığını oranın etiketlerine bakmadan söylemek. Sırada aynı yöntemi başka bir sahnede denemek var.
 
-![Aynı sahnenin üstünde iki harita, soğuk ve sıcak günler. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu. En düşük oranlar sol üstte, sahnenin uzak ucunda: soğuk günlerde kör hücrelerde yüzde 30 ile 41, sıcak günlerde yüzde 10 ile 34 arasında. Direğin çevresindeki hücrelerde de oran komşularından düşük. Sağ altta insanların çoğu bulunuyor](docs/harita.png)
+![Aynı sahnenin üstünde iki harita, soğuk ve sıcak günler. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu. En düşük oranlar sol üstte, sahnenin uzak ucunda: soğuk günlerde kör hücrelerde yüzde 18 ile 41, sıcak günlerde yüzde 9 ile 34 arasında. Sıcak günlerde kör hücrelerden biri kameraya yakın, direğin dibinde: yüzde 25. Direğin çevresindeki öteki hücrelerde de oran komşularından düşük. Sağ altta insanların çoğu bulunuyor](docs/harita.png)
 
 ## Fikir
 
@@ -31,12 +31,12 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 </p>
 
 1. **Kare seçimi.** Veri, Danimarka'da bir limanı sekiz ay izleyen sabit bir termal kameradan geliyor ([LTDv2](https://huggingface.co/datasets/vapaau/LTDv2)). Gece 01-05 arasında kayıt az. Model bu saatleri eğitimde az görseydi, ondan gelen kusuru kameranın kusuru sanabilirdim; bu yüzden her saatten eşit sayıda kare aldım.
-2. **Kısmi indirme.** Kareler 48 GB'lık tek bir zip'in içinde. Betik önce zip'in sonundaki dizini okuyor, sonra yalnız seçilen kareleri istiyor. Etiketlerle birlikte yaklaşık 2,6 GB iniyor.
+2. **Kısmi indirme.** Kareler 48 GB'lık tek bir zip'in içinde. Betik önce zip'in sonundaki dizini okuyor, sonra yalnız seçilen kareleri istiyor. Etiketlerle birlikte yaklaşık 2,6 GB iniyor; az geçilen yerlerin kareleri 511 MB daha.
 3. **İki katlı çapraz doğrulama.** Aynı günün kareleri birbirine çok benzer; bir günü eğitimde gören model o günü ezberden bilir. Günleri A ve B diye ikiye ayırdım, iki modeli aynı ayarlarla eğittim. Her günü, o günü hiç görmemiş model ölçtü.
 4. **Etiketle karşılaştırma.** Modelin kutusu etiketteki kutuyla yeterince örtüşüyorsa (IoU en az 0,5) insan bulunmuş sayılıyor. Modelin güven eşiği her yerde 0,25.
 5. **Eşit şartlar.** Uzaktaki insan görüntüde küçüktür, zor bulunur. Uzaktan geçenin çok olduğu saat haksız yere kötü görünmesin diye yakın, orta ve uzaktakilerin payını her saatte aynı tuttum.
 6. **Güven aralığı.** Aynı günün kareleri ayrı deneme sayılmaz. Bu yüzden aralıkları kareleri değil, günleri yeniden çekerek hesapladım (bootstrap).
-7. **Harita.** Görüntüyü 24×24 piksellik hücrelere böldüm, her insanı ayağının bastığı hücrede saydım. Yeterince ayrı günde insan geçen 86 hücre kaldı. Günlerin yarısından çıkan haritayı öteki yarısında sınadım, orada bir de yalnız uzaklığa bakan bir tahminle yarıştırdım.
+7. **Harita.** Görüntüyü 24×24 piksellik hücrelere böldüm, her insanı ayağının bastığı hücrede saydım. Yeterince ayrı günde insan geçen 86 hücre kaldı. Günlerin yarısından çıkan haritayı öteki yarısında sınadım, orada bir de yalnız uzaklığa bakan bir tahminle yarıştırdım. Az geçilen yerler için sonra aynı kuralla 10.454 kare daha indirdim; oradan 11 hücre daha girdi. Bunların köşesinde bir nokta var.
 8. **Yerleştirme.** Kayıttaki bir insanı kesip aynı dakikanın bir karesinde başka bir yere koydum, modelin onu bulup bulmadığına baktım. Direk ve halatlar konan insanın da önünde kalıyor. Kayıp yapıştırmanın kendisinden gelmesin diye önce bir kontrol deneyi yaptım: bir insanın yakındaki görüntüsünü küçültüp aynı insanın uzaktaki görüntüsünün yerine koydum. Model onu gerçeğinden 2,1 puan [1,5, 2,7] daha kolay buldu; sınırım 5 puandı.
 9. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
 
@@ -48,11 +48,12 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 
 ### Nerede kaçırıyor?
 
-- **Kör yerlerin çoğu sahnenin uzak ucunda.** Soğuk günlerde 4, sıcak günlerde 8 hücrede insanların yarısından çoğu kaçıyor. Soğukta kör olan dört hücre sıcakta da kör. Hepsi [yukarıdaki haritada](docs/harita.png) beyaz çerçeveli.
-- **Harita görmediği günlerde de tutuyor.** Günlerin bir yarısında en kötü çıkan beşte bir hücreye öteki yarıda baktım. İnsanların soğuk günlerde %59,3'ü [56,6, 62,0], sıcak günlerde %42,4'ü [39,4, 45,6] bulunmuş. En iyi beşte bir hücrede bu oran %96,9 [95,5, 98,0] ve %94,9 [92,8, 96,5].
+- **Kör yerlerin çoğu sahnenin uzak ucunda.** Soğuk günlerde 5, sıcak günlerde 10 hücrede insanların yarısından çoğu kaçıyor. Soğukta kör olan beş hücre sıcakta da kör. Hepsi [yukarıdaki haritada](docs/harita.png) beyaz çerçeveli.
+- **Biri kameraya yakın.** Direğin dibindeki hücrede sıcak günlerde insanların yalnız %25'i [15, 39] bulunuyor. Aynı boyda görünen insanlar başka yerlerde 69 puan [54, 79] daha çok bulunuyor.
+- **Harita görmediği günlerde de tutuyor.** Bunu ilk 86 hücreyle sınadım. Günlerin bir yarısında en kötü çıkan beşte bir hücreye öteki yarıda baktım. İnsanların soğuk günlerde %59,3'ü [56,6, 62,0], sıcak günlerde %42,4'ü [39,4, 45,6] bulunmuş. En iyi beşte bir hücrede bu oran %96,9 [95,5, 98,0] ve %94,9 [92,8, 96,5].
 - **Uzaklık her şeyi açıklamıyor.** Bazı hücreler, aynı uzaklıktaki öteki yerlerden de kötü. Bunları da günlerin bir yarısında seçip öteki yarısında ölçtüm: soğukta 13,2 puan [10,7, 15,7], sıcakta 15,6 puan [12,7, 18,6] gerideler. Çoğu direğin çevresinde, bir bölümü halatların arkasında.
 
-![Uzaklığın payı çıkarılmış iki harita, soğuk ve sıcak günler. Sayılar, hücrenin aynı uzaklıktaki öteki yerlerden kaç puan farklı olduğu. Direğin çevresi ve halatların arkası iki haritada da daha kötü; farklar 11 ile 36 puan arasında. Birkaç hücre 10 ile 14 puan daha iyi](docs/harita-esit-uzaklik.png)
+![Uzaklığın payı çıkarılmış iki harita, soğuk ve sıcak günler. Sayılar, hücrenin aynı uzaklıktaki öteki yerlerden kaç puan farklı olduğu. Direğin çevresi ve halatların arkası iki haritada da daha kötü; farklar 11 ile 69 puan arasında, en büyüğü sıcak günlerde direğin dibinde. Birkaç hücre 10 ile 14 puan daha iyi](docs/harita-esit-uzaklik.png)
 
 ### Konan insanlar aynı yerleri gösteriyor mu?
 
@@ -60,7 +61,7 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 
 - **Çoğunlukla evet.** 86 hücreye toplam 66.758 insan koydum. Soğukta kör olan 4 hücrenin 3'ü, sıcakta kör olan 8 hücrenin 7'si konan insanlarla da kör çıktı.
 - **Sıraya güvenilir, tek tek yüzdelere değil.** Konan insanlar hücrelerin çoğunda gerçeklerden birkaç puan kolay, sahnenin en uzak sırasında ise daha zor bulunuyor.
-- **Boş yerler için daha hazır değil.** İnsanın yerini ve boyunu, oradan gerçekten geçmiş insanların etiketlerinden aldım. Kimsenin geçmediği yerde etiket yok. Yeri ve boyu yalnız zeminin eğiminden alınca harita, yalnız uzaklığa bakan tahminden iyi olduğunu gösteremedi. Eksik kalan bilgi, insanın orada ne kadarının görüneceği. Bunu sahnenin gün içinde nasıl ısındığından çıkarmayı da denedim: yol, duvar ve direk ayrıldı, ama insanın nerede örtüleceğini söylemeye yetmedi ([günlük](docs/gunluk.md)).
+- **Etiketi olmayan yerde tahmin tutmadı.** İnsanın yerini ve boyunu, oradan gerçekten geçmiş insanların etiketlerinden aldım. Kimsenin geçmediği yerde etiket yok. Yeri ve boyu yalnız zeminin eğiminden alınca harita, yalnız uzaklığa bakan tahminden iyi olduğunu gösteremedi. Eksik kalan bilgi, insanın orada ne kadarının görüneceği. Bunu sahnenin gün içinde nasıl ısındığından çıkarmayı da denedim: yol, duvar ve direk ayrıldı, ama insanın nerede örtüleceğini söylemeye yetmedi ([günlük](docs/gunluk.md)). Az geçilen yerleri bu yüzden tahminle değil, daha çok kare indirip oradan geçen gerçek insanlarla ölçtüm.
 
 ### Uzaklık, sıcaklık, saat
 
@@ -90,6 +91,9 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 | 3.&nbsp;Harita | Harita, yalnız uzaklığa bakan tahminden daha uyumlu olmalı; farkın alt ucu sıfırdan büyük | Soğukta 0,12 [0,02, 0,22], sıcakta 0,17 [0,09, 0,25]. **Sağlandı** |
 | 4. Yerleştirme | Konan insanların haritası hücreleri gerçek haritayla benzer sıraya koymalı, uyum en az 0,6 | Soğukta 0,83 [0,77, 0,87], sıcakta 0,91 [0,87, 0,94]. **Sağlandı** |
 | 4. Yerleştirme | Bu harita da yalnız uzaklığa bakan tahminden daha uyumlu olmalı; farkın alt ucu sıfırdan büyük | Soğukta 0,086 [0,008, 0,164], sıcakta 0,147 [0,072, 0,223]. **Sağlandı** |
+| 5. Etiketsiz tahmin | Bacakların gizlendiği hücreleri yalnız sahneye bakarak bulmanın F1'i en az 0,7 | 0,63. **Sağlanmadı**, sonraki şartlara geçilmedi |
+| 6. Az geçilen yerler | 20 az geçilen hücrenin en az 10'u, eski kuralla ve en çok 40 puanlık aralıkla haritaya girmeli | 11 hücre. **Sağlandı** |
+| 6. Az geçilen yerler | Yeni kareler bilinen hücrelerde eski haritayı vermeli, uyum en az 0,75 | Soğukta 0,82, sıcakta 0,91. **Sağlandı** |
 
 İki şartlı kapılarda ikisinin birden sağlanması gerekiyor. Oradaki aralıklar %97,5, çünkü aynı veriye yeniden bakıyordum.
 
@@ -125,7 +129,7 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 
 - **Bir harita.** Bu kameranın nerede insan kaçırdığını gösteriyor ve çıkarıldığı günlerin dışında da tutuyor.
 - **Bir sınama yöntemi.** Kameranın zayıf yerlerini, sahaya kimseyi göndermeden, kayıttan kesip taşıdığım insanlarla bulabiliyorum. Şimdilik yalnız daha önce insan geçmiş yerlerde.
-- **İki bulgu.** Bir kameranın başarısını tek sayıyla anlatmak yanıltıcı: aynı model yakındaki insanların neredeyse hepsini, uzaktakilerin yarısından biraz fazlasını buluyor. Uzaklık aynıyken de yer önemli: direğin çevresinde ve halatların arkasında daha çok insan kaçıyor.
+- **İki bulgu.** Bir kameranın başarısını tek sayıyla anlatmak yanıltıcı: aynı model yakındaki insanların neredeyse hepsini, uzaktakilerin yarısından biraz fazlasını buluyor. Uzaklık aynıyken de yer önemli: direğin çevresinde ve halatların arkasında daha çok insan kaçıyor. En kötü yerlerden biri kameraya yakın, direğin dibinde.
 - **Yeniden kullanılan parçalar.** Ölçüm kaydı (`runs.py`) ve güven aralıkları (`stats.py`) sonraki projelerime de taşındı.
 - **Bir düzen.** Şartlar ölçümden önce yazılıyor, her sonuç hangi kodla alındığıyla saklanıyor. Sonradan değişen tek eşiğin eski hali ve nedeni de kayıtlı.
 
@@ -162,6 +166,8 @@ uv run scripts/train.py B               # B günleriyle eğit
 uv run scripts/measure.py               # birinci soru: saat
 uv run scripts/measure_temperature.py   # ikinci soru: sıcaklık
 uv run scripts/measure_map.py           # harita ve sınavı
+uv run scripts/download_rare.py         # az geçilen yerlerin kareleri, 511 MB
+uv run scripts/measure_rare.py          # az geçilen hücreler ve kontrolü
 uv run scripts/draw_map.py              # haritayı sahnenin üstüne çizer
 uv run scripts/calibrate_scene.py       # zeminin eğimi, direk ve halatlar
 uv run scripts/measure_control.py       # yapıştırmanın kendisini sınar

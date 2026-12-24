@@ -5,9 +5,9 @@ Where does a thermal security camera miss people? I mapped it from 181 days of f
 [Türkçe](README.md) | **English**
 
 > [!NOTE]
-> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). The next two gates were passed: a map made from half of the days holds on the other half, and people placed into the image show mostly the same weak spots. Next is taking the map to places where nobody walks.
+> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). Then three gates were passed: a map made from half of the days holds on the other half, people placed into the image show mostly the same weak spots, and 11 rarely walked places joined the map. One attempt did not work: telling whether a place is weak without looking at its labels. Next is trying the same method on another scene.
 
-![Two maps over the same scene, for cold and warm days. The numbers are the share of people found among those who passed through a cell. The lowest are at the top left, the far end of the scene: 30 to 41 percent in the blind cells on cold days, 10 to 34 percent on warm days. Cells around the pole are also lower than their neighbours. At the bottom right most people are found](docs/map.png)
+![Two maps over the same scene, for cold and warm days. The numbers are the share of people found among those who passed through a cell. The lowest are at the top left, the far end of the scene: 18 to 41 percent in the blind cells on cold days, 9 to 34 percent on warm days. On warm days one of the blind cells is close to the camera, at the foot of the pole: 25 percent. The other cells around the pole are also lower than their neighbours. At the bottom right most people are found](docs/map.png)
 
 "Kör saat" is Turkish for "blind hour". The design notes, the diary and the code comments are in Turkish; names in the code are in English.
 
@@ -33,12 +33,12 @@ The share of people found is called **recall**.
 </p>
 
 1. **Frame selection.** The data comes from a fixed thermal camera that watched a harbour in Denmark for eight months ([LTDv2](https://huggingface.co/datasets/vapaau/LTDv2)). There is little footage between 01:00 and 05:00. If the model saw less of those hours, I would mistake a training problem for a camera problem, so I took the same number of frames from every hour.
-2. **Partial download.** The frames sit in a single 48 GB zip. The script reads the index at the end of the zip first, then asks only for the chosen frames. With the labels, that is about 2.6 GB.
+2. **Partial download.** The frames sit in a single 48 GB zip. The script reads the index at the end of the zip first, then asks only for the chosen frames. With the labels, that is about 2.6 GB; the frames of the rarely walked places add 511 MB.
 3. **Two-fold cross-validation.** Frames from the same day look very much alike, so a model that saw a day in training knows it by heart. I split the days into A and B and trained two models with the same settings. Every day was measured by the model that had never seen it.
 4. **Comparison with the labels.** A person counts as found when the model's box overlaps the label's box enough (IoU of at least 0.5). The model's confidence threshold is 0.25 everywhere.
 5. **Equal terms.** A distant person is small in the image and hard to find. To keep an hour from looking bad only because more people passed far away, I held the mix of near, middle and far people constant across hours.
 6. **Confidence intervals.** Frames from the same day are not independent trials, so the intervals come from resampling days, not frames (bootstrap).
-7. **Map.** I split the image into cells of 24×24 pixels and counted each person in the cell where their feet are. 86 cells had people on enough separate days. I tested the map made from half of the days on the other half, and had it compete there with a guess that knows only distance.
+7. **Map.** I split the image into cells of 24×24 pixels and counted each person in the cell where their feet are. 86 cells had people on enough separate days. I tested the map made from half of the days on the other half, and had it compete there with a guess that knows only distance. For rarely walked places I later downloaded 10,454 more frames with the same rule; 11 more cells joined that way. They have a dot in the corner.
 8. **Placement.** I cut a person out of the footage, put them somewhere else in a frame from the same minute, and looked at whether the model finds them. The pole and the cables stay in front of placed people too. To make sure a loss does not come from the pasting itself, I ran a control test first: I shrank the near view of a person and put it in place of the same person's far view. The model found it 2.1 points [1.5, 2.7] more often than the real one; my limit was 5 points.
 9. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
 
@@ -50,11 +50,12 @@ Square brackets are 95% confidence intervals: the range where the true value may
 
 ### Where does it miss people?
 
-- **Most blind spots are at the far end of the scene.** More than half of the people are missed in 4 cells on cold days and in 8 cells on warm days. The four cells that are blind on cold days are blind on warm days too. All of them have a white frame on the [map above](docs/map.png).
-- **The map holds on days it has not seen.** I took the worst fifth of the cells on one half of the days and looked at them on the other half. There, 59.3% [56.6, 62.0] of the people were found on cold days and 42.4% [39.4, 45.6] on warm days. In the best fifth it was 96.9% [95.5, 98.0] and 94.9% [92.8, 96.5].
+- **Most blind spots are at the far end of the scene.** More than half of the people are missed in 5 cells on cold days and in 10 cells on warm days. The five cells that are blind on cold days are blind on warm days too. All of them have a white frame on the [map above](docs/map.png).
+- **One is close to the camera.** In the cell at the foot of the pole only 25% [15, 39] of the people are found on warm days. People who look equally tall are found 69 points [54, 79] more often elsewhere.
+- **The map holds on days it has not seen.** I tested this with the first 86 cells. I took the worst fifth of the cells on one half of the days and looked at them on the other half. There, 59.3% [56.6, 62.0] of the people were found on cold days and 42.4% [39.4, 45.6] on warm days. In the best fifth it was 96.9% [95.5, 98.0] and 94.9% [92.8, 96.5].
 - **Distance does not explain everything.** Some cells are worse than other places at the same distance. I chose these on one half of the days and measured them on the other half too: they are 13.2 points [10.7, 15.7] behind on cold days and 15.6 points [12.7, 18.6] behind on warm days. Most are around the pole, and some are behind the cables.
 
-![Two maps with the share of distance removed, for cold and warm days. The numbers say how many points a cell differs from other places at the same distance. On both maps it is worse around the pole and behind the cables, by 11 to 36 points. A few cells are 10 to 14 points better](docs/map-equal-distance.png)
+![Two maps with the share of distance removed, for cold and warm days. The numbers say how many points a cell differs from other places at the same distance. On both maps it is worse around the pole and behind the cables, by 11 to 69 points, the most at the foot of the pole on warm days. A few cells are 10 to 14 points better](docs/map-equal-distance.png)
 
 ### Do placed people show the same places?
 
@@ -62,7 +63,7 @@ Square brackets are 95% confidence intervals: the range where the true value may
 
 - **Mostly, yes.** I placed 66,758 people over 86 cells. 3 of the 4 cells that are blind on cold days and 7 of the 8 that are blind on warm days came out blind with placed people too.
 - **Trust the order, not the single percentages.** In most cells placed people are a few points easier to find than real ones; in the farthest row of the scene they are harder.
-- **Not ready for empty places yet.** I took each person's place and height from the labels of people who really walked there. Where nobody walks, there are no labels. When I took the place and height from the slope of the ground alone, I could not show that the map beats a guess that knows only distance. What is missing is how much of a person would be visible at each spot. I also tried to read this from how the scene warms up during the day: road, walls and pole separated well, but it was not enough to tell where a person would be hidden ([log, in Turkish](docs/gunluk.md)).
+- **Guessing without labels did not work.** I took each person's place and height from the labels of people who really walked there. Where nobody walks, there are no labels. When I took the place and height from the slope of the ground alone, I could not show that the map beats a guess that knows only distance. What is missing is how much of a person would be visible at each spot. I also tried to read this from how the scene warms up during the day: road, walls and pole separated well, but it was not enough to tell where a person would be hidden ([log, in Turkish](docs/gunluk.md)). So I did not guess the rarely walked places; I downloaded more frames and measured them with the real people who passed there.
 
 ### Distance, temperature, hour
 
@@ -92,6 +93,9 @@ I had written the conditions for continuing before seeing any result. When the f
 | 3.&nbsp;Map | The map must agree better than a guess that knows only distance; the lower end of the difference is above zero | Cold 0.12 [0.02, 0.22], warm 0.17 [0.09, 0.25]. **Met** |
 | 4.&nbsp;Placement | The map from placed people must rank the cells like the real map, with an agreement of at least 0.6 | Cold 0.83 [0.77, 0.87], warm 0.91 [0.87, 0.94]. **Met** |
 | 4.&nbsp;Placement | This map too must agree better than a guess that knows only distance; the lower end of the difference is above zero | Cold 0.086 [0.008, 0.164], warm 0.147 [0.072, 0.223]. **Met** |
+| 5. No labels | F1 of at least 0.7 for finding the cells where legs are hidden, from the scene alone | 0.63. **Not met**; the rest was not tried |
+| 6. Rarely walked | At least 10 of 20 rarely walked cells must join the map under the old rule, with an interval of at most 40 points | 11 cells. **Met** |
+| 6. Rarely walked | The new frames must repeat the old map in the known cells, with an agreement of at least 0.75 | Cold 0.82, warm 0.91. **Met** |
 
 A gate with two conditions needs both of them. The intervals there are 97.5%, because I was looking at the same data again.
 
@@ -127,7 +131,7 @@ A gate with two conditions needs both of them. The intervals there are 97.5%, be
 
 - **A map.** It shows where this camera misses people, and it holds beyond the days it was made from.
 - **A way of testing.** I can find the camera's weak spots with people cut from the footage, without sending anyone to the site. So far only in places where people have walked.
-- **Two findings.** Describing a camera with a single number is misleading: the same model finds nearly all near people and only a little more than half of the far ones. Place matters at equal distance too: more people are missed around the pole and behind the cables.
+- **Two findings.** Describing a camera with a single number is misleading: the same model finds nearly all near people and only a little more than half of the far ones. Place matters at equal distance too: more people are missed around the pole and behind the cables. One of the worst places is close to the camera, at the foot of the pole.
 - **Reusable parts.** The measurement record (`runs.py`) and the confidence intervals (`stats.py`) moved on to my next projects.
 - **A way of working.** Conditions are written before measuring, and every result is stored with the code that produced it. The one threshold that changed later is recorded with its old value and the reason.
 
@@ -164,6 +168,8 @@ uv run scripts/train.py B               # train on B days
 uv run scripts/measure.py               # first question: hour
 uv run scripts/measure_temperature.py   # second question: temperature
 uv run scripts/measure_map.py           # the map and its test
+uv run scripts/download_rare.py         # frames of the rarely walked places, 511 MB
+uv run scripts/measure_rare.py          # the rarely walked cells and their control
 uv run scripts/draw_map.py              # draws the map over the scene
 uv run scripts/calibrate_scene.py       # slope of the ground, pole and cables
 uv run scripts/measure_control.py       # tests the pasting itself

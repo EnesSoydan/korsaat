@@ -159,6 +159,8 @@ Başka ne öğrendik?
 
 ![Soğuk ve sıcak günler için iki harita. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu](harita.png)
 
+Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#24-aralık-2026-az-geçilen-yerleri-ölçmek) ölçülünce eklendi.
+
 **Ne yaptık?** Görüntüyü 24×24 piksellik hücrelere böldük, kayıttaki her insanı ayağının bastığı hücrede saydık. Yeni eğitim ve indirme gerekmedi, ilk ölçümün sakladığı tahminleri kullandık. Kuralları, kodu ve kapının ne kadar küçük bir etkiyi görebildiğini, kimin nerede bulunduğuna bakmadan önce commit'ledik.
 
 **Ne çıktı?** Kapı geçildi, iki şartı da iki harita birden sağladı. Kayıt: [run.json](../runs/20261224-014514-harita/run.json).
@@ -237,8 +239,27 @@ Başka ne öğrendik?
 | "Bacağı gizli" sandığımız insanların bir kısmının önünde hiçbir şey yok: kimini görüntünün kenarı kesiyor, kimi büyük olasılıkla oturuyor | Doğru cevap saydığımız şeyin nedenine, şartı yazmadan önce bakmalıydık |
 | Üçüncü sınav, kusursuz bir haritayı bile çoğu zaman geçirmiyordu. Bunu ölçümden önce uydurma sonuçlarla gördük: [run.json](../runs/20261224-195837-seyrek-gucu/run.json) | Etiket sayısı insan sayısı değil. 1.614 etiket 787 ayrı insandan geliyor |
 
+## 24 Aralık 2026: az geçilen yerleri ölçmek
+
+![Uzaklığın payı çıkarılmış iki harita. Direğin altı boydan boya turuncu; en büyük fark, sıcak günlerde direğin dibinde eksi 69 puan](harita-esit-uzaklik.png)
+
+**Ne yaptık?** Tahmin tutmayınca ölçtük. İlk seçimin kuralını sekiz kat sık uyguladık ve yalnız az geçilen 20 hücreden birinde insan olan kareleri indirdik: 10.454 kare, 511 MB. Kuralları ve şartları kareler inmeden önce yazdık.
+
+**Ne çıktı?** Kapı geçildi. Kayıt: [run.json](../runs/20261224-205033-seyrek-olcum/run.json).
+
+| Şart | Çıkan |
+|---|---|
+| En az 10 az geçilen hücre haritaya girmeli | 11 hücre |
+| Yeni kareler bilinen hücrelerde eski haritayı vermeli, uyum en az 0,75 | Soğukta 0,82, sıcakta 0,91 |
+
+**Bu ne demek?** Harita 86 hücreden 97'ye çıktı. Rıhtımın kenarında insanların çoğu bulunuyor. Asıl sürpriz direğin dibi: kameraya yakın olduğu hâlde sıcak günlerde insanların yalnız %25 [15, 39] bulunuyor. O zamana kadar bulduğumuz bütün kör hücreler sahnenin uzak ucundaydı.
+
+| Sorun | Çözüm |
+|---|---|
+| Etiketler, insan direğin tam arkasındayken de çizilmiş olabilirdi; o insanı kimse göremez | Kutusunun çoğu direğin üstünde kalan etiketleri çıkarıp yeniden saydık. Oran neredeyse aynı kaldı: %27 |
+| Yeni kareler başka bir kuralla seçilseydi yeni hücreler eskileriyle karşılaştırılamazdı | Aynı kuralı daha sık uyguladık. Bilinen hücreleri de yeniden sayıp eski haritayla karşılaştırdık |
+| Bir hücreden az insan geçiyorsa oran o kişilere bağlı kalır | Aralığı 40 puandan geniş çıkan hücreyi almadık; 12 hücreden biri böyle elendi |
+
 ## Sırada ne var?
 
-Az geçilen yerler için daha sağlam bir yol var: tahmin etmek yerine ölçmek. Verinin henüz indirmediğimiz karelerinde bu hücrelerden çok daha fazla insan geçiyor. O kareler inerse hücrelerin bir bölümü, bugünkü kuralla ve gerçek insanlarla haritaya girebilir.
-
-İkinci büyük iş, aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.
+Aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.

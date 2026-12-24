@@ -33,7 +33,7 @@ Parantez içindeki numaralar resimdeki adımlar.
 
 1. **Arka plan (1, 2).** Her günden bir gündüz karesi alıyoruz, her piksel için bu günlerin ortancasını hesaplıyoruz. İnsanlar ve araçlar yer değiştirdiği için siliniyor. Kod: `median_scene`, [draw_map.py](../scripts/draw_map.py).
 2. **Bulundu mu? (3).** Etiketteki kutu insanın durduğu yeri, YOLO'nunki bulduğunu düşündüğü yeri gösterir. İki kutunun ortak alanı, birlikte kapladıkları alanın en az yarısıysa insanı bulunmuş sayıyoruz. Bu orana **IoU** denir. YOLO'nun kutuya verdiği güven de en az 0,25 olmalı. Boyu 8 pikselden kısa olanlar ve kalabalıkta üst üste binenler hesaba girmiyor. Kod: `found_people`, [recall.py](../src/korsaat/recall.py).
-3. **Hücreler (4).** Görüntüyü 24×24 piksellik hücrelere bölüyoruz, insanı ayağının bastığı hücrede sayıyoruz. Yeterince ayrı günde insan geçen 86 hücre haritaya giriyor. Kod: `foot_cell` ve `map_cells`, [scene_map.py](../src/korsaat/scene_map.py).
+3. **Hücreler (4).** Görüntüyü 24×24 piksellik hücrelere bölüyoruz, insanı ayağının bastığı hücrede sayıyoruz. Yeterince ayrı günde insan geçen 86 hücre haritaya giriyor. Az geçilen 11 hücre, daha çok kare indirince sonradan eklendi; nasıl olduğu aşağıda. Kod: `foot_cell` ve `map_cells`, [scene_map.py](../src/korsaat/scene_map.py).
 4. **Oran (5).** Bulunan insan bölü geçen insan. Adı **yakalama oranı** (recall). Turuncunun koyuluğu kaçanların payı. Kod: `cell_rate`, aynı dosyada.
 5. **Aralık (6).** Her oranın bir %95 güven aralığı var; nasıl bulunduğu aşağıda. Aralığın üst ucu bile %50'nin altındaysa hücreye **kör** diyoruz. Kod: `cell_rate`, aynı dosyada.
 
@@ -71,6 +71,10 @@ Resimdeki, yukarıdaki örnekte uzakta duran insanın hücresi.
 **Neden %95 (3)?** Bilimde yerleşmiş bir alışkanlık, matematiksel bir zorunluluk değil. Ölçümü başka günlerle tekrar tekrar yapsak, %95'lik aralıkların yaklaşık yirmide biri gerçek oranı kaçırır. %90'da onda biri, %99'da yüzde biri kaçırır, ama emin olmanın bedeli daha geniş bir aralık. Bu hücrede %90 seçseydik "insanların yarısından çoğu bulunuyor" derdik; %95 ile diyemiyoruz. Düzeyi, sonuca göre seçmemek için ölçümden önce yazdık. İlk kapıdan sonraki kapılarda %97,5 kullandık, çünkü aynı veriye yeniden bakıyorduk; her yeni soru, şans eseri "evet" çıkma ihtimalini artırır.
 
 **Neden görüntüleri değil günleri çekiyoruz?** Aynı günün görüntüleri birbirine çok benzer, ayrı kanıt sayılmaz. Bu hücrede görüntüleri çekseydik aralık 10 puan yerine 3,5 puan genişlikte çıkar, kendimizi olduğumuzdan emin sanırdık.
+
+### Az geçilen yerler nasıl eklendi?
+
+İlk seçimde her saatten 1.290 kare vardı ve az geçilen 20 hücreden yeterince insan yakalayamamıştı. Aynı kuralı sekiz kat sık uyguladık, yalnız o hücrelerden birinde insan olan kareleri indirdik ve aynı iki modele gösterdik. 11 hücrenin oranı yeterince kesin çıktı. Yeni kareler bilinen hücrelerde de eski haritayı verdi; uyum soğukta 0,82, sıcakta 0,91. Bu hücreler [haritada](harita.png) köşelerindeki noktayla ayırt ediliyor. Kod: [download_rare.py](../scripts/download_rare.py), [measure_rare.py](../scripts/measure_rare.py).
 
 ### Uzaklığın payını çıkarınca
 
@@ -119,6 +123,6 @@ Direğin ve halatların yerleri `calibrate_scene.py` içinde sabit sayılar olar
 | Konan insanlar da aynı yerlerde mi kaçıyor? | Konan ve gerçek insanların haritasını karşılaştırdık | Uyum soğukta 0,83 [0,77, 0,87], sıcakta 0,91 [0,87, 0,94] |
 | Şansla geçmiş olabilir miyiz? | Uzaklıktan başka bir şey bilmeyen haritalarla, her kapı için 1.000 uydurma deneme yaptık (**güç analizi**) | Hiçbiri geçmedi |
 
-Kayıtlar: [harita](../runs/20261224-014514-harita/run.json), [kontrol deneyi](../runs/20261224-025345-kontrol/run.json), [yerleştirme](../runs/20261224-025921-yerlestirme/run.json), güç analizi [harita](../runs/20261224-014237-harita-gucu/run.json) ve [yerleştirme](../runs/20261224-025802-yerlestirme-gucu/run.json) için.
+Kayıtlar: [harita](../runs/20261224-014514-harita/run.json), [az geçilen yerler](../runs/20261224-205033-seyrek-olcum/run.json), [kontrol deneyi](../runs/20261224-025345-kontrol/run.json), [yerleştirme](../runs/20261224-025921-yerlestirme/run.json), güç analizi [harita](../runs/20261224-014237-harita-gucu/run.json) ve [yerleştirme](../runs/20261224-025802-yerlestirme-gucu/run.json) için.
 
 Sonucun neyi göstermediği [README'nin sınırlar bölümünde](../README.md#sınırlar).
