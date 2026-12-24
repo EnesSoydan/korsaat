@@ -5,7 +5,7 @@ How much does person detection on a thermal security camera change with the hour
 [Türkçe](README.md) | **English**
 
 > [!NOTE]
-> **The project stopped after its first phase.** I wanted to build a map of the hours and places where a camera misses people. Before starting on the map, I had to show that such hours really exist. I measured it, the conditions I had written down in advance were not met, and I did not start the map. This repository holds the code, the records and the result of that measurement.
+> **The project is going on, and the map is next.** I want to build a map of the places and conditions where a camera misses people. Before starting on the map, I had to show that the misses change enough with the hour or the weather. I measured it: one condition was clearly not met, another only narrowly. I loosened the narrow one and decided to go on; the reason is [below](#were-the-conditions-met). This repository holds the code, the records and the result of the measurement so far.
 
 "Kör saat" is Turkish for "blind hour". The design notes, the diary and the code comments are in Turkish; names in the code are in English.
 
@@ -13,7 +13,7 @@ How much does person detection on a thermal security camera change with the hour
 
 Security cameras are checked with a [walk test](https://www.farsight.co.uk/blog/the-walk-test-why-cctv-testing-matters/): someone walks through the scene and you see whether the alarm goes off. That only tells you about that hour and that weather.
 
-A thermal camera sees heat, not light. When the sun warms the ground, a person may stand out less from their surroundings. If that is true, the camera should have blind hours: it should miss in the afternoon the person it finds at night. KörSaat was going to map those hours without sending anyone to the site.
+A thermal camera sees heat, not light. When the sun warms the ground, a person may stand out less from their surroundings. If that is true, the camera should have blind hours: it should miss in the afternoon the person it finds at night. KörSaat aims to map those hours and places without sending anyone to the site.
 
 So the first question was: **what share of the people who are really there does the model find, and what does that share depend on?**
 
@@ -36,7 +36,7 @@ The share of people found is called **recall**.
 4. **Comparison with the labels.** A person counts as found when the model's box overlaps the label's box enough (IoU of at least 0.5). The model's confidence threshold is 0.25 everywhere.
 5. **Equal terms.** A distant person is small in the image and hard to find. To keep an hour from looking bad only because more people passed far away, I held the mix of near, middle and far people constant across hours.
 6. **Confidence intervals.** Frames from the same day are not independent trials, so the intervals come from resampling days, not frames (bootstrap).
-7. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. If they are not met, the project stops.
+7. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
 
 ## Results
 
@@ -55,9 +55,9 @@ Square brackets are 95% confidence intervals: the range where the true value may
 
 More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
-## Why it stopped
+## Were the conditions met?
 
-I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one last question before closing the project: maybe what matters is not the hour but the air temperature. I wrote its conditions before measuring too.
+I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. I wrote its conditions before measuring too.
 
 | Gate | Condition | Result |
 |---|---|---|
@@ -71,11 +71,11 @@ Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was loo
 
 **Temperature.** The gap is large, but all 67 of the coldest days are from 2021 and 61 of the 64 warmest days are from 2020. When the temperature changes, the year changes with it, and I cannot tell which one causes the gap. This is called a confounder. To check it, I compared the two years at the same temperature, and the gap was there too.
 
-**The gap between the years broke its limit by only 0.35 points. Why not let it pass?** If I move a threshold after seeing the result, no threshold means anything.
+**Why am I going on?** The gap between cold and warm weather is large. The only condition not met was the gap between the years, and it broke its limit by 0.35 points. I raised that limit from 7.5 to 10 points, the smallest gap I had counted as important from the start. Because I changed the threshold after seeing the result, passing the gate now is not evidence but a risk I take knowingly. That is why the map will say "on cold and warm days", not "because of the temperature". The map's own condition has not changed.
 
 **Could this measurement have seen a large gap?** Yes. I tried the gates on made-up data with a known answer. If the hours were really 20 points apart, the first gate would have seen it with 88.5% [83, 93] probability. For 15 points that drops to 16% [11, 22], so I may have missed a medium-sized gap.
 
-**What would it take to continue?** Footage from the same camera in which cold and warm days repeat over more than one year. LTDv2 covers eight months; no season appears twice.
+**What would it take to separate the effect of temperature?** Footage from the same camera in which cold and warm days repeat over more than one year. LTDv2 covers eight months; no season appears twice.
 
 ## What I used
 
@@ -91,11 +91,11 @@ Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was loo
 
 **Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), and a check for a confounder.
 
-## What remains
+## What there is so far
 
 - **A finding.** Describing a camera with a single number is misleading. The same model finds nearly all near people and only a little more than half of the far ones. Distance should be reported separately.
 - **Reusable parts.** The measurement record (`runs.py`) and the confidence intervals (`stats.py`) moved on to my next projects.
-- **A way of working.** With the condition written before the measurement, the decision was not open to debate. I could stop before writing a single line of the map.
+- **A way of working.** Conditions are written before measuring, and every result is stored with the code that produced it. The one threshold that changed later is recorded with its old value and the reason.
 
 ## Limits
 

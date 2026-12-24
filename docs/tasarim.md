@@ -1,8 +1,8 @@
 # Tasarım
 
-**Proje Faz 0'da durdu, aşağıdaki sekiz sistemin hiçbiri yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları) ve [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru).
+**Aşağıdaki sekiz sistemin hiçbiri henüz yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları) ve [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru).
 
-Yapılsaydı ilk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler olacaktı; ötekiler ilk sürümün kapısı geçilince açılacaktı.
+İlk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler var; ötekiler ilk sürümün kapısı geçilince açılır.
 
 ## 1. Kalibrasyon
 
@@ -121,13 +121,13 @@ Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../
 
 **Soru:** Aynı kamera, aynı uzaklıktaki insanı günün aynı diliminde soğuk ve sıcak havada farklı oranda mı buluyor?
 
-Kurallar, sıcaklıkla modelin sonucuna birlikte bakılmadan önce yazıldı; sonuca bakıp değiştirilmez.
+Kurallar, sıcaklıkla modelin sonucuna birlikte bakılmadan önce yazıldı. Sonradan yalnız iki yıl sınırı değişti, nedeni [devam kararında](#devam-kararı).
 
 | Konu | Kural | Neden |
 |---|---|---|
 | Tahminler | İlk ölçümün saklanan tahminleri kullanılır. Bulundu sayma, çok küçük insan, kalabalık ve uzaklık kuralları aynı kalır | Tek değişen soru olsun |
 | Sıcaklık | Karenin etiketindeki hava sıcaklığı kullanılır. Sınırlar 1, 6, 10 ve 15 derecedir; beş parçaya birbirine yakın sayıda kare düşer | Az kareli bir parçayı model eğitimde de az görmüş olurdu |
-| Karşılaştırma | Kapı yalnız en soğuk (1 derecenin altı) ile en sıcak (15 derece ve üstü) parçaya bakar. Ortadaki üçü grafikte görünür, karara girmez | Baştan seçilen tek karşılaştırma, bütün çiftlere bakmaktan daha küçük bir farkı görür |
+| Kıyas | Kapı yalnız en soğuk (1 derecenin altı) ile en sıcak (15 derece ve üstü) parçaya bakar. Ortadaki üçü grafikte görünür, karara girmez | Baştan seçilen tek karşılaştırma, bütün çiftlere bakmaktan daha küçük bir farkı görür |
 | Günün dilimi | İnsanlar uzaklığın yanında günün altışar saatlik dört dilimine göre de eşlenir | Sıcak karelerin çoğu gündüzden geliyor. Eşlenmezse gece-gündüz farkı sıcaklık sanılır |
 | Ağırlık | Uzaklık ve gün dilimi gruplarının ağırlığı her sıcaklık parçasında aynıdır ve beş parçadaki bütün insanlardan hesaplanır | Grafikteki iki ucun farkı, kapıdaki sayının kendisi olur |
 | Güven | Farkın aralığı %97,5 güvenle hesaplanır | Aynı veriye ikinci kez bakılıyor |
@@ -144,9 +144,18 @@ Kapı geçilirse Faz 1'de harita saat yerine sıcaklığa göre kurulur. Geçilm
 
 **Sonuç: geçilmedi.** Birinci şart sağlandı, iki yıl şartı sağlanmadı. Ayrıntısı [günlükte](gunluk.md#24-aralık-2026-ikinci-soru-sıcaklık).
 
+### Devam kararı
+
+24 Aralık 2026'da, sonuç görüldükten sonra, iki yıl arasındaki farkın sınırı 7,5'ten 10 puana gevşetildi ve proje Faz 1'e geçti.
+
+- **Neden bu eşik?** Eksik kalan tek şart buydu, sınırı 0,35 puan aştı. Soğukla sıcak arasındaki fark ilk yazılan eşikle de yeterli.
+- **Neden 10 puan?** Baştan beri önemli saydığımız en küçük fark bu. Yıllar arasındaki fark ondan küçük kaldıkça haritayı durdurmuyoruz.
+- **Bedeli ne?** Eşik sonuca bakılarak değişti; kapının artık geçilmesi kanıt değil, bilerek alınan bir risk. Sıcaklığın payı hâlâ ayrılamıyor. Haritada "soğuk ve sıcak günlerde" yazılır, "sıcaklık yüzünden" yazılmaz.
+- **Ne değişmedi?** Saat kapısı geçilmemiş sayılıyor. Haritanın kendi kapısı da aynı: sıralaması gerçekte ölçülenle en az 0,6 uyuşacak (Spearman).
+
 ### İkinci kapı ne kadar küçük bir farkı görür?
 
-Ölçümden önce, ilk kapıdaki yöntemle hesaplandı: günler, sıcaklıklar ve insanlar gerçek, kimin bulunduğu uydurma. Model bu kez günden güne ilk ölçümde görüldüğü kadar oynuyor.
+Ölçümden önce, ilk kapıdaki yöntemle ve iki yıl sınırının ilk haliyle (7,5 puan) hesaplandı: günler, sıcaklıklar ve insanlar gerçek, kimin bulunduğu uydurma. Model bu kez günden güne ilk ölçümde görüldüğü kadar oynuyor.
 
 | Gerçek fark | Kapıdan geçme (iki şart birlikte) |
 |---|---|

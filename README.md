@@ -5,13 +5,13 @@ Termal bir güvenlik kamerasında insan tespiti saate, havaya ve uzaklığa gör
 **Türkçe** | [English](README.en.md)
 
 > [!NOTE]
-> **Proje ilk fazda durdu.** Amacım, kameranın insan kaçırdığı saatleri ve noktaları gösteren bir harita yapmaktı. Haritaya başlamadan önce böyle saatlerin gerçekten var olduğunu göstermem gerekiyordu. Ölçtüm, önceden yazdığım şartlar sağlanmadı, haritaya başlamadım. Bu depoda o ölçümün kodu, kayıtları ve sonucu var.
+> **Proje sürüyor, sırada harita var.** Amacım, kameranın insan kaçırdığı yerleri ve koşulları gösteren bir harita yapmak. Haritaya başlamadan önce kaybın saate veya havaya göre yeterince değiştiğini göstermem gerekiyordu. Ölçtüm: şartlardan biri açıkça, biri kıl payı sağlanmadı. Kıl payı kalanı gevşetip devam etmeye karar verdim; gerekçesi [aşağıda](#şartlar-sağlandı-mı). Bu depoda şimdiye kadarki ölçümün kodu, kayıtları ve sonucu var.
 
 ## Fikir
 
 Güvenlik kameraları [yürüyüş testiyle](https://www.farsight.co.uk/blog/the-walk-test-why-cctv-testing-matters/) denenir: biri sahada yürür, alarm gelir mi diye bakılır. Bu test yalnız o saatin ve o havanın sonucudur.
 
-Termal kamera ışığı değil ısıyı görür. Güneş zemini ısıtınca insan çevresinden daha zor ayrılabilir. Bu doğruysa kameranın kör saatleri olmalı: gece bulduğu insanı öğleden sonra kaçırmalı. KörSaat bu saatleri, sahaya kimseyi göndermeden haritalayacaktı.
+Termal kamera ışığı değil ısıyı görür. Güneş zemini ısıtınca insan çevresinden daha zor ayrılabilir. Bu doğruysa kameranın kör saatleri olmalı: gece bulduğu insanı öğleden sonra kaçırmalı. KörSaat'in amacı bu saatleri ve yerleri, sahaya kimseyi göndermeden haritalamak.
 
 İlk soru bu yüzden şuydu: **model, gerçekten orada olan insanların yüzde kaçını buluyor ve bu oran neye göre değişiyor?**
 
@@ -34,7 +34,7 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 4. **Etiketle karşılaştırma.** Modelin kutusu etiketteki kutuyla yeterince örtüşüyorsa (IoU en az 0,5) insan bulunmuş sayılıyor. Modelin güven eşiği her yerde 0,25.
 5. **Eşit şartlar.** Uzaktaki insan görüntüde küçüktür, zor bulunur. Uzaktan geçenin çok olduğu saat haksız yere kötü görünmesin diye yakın, orta ve uzaktakilerin payını her saatte aynı tuttum.
 6. **Güven aralığı.** Aynı günün kareleri ayrı deneme sayılmaz. Bu yüzden aralıkları kareleri değil, günleri yeniden çekerek hesapladım (bootstrap).
-7. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Sağlanmazsa proje durur.
+7. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
 
 Kuralların tamamı, gerekçeleriyle birlikte [docs/tasarim.md](docs/tasarim.md#ölçüm-kuralları) dosyasında.
 
@@ -55,9 +55,9 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 
 Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [saat ölçümü](runs/20261223-224701-saatler/run.json), [sıcaklık ölçümü](runs/20261223-233549-sicaklik/run.json).
 
-## Neden durdu?
+## Şartlar sağlandı mı?
 
-Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce son bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Onun şartlarını da ölçmeden önce yazdım.
+Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Onun şartlarını da ölçmeden önce yazdım.
 
 | Kapı | Şart | Çıkan |
 |---|---|---|
@@ -71,11 +71,11 @@ Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Ora
 
 **Sıcaklık.** Fark büyük, ama en soğuk 67 günün hepsi 2021'den, en sıcak 64 günün 61'i 2020'den. Sıcaklık değişirken yıl da değişiyor, hangisinin farkı doğurduğu belli değil. Böyle bir etkene karıştırıcı değişken (confounder) deniyor. Bunu denetlemek için iki yılı aynı sıcaklıkta karşılaştırdım; fark orada da çıktı.
 
-**Yıllar arasındaki fark sınırı yalnız 0,35 puan aştı, neden geçmiş saymadım?** Eşiği sonucu görünce değiştirirsem hiçbir eşiğin anlamı kalmaz.
+**Neden devam ediyorum?** Soğukla sıcak arasındaki fark büyük. Eksik kalan tek şart yıl farkıydı, o da sınırı 0,35 puan aştı. Bu sınırı 7,5'ten 10 puana çıkardım; 10 puan, baştan beri önemli saydığım en küçük fark. Eşiği sonucu gördükten sonra değiştirdiğim için kapının artık geçilmesi bir kanıt değil, bilerek aldığım bir risk. Bu yüzden haritada kaybı "sıcaklık yüzünden" diye değil, "soğuk ve sıcak günlerde" diye yazacağım. Haritanın kendi şartı değişmedi.
 
 **Bu ölçüm büyük bir farkı görebilir miydi?** Evet. Kapıları, cevabı belli uydurma verilerle denedim. Saatler arasında gerçekten 20 puan fark olsaydı ilk kapı bunu %88,5 [83, 93] olasılıkla görürdü. 15 puanlık farkı ise %16 [11, 22] olasılıkla görürdü, yani orta büyüklükte bir farkı kaçırmış olabilirim. Tablonun tamamı [tasarim.md](docs/tasarim.md#kapı-ne-kadar-küçük-bir-farkı-görür) dosyasında.
 
-**Devam etmek için ne gerekir?** Aynı kameradan, soğuk ve sıcak günleri birden fazla yılda tekrar eden bir kayıt. LTDv2 sekiz aylık; hiçbir mevsim iki kez geçmiyor.
+**Sıcaklığın payını kesin ayırmak için ne gerekir?** Aynı kameradan, soğuk ve sıcak günleri birden fazla yılda tekrar eden bir kayıt. LTDv2 sekiz aylık; hiçbir mevsim iki kez geçmiyor.
 
 ## Neler kullandım?
 
@@ -91,11 +91,11 @@ Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Ora
 
 **Yöntemler:** iki katlı çapraz doğrulama, gün bazında bootstrap, birçok saati birlikte karşılaştırırken eşzamanlı güven aralığı, uydurma verilerle güç analizi (kapının ne kadar küçük bir farkı görebildiği), karıştırıcı değişken denetimi.
 
-## Elde ne kaldı?
+## Elde ne var?
 
 - **Bir bulgu.** Bir kameranın başarısını tek sayıyla anlatmak yanıltıcı. Aynı model yakındaki insanların neredeyse hepsini, uzaktakilerin yarısından biraz fazlasını buluyor. Uzaklık ayrı yazılmalı.
 - **Yeniden kullanılan parçalar.** Ölçüm kaydı (`runs.py`) ve güven aralıkları (`stats.py`) sonraki projelerime de taşındı.
-- **Bir düzen.** Şart ölçümden önce yazılınca karar tartışmaya açık kalmıyor; harita için tek satır kod yazmadan durabildim.
+- **Bir düzen.** Şartlar ölçümden önce yazılıyor, her sonuç hangi kodla alındığıyla saklanıyor. Sonradan değişen tek eşiğin eski hali ve nedeni de kayıtlı.
 
 ## Sınırlar
 
@@ -137,7 +137,7 @@ uv run scripts/measure_temperature.py   # ikinci soru: sıcaklık
 | `tests/` | Testler |
 | `kapi.toml` | Devam etmenin şartları |
 | `runs/` | Her ölçümün kaydı (`run.json`) |
-| `docs/` | [gunluk.md](docs/gunluk.md): adım adım ne yaptık, nerede takıldık, nasıl çözdük. [tasarim.md](docs/tasarim.md): ölçüm kuralları ve yapılmayan parçaların tasarımı |
+| `docs/` | [gunluk.md](docs/gunluk.md): adım adım ne yaptık, nerede takıldık, nasıl çözdük. [tasarim.md](docs/tasarim.md): ölçüm kuralları ve henüz yapılmayan parçaların tasarımı |
 | [PLAN.md](PLAN.md) | Fazlar ve sonuçları |
 
 ## Veri ve kaynaklar

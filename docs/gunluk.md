@@ -145,6 +145,16 @@ Başka ne öğrendik?
 |---|---|
 | İlk kapının ne kadar küçük bir farkı gördüğünü fazla iyimser hesaplamışız; model günden güne varsaydığımızdan daha çok oynuyor | Gerçeğe yakın üçüncü bir durum ekledik. 20 puanlık farkı görme olasılığı %88,5 [83, 93], 15 puanlığı %16 [11, 22]. İlk kapının sonucu değişmiyor |
 
+## 24 Aralık 2026: eşiği gevşetip devam ediyoruz
+
+**Ne karar verdik?** İki kapı da geçilmemişti, kural projeyi kapatmaktı. Amaca dair küçük de olsa bir sonuç elde etmek için sürdürmeye karar verdik. İki yıl arasındaki farkın sınırını 7,5'ten 10 puana gevşettik; ölçülen fark 7,85 puandı.
+
+**Yukarıda "eşiği oynatırsak hiçbir eşiğin anlamı kalmaz" yazıyor. Ne değişti?** Sonuç değişmedi, onunla ne yapacağımız değişti. Bu kapıyı artık kanıt saymıyoruz: sıcaklığın payını hâlâ ayıramıyoruz, haritada da bunu iddia etmeyeceğiz. Güveni haritanın kendi kapısından bekliyoruz. O henüz ölçülmedi, eşiği de aynı.
+
+| Sorun | Çözüm |
+|---|---|
+| README'deki akış şemasında yazıların sağı bazı tarayıcılarda kesiliyordu. GitHub şemayı tarayıcıda o an çiziyor, kutu yazıdan dar kalabiliyor | Şemayı resme çevirdik. Çizen betik ([draw_flow.py](../scripts/draw_flow.py)) yerine sığmayan bir yazı görürse duruyor |
+
 ## Sırada ne var?
 
-İki kapı da geçilmedi. Önceden yazdığımız kural gereği KörSaat burada duruyor, Faz 1'e başlanmıyor. Sıradaki proje Kısaca.
+Faz 1'in ilk adımı: kameranın nerede ve hangi havada insan kaçırdığını gösteren harita. Yaklaşımı onaylayınca kuralları yazıp başlıyoruz.

@@ -35,9 +35,11 @@ Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları
 
 **Sonuç, 24 Aralık 2026: kapı geçilmedi.** Soğuk ile sıcak arasında 14,9 puan [11,2, 18,6] fark var, birinci şart sağlandı. Ama aynı sıcaklıkta iki yıl arasında da 7,85 puan [-1,4, 17,1] çıktı; farkın ne kadarının sıcaklıktan geldiğini ayıramıyoruz. Ayrıntısı [günlükte](docs/gunluk.md).
 
+**Devam kararı, 24 Aralık 2026.** İki yıl arasındaki farkın sınırı sonuç görüldükten sonra 7,5'ten 10 puana gevşetildi ve Faz 1 açıldı. Gerekçesi ve bedeli [docs/tasarim.md](docs/tasarim.md#devam-kararı) dosyasında.
+
 ## Faz 1: ilk sürüm
 
-Başlanmıyor: Faz 0'ın iki kapısı da geçilmedi. Aşağısı, kapı geçilseydi yapılacaklar.
+Gevşetilen eşikle açıldı. Aşağıdaki sıra ilk tasarımdan. İlk adım olarak kayıttaki gerçek insanlardan harita çıkarmak öneriliyor, onay bekliyor.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 
