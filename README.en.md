@@ -62,7 +62,7 @@ Square brackets are 95% confidence intervals: the range where the true value may
 
 - **Mostly, yes.** I placed 66,758 people over 86 cells. 3 of the 4 cells that are blind on cold days and 7 of the 8 that are blind on warm days came out blind with placed people too.
 - **Trust the order, not the single percentages.** In most cells placed people are a few points easier to find than real ones; in the farthest row of the scene they are harder.
-- **Not ready for empty places yet.** I took each person's place and height from the labels of people who really walked there. Where nobody walks, there are no labels. When I took the place and height from the slope of the ground alone, I could not show that the map beats a guess that knows only distance. What is missing is how much of a person would be visible at each spot.
+- **Not ready for empty places yet.** I took each person's place and height from the labels of people who really walked there. Where nobody walks, there are no labels. When I took the place and height from the slope of the ground alone, I could not show that the map beats a guess that knows only distance. What is missing is how much of a person would be visible at each spot. I also tried to read this from how the scene warms up during the day: road, walls and pole separated well, but it was not enough to tell where a person would be hidden ([log, in Turkish](docs/gunluk.md)).
 
 ### Distance, temperature, hour
 
@@ -171,6 +171,8 @@ uv run scripts/measure_placed_map.py    # the map from placed people and its tes
 uv run scripts/draw_placed_map.py       # draws the two maps side by side
 uv run scripts/draw_steps.py            # draws the step-by-step pictures
 uv run scripts/draw_scene.py            # draws the pole, cable and ground picture
+uv run scripts/measure_surfaces.py      # splits the scene into surfaces by how they warm
+uv run scripts/draw_surfaces.py         # draws the surfaces
 ```
 
 ## Folders

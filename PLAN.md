@@ -78,12 +78,14 @@ Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven a
 
 Bu sahnede hiç geçilmeyen yürünebilir yer neredeyse yok, ama haritaya girecek kadar geçilmemiş 20 hücre var. Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#etiketi-az-olan-yerler) dosyasına yazıldı.
 
-- [ ] Şartların neyi ayırt edebildiğini uydurma sonuçlarla hesapla.
-- [ ] Yolu ve insanın önündekileri, piksellerin gün içinde nasıl ısındığından çıkar.
-- [ ] 1. sınav: bacakların gizlendiği hücreler, model çalışmadan.
+- [x] Şartların neyi ayırt edebildiğini uydurma sonuçlarla hesapla. Üçüncü sınav karar veremeyecek kadar zayıf çıktı.
+- [x] Yolu ve insanın önündekileri, piksellerin gün içinde nasıl ısındığından çıkar.
+- [x] 1. sınav: bacakların gizlendiği hücreler, model çalışmadan.
 - [ ] 2. ve 3. sınav: bilinen 86 ve seyrek 20 hücre.
 
 **Kapı (`seyrek-yerler`):** Gizli hücreleri bulmanın F1'i en az 0,7. Etiketsiz haritanın gerçek haritayla uyumu en az 0,6. İki sınavda da yalnız uzaklığa bakan etiketsiz tahminden iyi; farkın %97,5 aralığında alt uç sıfırın üstünde.
+
+**Sonuç, 24 Aralık 2026: kapı geçilmedi.** İlk sınavda en iyi F1 0,63 çıktı, model hiç çalıştırılmadı. Ayrıntısı [günlükte](docs/gunluk.md). Yerine geçecek yol: seyrek hücreleri, verinin indirilmemiş karelerindeki gerçek insanlarla ölçmek.
 
 ### Kalan adımlar
 

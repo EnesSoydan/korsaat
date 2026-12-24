@@ -60,7 +60,7 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 
 - **Çoğunlukla evet.** 86 hücreye toplam 66.758 insan koydum. Soğukta kör olan 4 hücrenin 3'ü, sıcakta kör olan 8 hücrenin 7'si konan insanlarla da kör çıktı.
 - **Sıraya güvenilir, tek tek yüzdelere değil.** Konan insanlar hücrelerin çoğunda gerçeklerden birkaç puan kolay, sahnenin en uzak sırasında ise daha zor bulunuyor.
-- **Boş yerler için daha hazır değil.** İnsanın yerini ve boyunu, oradan gerçekten geçmiş insanların etiketlerinden aldım. Kimsenin geçmediği yerde etiket yok. Yeri ve boyu yalnız zeminin eğiminden alınca harita, yalnız uzaklığa bakan tahminden iyi olduğunu gösteremedi. Eksik kalan bilgi, insanın orada ne kadarının görüneceği.
+- **Boş yerler için daha hazır değil.** İnsanın yerini ve boyunu, oradan gerçekten geçmiş insanların etiketlerinden aldım. Kimsenin geçmediği yerde etiket yok. Yeri ve boyu yalnız zeminin eğiminden alınca harita, yalnız uzaklığa bakan tahminden iyi olduğunu gösteremedi. Eksik kalan bilgi, insanın orada ne kadarının görüneceği. Bunu sahnenin gün içinde nasıl ısındığından çıkarmayı da denedim: yol, duvar ve direk ayrıldı, ama insanın nerede örtüleceğini söylemeye yetmedi ([günlük](docs/gunluk.md)).
 
 ### Uzaklık, sıcaklık, saat
 
@@ -169,6 +169,8 @@ uv run scripts/measure_placed_map.py    # konan insanlarla harita ve sınavı
 uv run scripts/draw_placed_map.py       # iki haritayı yan yana çizer
 uv run scripts/draw_steps.py            # adımların resimlerini çizer
 uv run scripts/draw_scene.py            # direğin, halatların ve yolun resmini çizer
+uv run scripts/measure_surfaces.py      # sahneyi ısınmasından yüzeylere ayırır
+uv run scripts/draw_surfaces.py         # yüzeylerin resmini çizer
 ```
 
 ## Klasörler

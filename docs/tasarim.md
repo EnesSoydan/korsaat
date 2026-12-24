@@ -417,6 +417,32 @@ Bilinen sınırlar:
 - Yolun eğimi ve halatlar yine yürüyenlerden öğreniliyor. Sonuç, hiç etiketi olmayan yeni bir kamera için söylenemez.
 - Etiketleyenin göremediği insan bu sınavda da yok.
 
+### Güç hesabı: üçüncü sınav karar veremiyor
+
+Ölçümden önce, kimin bulunduğu uydurularak yapıldı (kayıt: `runs/20261224-195837-seyrek-gucu`). Gizli bacakların etkisi, haritası zaten ölçülmüş 86 hücreden alındı. Tabloda denemelerin yüzde kaçında şartın sağlandığı var.
+
+| Harita, yer farklarının ne kadarını biliyor? | 2. sınav | 3. sınav |
+|---|---|---|
+| Hiç | %0,3 [0,1, 0,9] | %0 [0, 0,4] |
+| Dörtte biri | %100 [98,2, 100] | %12 [7,8, 17,3] |
+| Yarısı | %100 [98,2, 100] | %31 [24,7, 37,9] |
+| Dörtte üçü | %100 [98,2, 100] | %44 [37, 51,2] |
+| Hepsi | %100 [98,2, 100] | %38 [31,2, 45,1] |
+
+İkinci sınav iyi haritayı kötüsünden ayırıyor. Üçüncüsü ayıramıyor: kusursuz bir harita bile çoğu zaman kalır. Etiket sayısı yanıltmıştı. 1.614 etiket yalnız 787 ayrı insandan geliyor ve aynı insanın art arda karelerdeki sonuçları birbirine benziyor.
+
+### Birinci sınavın sonucu: geçilmedi
+
+![Solda yüzeylere ayrılmış sahne, sağda yüzeylerin gün içindeki ısınma eğrileri](yuzeyler.png)
+
+24 Aralık 2026'da ölçüldü (kayıt: `runs/20261224-200307-yuzeyler`). 15 yüzey ayarı ve 4 sınırla 60 deneme yapıldı. En iyisinin F1'i 0,63, şart 0,7'ydi: gizli dediği 8 hücrenin 6 tanesi doğru, gerçekte 11 hücre var. Kural gereği model çalıştırılmadı.
+
+- **Yüzeyler ayrılıyor.** Yol, su, rıhtım duvarı, direk, çadır ve yoldaki kutular, tek bir maske çizilmeden yalnız ısınmalarından ortaya çıktı.
+- **Boyun kısa görünmesinin nedeni çoğu zaman sahne değil.** 11 hücrenin 3'ünde bacağı görüntünün alt kenarı kesiyor. İki hücrede kısa kutuların üçte biri hep aynı birkaç pikselde bitiyor; sabit bir şey insan diye etiketlenmiş olabilir. Yoldaki kutuların orada etiketler kutunun üstünde bitiyor, insanlar büyük olasılıkla oturuyor. Sahneye bakmak bunların hiçbirini söylemez.
+- **Şart iyi kurulmamıştı.** Doğru cevap saydığımız 11 hücrede boyun neden kısa olduğuna, şartı yazmadan önce bakılmalıydı.
+
+Bu yol burada durdu.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.

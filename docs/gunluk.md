@@ -220,8 +220,25 @@ Başka ne öğrendik?
 | İlk deneme, kutusu direğin üstüne düşen bir etikette durdu: konan insan hiç görünmüyordu | Yarısından azı görünecek insanı koymuyoruz. Ölçüm günlerine daha bakmamıştık |
 | Testler, koda bilerek koyduğumuz 28 hatanın 10'unu yakalamadı | Eksik testleri ekledik, şimdi hepsi yakalanıyor |
 
+## 24 Aralık 2026: sahneyi ısınmasından okumak
+
+![Solda yüzeylere ayrılmış sahne, sağda yüzeylerin gün içindeki ısınma eğrileri](yuzeyler.png)
+
+**Ne istiyorduk?** Haritayı, etiketi olmayan yerlere taşımak. Bunun için bir insanın orada ne kadarının görüneceğini sahnenin kendisinden bilmemiz gerekiyordu.
+
+**Önce bir şey öğrendik.** Bu sahnede hiç geçilmeyen yürünebilir yer neredeyse yok. Haritaya girecek kadar geçilmemiş 20 hücre var: rıhtımın kenarı, direğin solu, sağdaki çalıların arkası, binaların önü.
+
+**Ne yaptık?** Her pikselin günün 24 saatinde ne kadar sıcak göründüğünü çıkardık ve benzer ısınanları bir araya topladık. Beton, su, metal ve çalı farklı ısındığı için yol, su, duvar, direk ve kutular kendiliğinden ayrıldı. Sonra şu kuralı ekledik: görüntüde alt ucu insanın ayağından aşağıda olan şey insanın önündedir.
+
+**Ne çıktı?** Yüzeyler güzel ayrıldı, ama ilk sınav geçilmedi. Bacakların gizlendiği hücreleri bulmanın F1'i en iyi ayarda 0,63 çıktı, şart 0,7'ydi. Kuralımız gereği modeli hiç çalıştırmadık. Kayıt: [run.json](../runs/20261224-200307-yuzeyler/run.json).
+
+| Sorun | Ne öğrendik? |
+|---|---|
+| "Bacağı gizli" sandığımız insanların bir kısmının önünde hiçbir şey yok: kimini görüntünün kenarı kesiyor, kimi büyük olasılıkla oturuyor | Doğru cevap saydığımız şeyin nedenine, şartı yazmadan önce bakmalıydık |
+| Üçüncü sınav, kusursuz bir haritayı bile çoğu zaman geçirmiyordu. Bunu ölçümden önce uydurma sonuçlarla gördük: [run.json](../runs/20261224-195837-seyrek-gucu/run.json) | Etiket sayısı insan sayısı değil. 1.614 etiket 787 ayrı insandan geliyor |
+
 ## Sırada ne var?
 
-Haritayı kimsenin geçmediği yerlere taşımak. Önce bir eksiği kapatmak gerekiyor: orada bir insanın ne kadarı görünürdü? Bunu görüntünün kendisinden çıkarmaya çalışacağız. Sonra etiketsiz haritayı, gerçek insanların geçtiği yerlerde yeniden sınayacağız; orada tutarsa boş yerlere geçeriz.
+Az geçilen yerler için daha sağlam bir yol var: tahmin etmek yerine ölçmek. Verinin henüz indirmediğimiz karelerinde bu hücrelerden çok daha fazla insan geçiyor. O kareler inerse hücrelerin bir bölümü, bugünkü kuralla ve gerçek insanlarla haritaya girebilir.
 
 İkinci büyük iş, aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.
