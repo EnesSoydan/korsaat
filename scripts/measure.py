@@ -84,12 +84,13 @@ def trained_models(tables: list[dict[str, Any]]) -> dict[str, Path]:
     return models
 
 
-def predict(weights: Path, names: np.ndarray, listing: Path) -> list[np.ndarray]:
+def predict(weights: Path, names: np.ndarray, listing: Path, **settings: Any) -> list[np.ndarray]:
     """Modelin her karede çizdiği kutular: x1, y1, x2, y2, güven."""
     paths = [str(DATA / name) for name in names]
     listing.write_text("\n".join(paths), encoding="utf-8")
-    results = YOLO(weights).predict(
-        str(listing), stream=True, batch=32, conf=LOWEST_SCORE, verbose=False
+    settings = {"batch": 32} | settings
+    results = YOLO(weights, task="detect").predict(
+        str(listing), stream=True, conf=LOWEST_SCORE, verbose=False, **settings
     )
     boxes = {result.path: result.boxes.data[:, :5].cpu().numpy() for result in results}
     return [boxes[path] for path in paths]  # okunamayıp atlanan kare varsa burada durur
