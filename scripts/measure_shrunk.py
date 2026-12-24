@@ -50,8 +50,9 @@ def main() -> None:
 
         looked = last_record("kucuk-bakis").parent
         run.add_input(looked / "guesses-original.npz")
+        labels, groups = parts["first"].labels, parts["first"].groups
         allowed = {
-            group: (own_scores(looked, "original", group).alarm >= MIN_SCORE).sum()
+            group: (own_scores(labels, groups, looked, "original", group).alarm >= MIN_SCORE).sum()
             for group in "AB"
         }
         run.log(**{f"own_alarms_{group.lower()}": count for group, count in allowed.items()})
@@ -59,7 +60,9 @@ def main() -> None:
         for version, bits in VERSIONS.items():
             run.add_input(looked / f"guesses-{bits}.npz")
             limits = {
-                group: equal_alarm_score(own_scores(looked, bits, group).alarm, allowed[group])
+                group: equal_alarm_score(
+                    own_scores(labels, groups, looked, bits, group).alarm, allowed[group]
+                )
                 for group in "AB"
             }
             run.log(**{f"{version}_score_{group.lower()}": s for group, s in limits.items()})
@@ -120,10 +123,11 @@ def read_guesses(path: Path, name: str, frames: np.ndarray) -> list[np.ndarray]:
     return by_frame(saved[f"{name}_frame"], saved[f"{name}_boxes"], frames)
 
 
-def own_scores(looked: Path, version: int | str, group: str) -> FrameScores:
+def own_scores(
+    labels: Labels, groups: np.ndarray, looked: Path, version: int | str, group: str
+) -> FrameScores:
     """Bir modelin, kendi grubunda eğitime girmeyen günlerdeki sonuçları. Eşik burada seçilir."""
     path = looked / f"guesses-{version}.npz"
-    labels, groups = read_tables(DATA)
     frames = np.load(path)["own_looked"]
     frames = frames[groups[frames] == group]
     few = labels.only(frames)

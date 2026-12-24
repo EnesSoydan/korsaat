@@ -413,9 +413,11 @@ def plain_plot(
     up: tuple[float, float],
     x_name: str,
     bottom: float = 0.22,
+    left: float = 0.15,
 ) -> Axes:
     """Kutunun içinde, yazılarına yer bırakan sade bir grafik."""
-    plot = axes.inset_axes((0.15, bottom, 0.83, 0.98 - bottom), facecolor=DARK.surface)
+    size = 0.98 - left, 0.98 - bottom
+    plot = axes.inset_axes((left, bottom, *size), facecolor=DARK.surface)
     plot.set(xlim=across, ylim=up)
     plot.set_xlabel(x_name, size=8, color=DARK.soft_text, labelpad=2)
     plot.tick_params(colors=DARK.soft_text, labelsize=8, length=0)

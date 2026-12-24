@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from functools import lru_cache
 from typing import NamedTuple
 
 import numpy as np
@@ -73,10 +74,19 @@ def day_bootstrap(
 
 def resample_days(counts: np.ndarray, seed: int = 0, draws: int | None = None) -> np.ndarray:
     """Günleri tekrar tekrar yeniden çeker ve her tekrarın toplamını verir."""
-    days = len(counts)
-    rng = np.random.default_rng(seed)
-    picks = rng.multinomial(days, np.full(days, 1 / days), size=draws or RESAMPLES)
+    picks = _picks(len(counts), seed, draws or RESAMPLES)
     return np.tensordot(picks.astype(float), counts, axes=1)
+
+
+@lru_cache(maxsize=256)
+def _picks(days: int, seed: int, draws: int) -> np.ndarray:
+    """Her tekrarda her günün kaç kez çekildiği.
+
+    Çekilişler yalnız gün sayısına ve tohuma bağlıdır. Yüzlerce hücrenin aralığı hesaplanırken
+    aynıları yeniden üretilmesin diye saklanır.
+    """
+    picks = np.random.default_rng(seed).multinomial(days, np.full(days, 1 / days), size=draws)
+    return picks.astype(np.int16)
 
 
 def widen(multiplier: ArrayLike, days: ArrayLike) -> np.ndarray:
