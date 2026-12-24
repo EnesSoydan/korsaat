@@ -1,6 +1,7 @@
 // Modelin ham çıktısından kutulara: güven eşiği, üst üste binenleri eleme, kareye geri ölçekleme.
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 struct Box {
