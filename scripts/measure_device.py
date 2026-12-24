@@ -12,6 +12,8 @@ import json
 import os
 import subprocess
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -59,16 +61,31 @@ def main() -> None:
         numbers = json.loads(shrunk.read_text(encoding="utf-8"))["metrics"]
         limits = {group: numbers[f"{chosen}_score_{group.lower()}"] for group in "AB"}
         sets = {"first": (labels, groups), "rare": (rare, rare_groups)}
-        times = same_decisions(run, engines, looked.parent, chosen, sets, limits)
+        with card_clock(run.folder / "full-speed.mhz") as clock:
+            times = same_decisions(run, engines, looked.parent, chosen, sets, limits)
         run.log(full_speed_p95_ms=np.quantile(times[:, -1], 0.95))
+        run.log(full_speed_clock_mhz=np.median(np.loadtxt(clock)))
 
         engine = engines / "a" / f"model-{VERSIONS[chosen]}.engine"
-        _, times = look(engine, names[:CAMERA_FRAMES], run.folder / "camera", CAMERA_RATE)
+        with card_clock(run.folder / "camera.mhz") as clock:
+            _, times = look(engine, names[:CAMERA_FRAMES], run.folder / "camera", CAMERA_RATE)
+        run.log(camera_clock_mhz=np.median(np.loadtxt(clock)))
         run.log(**{f"camera_{step}_ms": np.median(times[:, i]) for i, step in enumerate(STEPS)})
         run.log(camera_p95_ms=np.quantile(times[:, -1], 0.95), camera_max_ms=times[:, -1].max())
         found = run.record["metrics"]
         run.log(p95_ms=max(found["full_speed_p95_ms"], found["camera_p95_ms"]))
         report(chosen, run.record["metrics"])
+
+
+@contextmanager
+def card_clock(output: Path) -> Iterator[Path]:
+    """Ekran kartının saatini saniyede bir yazar. Kart az işte yavaşlar, süreler buna bağlıdır."""
+    query = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-l", "1"]
+    with output.open("w") as file, subprocess.Popen(query, stdout=file) as watch:
+        try:
+            yield output
+        finally:
+            watch.terminate()
 
 
 def speeds(engines: Path, original: Path, names: list[str], folder: Path) -> dict[str, float]:
@@ -79,7 +96,7 @@ def speeds(engines: Path, original: Path, names: list[str], folder: Path) -> dic
     times = {version: [] for version in VERSIONS}
     in_python = []
     for turn in range(ROUNDS):
-        in_python += python_times(original, names)
+        in_python += python_times(original, names, folder / "speed-python.txt")
         for version, bits in VERSIONS.items():
             engine = engines / "a" / f"model-{bits}.engine"
             times[version].append(look(engine, names, folder / f"speed-{version}-{turn}")[1])
@@ -96,10 +113,14 @@ def speeds(engines: Path, original: Path, names: list[str], folder: Path) -> dic
     return numbers
 
 
-def python_times(weights: Path, names: list[str]) -> list[float]:
-    """Asıl modelin Python'da kare başına süresi: okuma, model ve kutular; kareler tek tek."""
+def python_times(weights: Path, names: list[str], listing: Path) -> list[float]:
+    """Asıl modelin Python'da kare başına süresi: okuma, model ve kutular.
+
+    Kareler dosyadan okunan bir listeyle verilir; Ultralytics Python listesini tek seferde işler.
+    """
+    listing.write_text("\n".join(names), encoding="utf-8")
     results = YOLO(weights).predict(
-        names, stream=True, batch=1, conf=LOWEST_SCORE, verbose=False, device=0
+        str(listing), stream=True, batch=1, conf=LOWEST_SCORE, verbose=False, device=0
     )
     ends = []
     for result in results:
@@ -183,7 +204,9 @@ def report(chosen: str, numbers: dict[str, float]) -> None:
         )
     print(f"INT8 {numbers['int8_faster_rounds']:.0f}/{ROUNDS} turda daha hızlı, seçilen: {chosen}")
     print(f"aynı karar %{100 * numbers['cpp_same_share']:.2f}, {numbers['people']:.0f} insan")
-    print(f"100 karenin 95'i {numbers['p95_ms']:.1f} ms'den kısa")
+    print(f"100 karenin 95'i {numbers['p95_ms']:.1f} ms'den kısa", end="; ")
+    print(f"kartın saati art arda {numbers['full_speed_clock_mhz']:.0f} MHz", end=", ")
+    print(f"kamera hızında {numbers['camera_clock_mhz']:.0f} MHz")
 
 
 if __name__ == "__main__":
