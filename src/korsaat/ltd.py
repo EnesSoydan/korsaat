@@ -159,16 +159,20 @@ def read_tables(folder: Path) -> tuple[Labels, np.ndarray]:
     return labels, groups
 
 
-def read_temperatures(folder: Path, names: np.ndarray) -> np.ndarray:
+def read_temperatures(
+    folder: Path, names: np.ndarray, label_folder: Path | None = None
+) -> np.ndarray:
     """Karelerin çekildiği andaki hava sıcaklığı, derece.
 
-    İlk çağrıda etiketlerden küçük bir tabloya alınır; 1 GB'lık dosyalar bir daha okunmaz.
+    İlk çağrıda etiketlerden küçük bir tabloya alınır; 1 GB'lık dosyalar bir daha okunmaz. Etiketler
+    tablodan başka bir klasördeyse yeri `label_folder` ile verilir.
     """
     table = folder / "temperatures.csv"
     if not table.exists():
         measured = {}
         for file in LABEL_FILES:
-            images = json.loads((folder / file).read_text(encoding="utf-8"))["images"]
+            path = (label_folder or folder) / file
+            images = json.loads(path.read_text(encoding="utf-8"))["images"]
             measured |= {image["file_name"]: image["meta"]["Temperature"] for image in images}
         lines = [f"{name},{float(measured[name])}" for name in names]
         table.write_text("\n".join(["name,celsius", *lines, ""]), encoding="utf-8", newline="\n")

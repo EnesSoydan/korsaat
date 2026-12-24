@@ -9,8 +9,11 @@ from korsaat.scene_map import (
     compare_maps,
     examine,
     foot_cell,
+    frames_with_people_in,
+    guess_from_height,
     map_cells,
     mean_by_day,
+    measured_cells,
     rank_people,
     rate_of_height,
     worst_elsewhere,
@@ -219,3 +222,35 @@ def test_people_are_only_compared_within_the_same_weather():
 def test_the_rare_cells_are_sorted_and_apart():
     assert len(RARE_CELLS) == 20
     assert (np.diff(RARE_CELLS) > 0).all()
+
+
+def test_only_frames_with_a_measured_person_in_the_cell_are_wanted():
+    seen, elsewhere, too_small = [100, 50, 10, 30], [300, 50, 10, 30], [100, 75, 2, 5]
+    crowd = [[100, 50, 10, 30], [103, 50, 10, 30]]
+    boxes, frame = [seen, elsewhere, too_small, *crowd, elsewhere, seen], [0, 1, 2, 3, 3, 4, 4]
+    cell = foot_cell([seen])
+    assert frames_with_people_in(cell, frame, boxes).tolist() == [0, 4]
+
+
+def test_new_people_are_judged_by_the_people_already_measured():
+    known_heights, known_halves = np.tile(np.arange(1, 101), 2), np.repeat(["A", "B"], 100)
+    found = np.where(known_halves == "A", known_heights > 50, known_heights > 20)
+    known = known_heights, known_halves, found
+    assert guess_from_height([30, 30, 200], ["A", "B", "A"], known).tolist() == [0, 1, 1]
+
+
+def test_a_cell_is_measured_only_with_enough_days_in_all_four_groups():
+    day, half, cell, _, found = record(lambda _, cell: np.full(len(cell), 0.7))
+    warm = day % 4 >= 2
+    rates = measured_cells(cell, day, half, warm, found)
+    assert list(rates) == CELLS.tolist()
+    thin = (cell == 3) & warm & (half == "A") & (day > 30)
+    rates = measured_cells(cell[~thin], day[~thin], half[~thin], warm[~thin], found[~thin])
+    assert 3 not in rates
+
+
+def test_cold_and_warm_days_are_measured_apart():
+    day, half, cell, _, _ = record(lambda _, cell: np.full(len(cell), 0.5))
+    warm = day % 4 >= 2
+    cold_rate, warm_rate = measured_cells(cell, day, half, warm, ~warm)[0]
+    assert (cold_rate.value, warm_rate.value) == (1, 0)

@@ -18,6 +18,7 @@ from numpy.typing import ArrayLike
 from scipy.stats import norm
 
 from korsaat.ltd import FRAME_SIZE
+from korsaat.recall import enters_gate
 from korsaat.stats import (
     MIN_GROUPS,
     Interval,
@@ -86,16 +87,52 @@ def map_cells(cells: ArrayLike, days: ArrayLike, parts: ArrayLike) -> np.ndarray
     return np.flatnonzero((visited.sum(axis=2) >= MIN_GROUPS).all(axis=0))
 
 
+def frames_with_people_in(
+    cells: ArrayLike, person_frame: ArrayLike, boxes: ArrayLike
+) -> np.ndarray:
+    """Verilen hücrelerden birinde, ölçüme giren bir insanın durduğu kareler."""
+    there = enters_gate(person_frame, boxes) & np.isin(foot_cell(boxes), cells)
+    return np.unique(np.asarray(person_frame)[there])
+
+
+def measured_cells(
+    cells: ArrayLike, days: ArrayLike, halves: ArrayLike, warm: ArrayLike, found: ArrayLike
+) -> dict[int, tuple[Interval, Interval]]:
+    """Haritanın gün kuralını sağlayan hücrelerin soğuk ve sıcak havadaki yakalama oranı."""
+    cells, days, halves, warm, found = map(np.asarray, (cells, days, halves, warm, found))
+    _, half = np.unique(halves, return_inverse=True)
+    rates = {}
+    for cell in map_cells(cells, days, 2 * half + warm):
+        parts = [(cells == cell) & (warm == hot) for hot in (False, True)]
+        rates[int(cell)] = tuple(cell_rate(days[here], found[here]) for here in parts)
+    return rates
+
+
 def rate_of_height(heights: ArrayLike, halves: ArrayLike, found: ArrayLike) -> np.ndarray:
     """Her insan için, aynı yarıda onunla aynı boyda görünenlerin bulunma oranı.
 
     Haritanın yarıştığı tahmin budur: uzaklığı bilir, yeri bilmez.
     """
-    limits = np.quantile(heights, np.arange(1, HEIGHT_GROUPS) / HEIGHT_GROUPS)
-    _, half = np.unique(np.asarray(halves), return_inverse=True)
-    group = half * HEIGHT_GROUPS + np.digitize(heights, limits)
-    hits = np.bincount(group, np.asarray(found, float))
-    return (hits / np.maximum(np.bincount(group), 1))[group]
+    return guess_from_height(heights, halves, (heights, halves, found))
+
+
+def guess_from_height(
+    heights: ArrayLike, halves: ArrayLike, known: tuple[ArrayLike, ArrayLike, ArrayLike]
+) -> np.ndarray:
+    """Her insan için, `known` insanlarından aynı yarıda onunla aynı boyda görünenlerin oranı.
+
+    `known` ölçülmüş insanların boyu, yarısı ve bulunup bulunmadığıdır.
+    """
+    known_heights, known_halves, found = map(np.asarray, known)
+    limits = np.quantile(known_heights, np.arange(1, HEIGHT_GROUPS) / HEIGHT_GROUPS)
+    names = np.unique(known_halves)
+
+    def group(height: ArrayLike, half: ArrayLike) -> np.ndarray:
+        return np.searchsorted(names, half) * HEIGHT_GROUPS + np.digitize(height, limits)
+
+    places, size = group(known_heights, known_halves), len(names) * HEIGHT_GROUPS
+    hits = np.bincount(places, found.astype(float), size)
+    return (hits / np.maximum(np.bincount(places, minlength=size), 1))[group(heights, halves)]
 
 
 def examine(

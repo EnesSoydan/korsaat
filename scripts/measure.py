@@ -38,18 +38,7 @@ def main() -> None:
         models = trained_models(run.record["inputs"])
         labels, groups = read_tables(DATA)
 
-        guesses = [np.empty((0, 5))] * len(labels.names)
-        for group, other in ("AB", "BA"):
-            run.add_input(models[group])
-            frames = np.flatnonzero(groups == other)
-            seen = predict(models[group], labels.names[frames], run.folder / f"{other}.txt")
-            for frame, boxes in zip(frames, seen, strict=True):
-                guesses[frame] = boxes
-        np.savez_compressed(
-            run.folder / "guesses.npz",
-            frame=np.repeat(np.arange(len(guesses)), [len(boxes) for boxes in guesses]),
-            boxes=np.concatenate(guesses),
-        )
+        guesses = look(run, models, labels, groups)
         run.log(**measure(labels, groups, guesses))
         found = run.record["metrics"]
         print(
@@ -57,6 +46,23 @@ def main() -> None:
             f" {found['worst_hour']:02.0f}: {found['hour_gap']:.3f}"
             f" [{found['hour_gap_low']:.3f}, {found['hour_gap_high']:.3f}]"
         )
+
+
+def look(run: Run, models: dict[str, Path], labels: Labels, groups: np.ndarray) -> list[np.ndarray]:
+    """Her kareye, o günü eğitimde görmemiş model bakar. Kutular kaydın klasöründe saklanır."""
+    guesses = [np.empty((0, 5))] * len(labels.names)
+    for group, other in ("AB", "BA"):
+        run.add_input(models[group])
+        frames = np.flatnonzero(groups == other)
+        seen = predict(models[group], labels.names[frames], run.folder / f"{other}.txt")
+        for frame, boxes in zip(frames, seen, strict=True):
+            guesses[frame] = boxes
+    np.savez_compressed(
+        run.folder / "guesses.npz",
+        frame=np.repeat(np.arange(len(guesses)), [len(boxes) for boxes in guesses]),
+        boxes=np.concatenate(guesses),
+    )
+    return guesses
 
 
 def trained_models(tables: list[dict[str, Any]]) -> dict[str, Path]:

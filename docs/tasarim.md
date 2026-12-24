@@ -453,7 +453,7 @@ Kurallar kareler inmeden önce yazıldı. Sayılar yalnız etiketlerden geliyor.
 |---|---|---|
 | Seçim | İlk seçimin kuralı sekiz kat sık uygulanır: her saatten eşit aralıkla en çok 10.320 kare. Bunlardan yalnız, seyrek hücrelerden birinde insan olanlar iner | Kareler, kimin bulunduğuna bakılmadan seçilsin. Oran, eski haritadaki gibi rastgele bir karenin oranı olsun |
 | Model | Önceki iki model. Her günü, o günü eğitimde görmemiş olan ölçer | Günlerin A ve B ayrımı değişmiyor |
-| Sayma | Bulundu sayma, boy, kalabalık ve ayak hücresi kuralları aynı kalır | Yeni hücreler eskileriyle karşılaştırılabilsin |
+| Sayma | Bulundu sayma, boy, kalabalık ve ayak hücresi kuralları aynı kalır | Yeni hücreler eskileriyle aynı ölçüyle sayılsın |
 | Haritaya girme | Dört grubun her birinde en az 10 ayrı gün. Ayrıca yakalama oranının %95 aralığı iki havada da en çok 40 puan genişliğinde | Eski haritanın en geniş aralığı 41 puan; ondan belirsiz bir hücre eklenmesin |
 | Kontrol | Yeni karelerdeki insanlar bilinen 86 hücrede de sayılır ve eski haritayla karşılaştırılır. Eski ölçümün kareleri bu karşılaştırmaya girmez | Seçim ya da ölçüm bir şeyi bozduysa burada görünür |
 

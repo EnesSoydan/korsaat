@@ -103,6 +103,9 @@ def test_each_frame_gets_its_own_temperature(tmp_path):
     chosen = np.array([names[0], names[2], names[3]])
     assert read_temperatures(tmp_path, chosen).tolist() == [-3.5, 21, 8]
 
+    (tmp_path / "part").mkdir()  # tablo başka klasöre de yazılabilir
+    assert read_temperatures(tmp_path / "part", chosen[:2], tmp_path).tolist() == [-3.5, 21]
+
     for file in ("Train.json", "Valid.json"):
         (tmp_path / file).unlink()
     assert read_temperatures(tmp_path, chosen).tolist() == [-3.5, 21, 8]  # tablodan okunur
