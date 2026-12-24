@@ -256,7 +256,7 @@ Faz 1'in ikinci adımı; kapısı `ilk-surum`. Gerçek insanların haritası yal
 
 **Soru:** Model, bizim koyduğumuz insanı gerçek insanı bulduğu kadar buluyor mu? Buluyorsa bu insanlardan çıkan harita, gerçekte ölçülen haritayla aynı sırayı veriyor mu?
 
-Kurallar, modele insan yapıştırılmış tek bir kare gösterilmeden önce yazıldı.
+Kurallar, modele insan yapıştırılmış tek bir kare gösterilmeden önce yazıldı. Sonradan tek bir kural eklendi: yarısından azı görünecek insan konmaz. Hazırlık günlerindeki ilk deneme, kutusu direğin üstüne düşen bir etikette durunca fark edildi; ölçüm günlerine daha hiç bakılmamıştı.
 
 | Konu | Kural | Neden |
 |---|---|---|
@@ -268,7 +268,7 @@ Kurallar, modele insan yapıştırılmış tek bir kare gösterilmeden önce yaz
 | Küçültme | İnsan küçültülür, en çok %10 büyütülür. Küçülürken kaybolan keskinlik geri verilir | Kamera küçük ayrıntıları kendisi güçlendiriyor; uzaktaki gerçek insan, düz küçültülmüş olandan keskin |
 | Parlaklık | İki yol denenir. Ham: insanın kendi parlaklığı aynen taşınır. Poisson: insanla arkasındaki zemin arasındaki fark taşınır. Hazırlık günlerinde gerçeğe yakın çıkan seçilir, bir daha değişmez | Güneşli yerden gölgeye taşınan insanda ikisi farklı sonuç verir |
 | Öndeki engel | Direk ve dokuz halat, konan insanın da önünde kalır. Yerleri ve ne kadar örttükleri karelerden ölçülür | Kör hücrelerin çoğu bunların yanında. Engel konmazsa harita onları göremez |
-| Yarım görünen insan | Etiketteki boy beklenenin %80'inden kısaysa insan tam boyunda konur, etiketin bittiği yerde alttan kesilir | Bu yerlerde çit, çiçeklik ya da görüntünün kenarı bacakları gizliyor |
+| Yarım görünen insan | Etiketteki boy beklenenin %80'inden kısaysa insan tam boyunda konur, etiketin bittiği yerde alttan kesilir. Etiketin yarısından azı görünecekse, örneğin kutusu direğin üstündeyse, konmaz | Bu yerlerde çit, çiçeklik ya da görüntünün kenarı bacakları gizliyor. Yarısından azı görünen insan zaten etiketlenmemiş |
 | Kim ölçer | O günü hiç görmemiş model. Bulundu sayma kuralı ve eşikler değişmez | Tek değişen, insanın oraya bizim tarafımızdan konmuş olması olsun |
 
 ### Kontrol deneyi
@@ -281,6 +281,20 @@ Haritadan önce gelir. İki bölümü var:
 **Geçme koşulu:** Konan ile gerçek insanın bulunma oranları arasındaki farkın %95 aralığı, iki bölümde de ±5 puanın içinde kalmalı. Uzağa koymada ayrıca üç boy grubunun (8-15, 15-24, 24 piksel ve üstü) her birinde ±10 puanın içinde kalmalı. Haritada aranan yer etkisi 13-16 puan; beş puanlık bir kusur bunun üçte biri eder.
 
 Önünden direk ya da halat geçen insanların farkı ayrıca yazılır, karara girmez. Koşul sağlanmazsa harita ölçülmez; yöntem hazırlık günlerinde düzeltilir ve her yeni deneme ayrıca kaydedilir.
+
+### Seçilen yöntem: ham
+
+İki yol 21 hazırlık gününde denendi (kayıt: `runs/20261224-024243-kontrol-hazirlik`). Tabloda gerçek insanın bulunma oranı ve yerine konanın ondan kaç puan farklı bulunduğu var; köşeli ayraçta %95 aralığı.
+
+| İnsanlar | Gerçek | Ham | Poisson |
+|---|---|---|---|
+| Aynı yere, hepsi | %95,6 | +0,1 [-0,1, +0,3] | -0,1 [-0,3, +0,2] |
+| Uzağa, hepsi | %82,4 | **+2,7** [+1,4, +4,0] | -3,7 [-7,1, -0,6] |
+| Uzağa, 8-15 piksel | %67,2 | +4,2 [-0,2, +8,4] | -2,9 [-9,9, +2,9] |
+| Uzağa, 15-24 piksel | %87,3 | +2,2 [+0,6, +3,9] | -4,7 [-8,4, -1,4] |
+| Uzağa, 24 piksel ve üstü | %90,6 | +2,0 [+0,2, +4,4] | -2,6 [-6,1, +1,0] |
+
+Ham yöntem gerçeğe daha yakın ve günden güne daha az oynuyor; o seçildi ve sabitlendi. Konan insan gerçeğinden biraz kolay bulunuyor. Bu kusur bilerek düzeltilmedi: sınır beş puan, 21 güne bakarak ince ayar yapmak ise yalnız o günlere uyan bir sonuç verebilirdi.
 
 ### Harita sınavı
 
@@ -307,7 +321,7 @@ Bilinen sınırlar:
 - Gerçek haritayı bu kuralları yazmadan önce gördüm. Direğin ve halatların önemli olduğunu oradan biliyorum. Yerleştirmede modelin hiçbir sonucu kullanılmıyor, ama tasarım bütünüyle habersiz değil.
 - Kesilen insanlar temiz görünenler: tek başına ve yakın. Oranlar gerçektekinden biraz yüksek çıkabilir. Kapı bu yüzden oranlara değil sıraya bakıyor.
 - Islak zemindeki yansıma ve gölge taşınmıyor. Dubaların ve kutuların arkasında kalan insan da önündeymiş gibi görünür.
-- Gerçek insanlar çoğunlukla gündüz geçiyor, konanlar günün her saatine eşit dağılıyor.
+- İnsan yalnız, içinde kesilebilen biri olan kliplere konabiliyor. Konanlar günün saatlerine gerçeklerden biraz daha eşit dağılıyor.
 - Tek kamera, tek sahne, yalnız uzun dalga termal.
 
 ## Yakın işler

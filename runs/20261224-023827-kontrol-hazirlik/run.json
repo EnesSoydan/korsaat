@@ -1,0 +1,93 @@
+{
+  "name": "kontrol-hazirlik",
+  "gate": null,
+  "params": {
+    "far_share": 0.8,
+    "tolerance": 0.05,
+    "size_tolerance": 0.1,
+    "raw": false
+  },
+  "seed": 0,
+  "metrics": {
+    "poisson_same_people": 1983.0,
+    "poisson_same_days": 21.0,
+    "poisson_same_all_people": 1983.0,
+    "poisson_same_all_real": 0.9556227937468482,
+    "poisson_same_all_real_low": 0.9118922194599873,
+    "poisson_same_all_real_high": 0.9835794519429601,
+    "poisson_same_all_placed": 0.9546142208774584,
+    "poisson_same_all_placed_low": 0.9109932590814913,
+    "poisson_same_all_placed_high": 0.9831079211249111,
+    "poisson_same_all_gap": -0.0010085728693898135,
+    "poisson_same_all_gap_low": -0.0034452550322116105,
+    "poisson_same_all_gap_high": 0.0016460366734406514,
+    "poisson_same_middle_people": 589.0,
+    "poisson_same_middle_real": 0.9354838709677419,
+    "poisson_same_middle_real_low": 0.8577225822259118,
+    "poisson_same_middle_real_high": 0.9787693171280996,
+    "poisson_same_middle_placed": 0.9320882852292021,
+    "poisson_same_middle_placed_low": 0.8552955577904886,
+    "poisson_same_middle_placed_high": 0.9761474766537974,
+    "poisson_same_middle_gap": -0.003395585738539898,
+    "poisson_same_middle_gap_low": -0.008916157271765658,
+    "poisson_same_middle_gap_high": 0.0,
+    "poisson_same_near_people": 1394.0,
+    "poisson_same_near_real": 0.9641319942611191,
+    "poisson_same_near_real_low": 0.9337365857500256,
+    "poisson_same_near_real_high": 0.9869539190286616,
+    "poisson_same_near_placed": 0.9641319942611191,
+    "poisson_same_near_placed_low": 0.934065150375643,
+    "poisson_same_near_placed_high": 0.9866689654514063,
+    "poisson_same_near_gap": 0.0,
+    "poisson_same_near_gap_low": -0.002898302830242195,
+    "poisson_same_near_gap_high": 0.0031309696954959026
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./runs/20261223-200248-egitim-a/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "4a84125f95c352d7c324800febf6c92f0e396362389719556a5424815c4bf35f"
+    },
+    {
+      "path": "./runs/20261223-212642-egitim-b/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "6de11f3d867eb52823c6feda7ed1b7bcd1f9ee19e7327ce92e369ea69db4bc08"
+    },
+    {
+      "path": "./runs/20261224-023539-sahne/scene.npz",
+      "bytes": 73084,
+      "sha256": "2e499c0d6b3a59a93cbd1dc32357b4f48c58be11e91ea33d4342caaac96ad8ac"
+    },
+    {
+      "path": "./runs/20261223-224701-saatler/guesses.npz",
+      "bytes": 4646656,
+      "sha256": "0707f285aa2ba6289ea28ed6a7810b41778918021545906179cf86e3cff37486"
+    }
+  ],
+  "started_at": "2026-12-24T02:38:27+00:00",
+  "command": "scripts/measure_control.py --prepare",
+  "code": {
+    "commit": "a7f689983761",
+    "dirty": true
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 181.2,
+  "status": "failed",
+  "error": "ValueError: Konan insan görünmüyor: [        183          99           7          22]"
+}
