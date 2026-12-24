@@ -2,7 +2,7 @@
 
 Bu sayfa haritanın nasıl çıktığını, hangi görüntü işleminin nerede kullanıldığını ve sonucu nasıl ölçtüğümüzü anlatıyor. Ne zaman ne yaptığımız [günlükte](gunluk.md), kuralların gerekçeleri [tasarımda](tasarim.md).
 
-**Kısaca:** Kimin nerede durduğunu etiketlerden biliyoruz. Aynı karelere YOLO'yu baktırıyoruz, kimi bulduğunu ve kimi kaçırdığını sayıyoruz. Görüntüyü hücrelere bölüp her hücrenin oranını renge çeviriyoruz. Saymayı da boyamayı da kod yapıyor.
+**Kısaca:** Kimin nerede durduğunu veri setinin etiketlerinden biliyoruz. Etiket, seti hazırlayan ekibin insanın çevresine koyduğu kutu. Aynı karelere YOLO'yu baktırıyoruz, kimi bulduğunu ve kimi kaçırdığını sayıyoruz. Görüntüyü hücrelere bölüp her hücrenin oranını renge çeviriyoruz. Saymayı da boyamayı da kod yapıyor.
 
 Burada iki ayrı iş var:
 
@@ -48,7 +48,7 @@ Renkler ne sıcaklığı ne de modelin görüntüde nereye baktığını göster
 | Etiketin sol üst köşesi | (290, 159) | (116, 103) |
 | Eni ve boyu | 18×42 | 5×10 |
 | En iyi örtüşen YOLO kutusu | IoU 0,73: **bulundu** | IoU 0,41: **kaçtı** |
-| Ayağı, kutunun alt kenarının ortası | (299, 201) | (118,5, 113) |
+| Ayağı, kutunun alt kenarının ortası | (299, 201) | (118, 113) |
 | 24'e bölüp kalanı atınca hücresi | 12. sütun, 8. satır | 4. sütun, 4. satır |
 | O hücrenin sayacı | geçen +1, bulunan +1 | geçen +1 |
 | Bütün sıcak günler sayılınca | 326 / 339, yani %96 [93, 99] | 2.014 / 3.708, yani %54 [49, 59] |
