@@ -530,13 +530,13 @@ Kurallar, küçültülmüş modele tek bir kare gösterilmeden önce yazıldı.
 `cihaz` kapısının da iki şartı var. Geçen sürümü çalıştıran C++ uygulamasına bakar:
 
 - İnsanların en az %99,5'inde Python'daki ölçümle aynı kararı vermeli.
-- 100 karenin 95'i, okunmasından kutuların yazılmasına kadar 33 milisaniyeden kısa sürmeli. Bu, saniyede 30 kare demek.
+- 100 karenin 95'i, okunmasından kutuların yazılmasına kadar 33 milisaniyeden kısa sürmeli. Bu, saniyede 30 kare demek. Süre iki koşulda ölçülür: kareler art arda verilirken ve kameradan gelir gibi saniyede 30 kareyle. Karara kötü olanı girer, çünkü boş kalan kart yavaşlayabilir.
 
 **Şartlar önceden denendi** (kayda girmedi). İlk ölçümün saklanan kutuları uydurma bir gürültüyle bozuldu. Her yere yayılan küçük kayıpta iki şart da sağlandı, ortalama kayıp 1 puan kadardı. Direğin çevresine yerleştirilen uydurma çöküş, soğukta 5, sıcakta 9 hücrede yakalandı.
 
 Sonuç şöyle okunacak:
 
-- **INT8 geçerse** cihaza o konur. Bu bilgisayarda FP16'dan hızlı değilse FP16 seçilir ve bu yazılır.
+- **INT8 geçerse** cihaza o konur. Bu bilgisayarda FP16'dan hızlı değilse FP16 seçilir ve bu yazılır. Hızlı sayılması için, sırayla çalıştırılan beş turun beşinde de model adımının ortanca süresi FP16'nınkinden kısa olmalı.
 - **Geçmezse** kaybın nerede toplandığı haritayla gösterilir ve baştan seçilmiş tek bir düzeltme denenir: ayar karelerinin yarısı, kaybın toplandığı hücrelerde insan olan karelerden alınır; yine modelin kendi günlerinden. İkinci kez de geçmezse FP16 ile devam edilir.
 - En zayıf beşte bir hücredeki kayıp ile ötekilerin kaybı ayrıca karşılaştırılır. Karara girmez.
 
