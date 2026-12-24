@@ -1,0 +1,111 @@
+{
+  "name": "harita-gucu",
+  "gate": null,
+  "params": {
+    "thresholds": {
+      "map_agreement_halves": 0.6,
+      "map_gain_low": 0.0
+    },
+    "case": [
+      [
+        0.545,
+        0.857,
+        0.943
+      ],
+      [
+        1.29,
+        1.0,
+        2.0
+      ]
+    ],
+    "cell": 24,
+    "warm": 10,
+    "confidence": 0.975
+  },
+  "seed": 0,
+  "metrics": {
+    "people": 132708.0,
+    "map_cells": 86.0,
+    "map_share": 0.9848162883925611,
+    "spread_0_agreement": 0.663977291555727,
+    "spread_0_distance": 0.7443732195160514,
+    "spread_0_first_condition": 0.751,
+    "spread_0_first_condition_low": 0.7229827913139668,
+    "spread_0_first_condition_high": 0.7775308276419632,
+    "spread_0_pass": 0.0,
+    "spread_0_pass_low": 0.0,
+    "spread_0_pass_high": 0.003682083896865671,
+    "spread_2_agreement": 0.7405396031162393,
+    "spread_2_distance": 0.7218260434154417,
+    "spread_2_first_condition": 0.99,
+    "spread_2_first_condition_low": 0.9643453316027603,
+    "spread_2_first_condition_high": 0.998786650986264,
+    "spread_2_pass": 0.0,
+    "spread_2_pass_low": 0.0,
+    "spread_2_pass_high": 0.018275340355136237,
+    "spread_3_agreement": 0.782043108040412,
+    "spread_3_distance": 0.7008107428971414,
+    "spread_3_first_condition": 1.0,
+    "spread_3_first_condition_low": 0.9817246596448638,
+    "spread_3_first_condition_high": 1.0,
+    "spread_3_pass": 0.135,
+    "spread_3_pass_low": 0.09088710175489771,
+    "spread_3_pass_high": 0.19030917268339836,
+    "spread_4_agreement": 0.8116238418549097,
+    "spread_4_distance": 0.6800086492088188,
+    "spread_4_first_condition": 1.0,
+    "spread_4_first_condition_low": 0.9817246596448638,
+    "spread_4_first_condition_high": 1.0,
+    "spread_4_pass": 0.605,
+    "spread_4_pass_low": 0.5336035719734817,
+    "spread_4_pass_high": 0.6732350081949366,
+    "spread_5_agreement": 0.8334938249950361,
+    "spread_5_distance": 0.659863106014497,
+    "spread_5_first_condition": 1.0,
+    "spread_5_first_condition_low": 0.9817246596448638,
+    "spread_5_first_condition_high": 1.0,
+    "spread_5_pass": 0.85,
+    "spread_5_pass_low": 0.7928412963314493,
+    "spread_5_pass_high": 0.8964504764781374,
+    "spread_8_agreement": 0.8725257911732358,
+    "spread_8_distance": 0.6094689728969186,
+    "spread_8_first_condition": 1.0,
+    "spread_8_first_condition_low": 0.9817246596448638,
+    "spread_8_first_condition_high": 1.0,
+    "spread_8_pass": 1.0,
+    "spread_8_pass_low": 0.9817246596448638,
+    "spread_8_pass_high": 1.0
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/temperatures.csv",
+      "bytes": 1496839,
+      "sha256": "a66bbd22caf2d20863389073bb2e2a2be10858dbbec165e1ec28c0059f7e6a39"
+    }
+  ],
+  "started_at": "2026-12-24T01:42:37+00:00",
+  "command": "scripts/map_power.py",
+  "code": {
+    "commit": "1e66bf949357",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 96.4,
+  "status": "ok"
+}

@@ -48,8 +48,8 @@ Gevşetilen eşikle açıldı.
 Yeni eğitim ve indirme gerekmiyor. Kurallar [docs/tasarim.md](docs/tasarim.md#kör-nokta-haritası) dosyasında.
 
 - [x] Kuralları ve şartları kimin nerede bulunduğuna bakmadan yaz.
-- [ ] Haritayı ve sınavını hesaplayan kodu yapay kayıtta sına.
-- [ ] Kapının ne kadar küçük bir yer etkisini görebildiğini hesapla.
+- [x] Haritayı ve sınavını hesaplayan kodu yapay kayıtta sına (`scene_map.py`).
+- [x] Kapının ne kadar küçük bir yer etkisini görebildiğini hesapla (`scripts/map_power.py`).
 - [ ] Ölçümü bir kez yap, kapı kaydını yaz, haritayı çiz.
 
 **Bitti koşulu:** Soğuk ve sıcak haritanın her birinde günlerin iki yarısı arasındaki sıralama uyumu en az 0,6 ve harita, yalnız uzaklığa bakan tahminden daha iyi.

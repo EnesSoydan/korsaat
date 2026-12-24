@@ -192,11 +192,13 @@ Kurallar, kimin nerede bulunduğuna bakılmadan önce yazıldı. Hücre ve gün 
 | İki harita | Soğuk ve sıcak harita iki şartı ayrı ayrı sağlamalı. Kapıya ikisinden düşük olanın sayısı yazılır | Biri ötekini kurtarmasın |
 | Aralık | Günler yeniden çekilir, iki yarının hücreleri her çekilişte baştan hesaplanır | Komşu hücrelerden aynı gün aynı insan geçiyor, hücreler ayrı kanıt sayılamaz |
 | Kör hücre | Yakalama oranının %95 aralığı tümüyle %50'nin altında kalan hücre | Baştan yazılmazsa tanım sonuca göre seçilebilir |
+| En kötü ve en iyi yerler | Bir yarıda en kötü (veya en iyi) çıkan beşte bir hücre, öteki yarıda ölçülür. Karara girmez | Aynı günlerde hem seçilip hem ölçülen yer olduğundan kötü görünür |
+| Uzaklığına göre kötü yer | Hücrenin oranından, uzaklığa bakan tahmin çıkarılır. En kötü beşte biri yine öteki yarıda ölçülür. Karara girmez | Uzak olduğu için değil, yeri yüzünden kötü olan hücreler böyle görünür |
 
 Sonuç şöyle okunacak:
 
 - **İki şart da sağlanırsa** harita çizilir ve yayımlanır. Sıradaki adım, görüntüye insan yerleştirmek olur.
-- **Yalnız ikinci şart sağlanmazsa** harita doğrudur ama yeni bir şey söylemez; sonuç "kör noktayı uzaklık belirliyor" diye yazılır.
+- **Yalnız ikinci şart sağlanmazsa** harita doğrudur ama uzaklıktan fazlasını söylediği gösterilememiş olur; sonuç böyle yazılır.
 - **Birinci şart sağlanmazsa** harita güvenilir değildir ve yayımlanmaz.
 
 Bu kapı, `kapi.toml` içindeki `ilk-surum` kapısının yerine geçmez. O kapı yerleştirilen insanlarla çıkarılacak harita için; eşiği aynı ve daha ölçülmedi.
@@ -208,6 +210,25 @@ Bilinen sınırlar:
 - Bir hücreden hep aynı saatlerde geçiliyorsa o saatin etkisi yerin etkisi gibi görünür.
 - Soğuk 141 günün 107'si 2021'den, sıcak 91 günün 72'si 2020'den. İki harita arasındaki fark yalnız havaya bağlanamaz.
 - Görüntünün alt kenarında insanın ayağı kadraj dışında kalabilir; o zaman kutunun görünen altı sayılır.
+
+### Harita kapısı ne kadar küçük bir yer etkisini görür?
+
+Ölçümden önce, öteki kapılardaki yöntemle hesaplandı: günler, yerler ve insanların boyu gerçek, kimin bulunduğu uydurma. Bulunma oranı önce boya göre verildi, sonra her yere bütün günlerde aynı kalan rastgele bir fark kondu. İlk sütun bu farkların standart sapması: 5 puan, yerlerin yaklaşık üçte ikisinin uzaklıktan beklenene 5 puandan yakın olduğu anlamına gelir.
+
+| Yerlerin farkı | İki yarının uyumu | Yalnız uzaklığın uyumu | Kapıdan geçme |
+|---|---|---|---|
+| Yok | 0,66 | 0,74 | %0 [0, 0,4] |
+| 2 puan | 0,74 | 0,72 | %0 [0, 2] |
+| 3 puan | 0,78 | 0,70 | %13,5 [9, 19] |
+| 4 puan | 0,81 | 0,68 | %60,5 [53, 67] |
+| 5 puan | 0,83 | 0,66 | %85 [79, 90] |
+| 8 puan | 0,87 | 0,61 | %100 [98, 100] |
+
+Köşeli parantezdekiler %95 aralık; ilk satır 1.000, ötekiler 200 denemeden. Kayıt: [run.json](../runs/20261224-014237-harita-gucu/run.json).
+
+- **Birinci şart tek başına yetmez.** Yerin hiç etkisi yokken bile denemelerin %75'inde [72, 78] sağlandı, çünkü uzaktakiler iki yarıda da kaçıyor. Haritanın yeni bir şey söyleyip söylemediğini ikinci şart ayırıyor.
+- **Yerin etkisi yokken kapı boş yere geçmiyor.** 1.000 denemenin hiçbirinde geçilmedi.
+- **Küçük etkileri kaçırır.** Yerlerin farkı 5 puansa on seferin sekizinden fazlasında görür, 3 puansa çoğu zaman görmez.
 
 ## Yakın işler
 
