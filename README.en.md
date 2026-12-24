@@ -138,6 +138,8 @@ Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was loo
 You need [uv](https://docs.astral.sh/uv/); it installs Python 3.12 itself. The tests and charts need neither the data nor a GPU:
 
 ```bash
+git clone https://github.com/EnesSoydan/korsaat
+cd korsaat
 uv sync
 uv run pytest
 uv run scripts/draw_summary.py   # draws the chart above from the records
@@ -169,3 +171,4 @@ uv run scripts/measure_temperature.py   # second question: temperature
 
 - **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. This repository contains no frames or labels from the dataset; the script downloads them from the source.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. The trained weights are not in the repository.
+- **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license.

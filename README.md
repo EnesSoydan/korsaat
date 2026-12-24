@@ -138,6 +138,8 @@ Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Ora
 [uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi kendisi kurar. Testler ve grafikler için veri ya da ekran kartı gerekmez:
 
 ```bash
+git clone https://github.com/EnesSoydan/korsaat
+cd korsaat
 uv sync
 uv run pytest
 uv run scripts/draw_summary.py   # yukarıdaki grafiği kayıtlardan çizer
@@ -170,3 +172,4 @@ uv run scripts/measure_temperature.py   # ikinci soru: sıcaklık
 
 - **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinden kare veya etiket yok, betik kaynağından indiriyor.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. Eğitilmiş ağırlıklar depoda yok.
+- **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor.
