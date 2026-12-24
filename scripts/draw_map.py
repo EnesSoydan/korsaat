@@ -6,7 +6,8 @@
 farkı. Sayılar kayıttan, arkadaki sahne indirilen karelerden gelir; bu yüzden data/ gerekir.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,6 +31,8 @@ CLEAR_RATE = 0.8  # bundan iyi hücrelere sayı yazılmaz
 CLEAR_GAP = 0.1  # projede önemli sayılan en küçük fark
 FULL_GAP = 0.35  # farkın bu kadarında renk en koyu
 OBSTACLES = ((178.5, 62), (262, 86))  # sahnedeki direğin ve halatların yanı, piksel
+WIDTH, MAP_SIZE = 9, (4.329, 2.967)  # resmin ve tek haritanın boyu, inç
+TOP, BETWEEN, BOTTOM = 1.081, 0.35, 0.552  # başlık, iki sıra harita ve dipnot için pay
 WORDS = {
     ("harita.png", "harita-esit-uzaklik.png"): {
         "panels": ("Soğuk günler, 10 derecenin altı", "Sıcak günler, 10 derece ve üstü"),
@@ -75,23 +78,43 @@ WORDS = {
 }
 
 
+Paint = Callable[[Axes, tuple[int, int], dict[str, float], str], None]
+
+
+class Map(NamedTuple):
+    """Resimdeki tek bir harita; sayılar `{weather}_cell_{hücre}` adıyla okunur."""
+
+    name: str
+    scene: np.ndarray
+    numbers: dict[str, float]
+    weather: str
+
+
 def main() -> None:
     record = last_record("harita")
     numbers, source = metrics(record), f"runs/{record.parent.name}"
+    scenes = weather_scenes()
+    for pictures, words in WORDS.items():
+        maps = [
+            Map(name, scene, numbers, weather)
+            for name, scene, weather in zip(words["panels"], scenes, WEATHERS, strict=True)
+        ]
+        for picture, kind, paint in zip(
+            pictures, ("rate", "extra"), (paint_rate, paint_extra), strict=True
+        ):
+            notes = words["notes"].format(source)
+            draw_maps(maps, paint, *words[kind], notes, words["obstacles"])
+            plt.savefig(ROOT / "docs" / picture, dpi=200, facecolor=DARK.surface)
+            plt.close()
+
+
+def weather_scenes() -> list[np.ndarray]:
+    """Haritaların arkasına konacak insansız sahne: soğuk ve sıcak günler."""
     if not (DATA / "frames").exists():
         raise FileNotFoundError("Arkadaki sahne için veri gerekir: uv run scripts/download.py")
     labels, _ = read_tables(DATA)
     warm = read_temperatures(DATA, labels.names) >= WARM
-    scenes = [median_scene(labels, warm == wanted) for wanted in (False, True)]
-    for pictures, words in WORDS.items():
-        for picture, kind, paint in zip(
-            pictures, ("rate", "extra"), (paint_rate, paint_extra), strict=True
-        ):
-            draw_maps(numbers, scenes, paint, *words[kind], words)
-            notes = words["notes"].format(source)
-            plt.gcf().text(0.012, 0.058, notes, size=8, va="center", color=DARK.soft_text)
-            plt.savefig(ROOT / "docs" / picture, dpi=200, facecolor=DARK.surface)
-            plt.close()
+    return [median_scene(labels, warm == wanted) for wanted in (False, True)]
 
 
 def median_scene(labels: Labels, wanted: np.ndarray) -> np.ndarray:
@@ -105,22 +128,30 @@ def median_scene(labels: Labels, wanted: np.ndarray) -> np.ndarray:
 
 
 def draw_maps(
-    numbers: dict[str, float],
-    scenes: list[np.ndarray],
-    paint: Callable[[Axes, tuple[int, int], dict[str, float], str], None],
+    maps: list[Map],
+    paint: Paint,
     title: str,
     explanation: str,
-    words: dict,
+    notes: str,
+    obstacles: Sequence[str],
 ) -> None:
-    """Soğuk ve sıcak günlerin haritasını yan yana çizer; hücreleri `paint` boyar."""
+    """Haritaları ikişer ikişer yan yana çizer; hücreleri `paint` boyar."""
+    rows = -(-len(maps) // 2)
+    height = TOP + rows * MAP_SIZE[1] + (rows - 1) * BETWEEN + BOTTOM
     plt.rcParams |= {"font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 9}
-    figure = plt.figure(figsize=(9, 4.6))
-    figure.text(0.012, 0.955, title, size=13, weight="bold", va="center", color=DARK.text)
-    figure.text(0.012, 0.872, explanation, size=9, va="center", color=DARK.text)
+    figure = plt.figure(figsize=(WIDTH, height))
+    for text, below, style in (
+        (title, 0.207, {"size": 13, "weight": "bold", "color": DARK.text}),
+        (explanation, 0.589, {"size": 9, "color": DARK.text}),
+        (notes, height - 0.267, {"size": 8, "color": DARK.soft_text}),
+    ):
+        figure.text(0.012, 1 - below / height, text, va="center", **style)
     grays = plt.get_cmap("gray", GRAYS)
-    sides = enumerate(zip(WEATHERS, scenes, words["panels"], strict=True))
-    for side, (weather, scene, name) in sides:
-        axes = figure.add_axes((0.012 + 0.495 * side, 0.12, 0.481, 0.645))
+    for number, (name, scene, numbers, weather) in enumerate(maps):
+        row, side = divmod(number, 2)
+        bottom = BOTTOM + (rows - 1 - row) * (MAP_SIZE[1] + BETWEEN)
+        size = MAP_SIZE[0] / WIDTH, MAP_SIZE[1] / height
+        axes = figure.add_axes((0.012 + 0.495 * side, bottom / height, *size))
         axes.imshow(DIM * scene, cmap=grays, vmin=0, vmax=1, extent=(0, *FRAME_SIZE, 0))
         axes.set(xlim=VIEW[:2], ylim=VIEW[2:], xticks=[], yticks=[])
         axes.spines[:].set_visible(False)
@@ -128,7 +159,7 @@ def draw_maps(
         for cell in range(COLUMNS * FRAME_SIZE[1] // CELL):
             if f"{weather}_cell_{cell}" in numbers:
                 paint(axes, divmod(cell, COLUMNS), numbers, f"{weather}_cell_{cell}")
-        for (x, y), obstacle in zip(OBSTACLES, words["obstacles"], strict=True):
+        for (x, y), obstacle in zip(OBSTACLES, obstacles, strict=True):
             write(axes, x, y, obstacle, size=8)
 
 
