@@ -1,17 +1,20 @@
-"""Harita ölçümünün son kaydından kör nokta haritalarını çizer.
+"""Son ölçüm kayıtlarından kör nokta haritalarını çizer.
 
     uv run scripts/draw_map.py
 
 İki dilde ikişer resim yazar: hücrelerin yakalama oranı ve aynı uzaklıktaki öteki yerlere göre
-farkı. Sayılar kayıttan, arkadaki sahne indirilen karelerden gelir; bu yüzden data/ gerekir.
+farkı. Az geçilen hücreler, kapıları geçildiyse köşelerinde bir noktayla eklenir. Sayılar
+kayıtlardan, arkadaki sahne indirilen karelerden gelir; bu yüzden data/ gerekir.
 """
 
+import re
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
 from draw_summary import DARK, last_record, metrics
+from gate_power import gate_thresholds
 from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from matplotlib.patheffects import withStroke
@@ -32,7 +35,8 @@ CLEAR_GAP = 0.1  # projede önemli sayılan en küçük fark
 FULL_GAP = 0.35  # farkın bu kadarında renk en koyu
 OBSTACLES = ((178.5, 62), (262, 86))  # sahnedeki direğin ve halatların yanı, piksel
 WIDTH, MAP_SIZE = 9, (4.329, 2.967)  # resmin ve tek haritanın boyu, inç
-TOP, BETWEEN, BOTTOM = 1.081, 0.35, 0.552  # başlık, iki sıra harita ve dipnot için pay
+TOP, BETWEEN, BOTTOM = 1.081, 0.35, 0.552  # başlık, iki sıra harita ve iki satır dipnot için pay
+LINE = 0.145  # dipnotun her fazla satırı için pay, inç
 WORDS = {
     ("harita.png", "harita-esit-uzaklik.png"): {
         "panels": ("Soğuk günler, 10 derecenin altı", "Sıcak günler, 10 derece ve üstü"),
@@ -49,9 +53,11 @@ WORDS = {
             " iyi.\n10 puanı bulan ve %95 güvenle sıfırdan farklı olan farklar yazıldı.",
         ),
         "notes": (
-            "Oran tek kareye göre. Soğuk günlerin çoğu 2021'den, sıcak günlerin çoğu 2020'den: iki"
-            " harita arasındaki fark yalnız havaya bağlanamaz.\nArkadaki sahne, o günlerin gündüz"
-            " karelerinin ortancası. Veri: LTDv2, CC BY-NC 4.0. Kayıt: {}"
+            "Oran tek kareye göre. Köşesi noktalı hücreler az geçilen yerler; daha az insandan"
+            " geldikleri için oranları daha belirsiz.\nSoğuk günlerin çoğu 2021'den, sıcak"
+            " günlerin çoğu 2020'den: iki harita arasındaki fark yalnız havaya bağlanamaz.\n"
+            "Arkadaki sahne, o günlerin gündüz karelerinin ortancası. Veri: LTDv2, CC BY-NC 4.0."
+            " Kayıt: {}"
         ),
     },
     ("map.png", "map-equal-distance.png"): {
@@ -70,9 +76,10 @@ WORDS = {
             " not zero with 95% confidence.",
         ),
         "notes": (
-            "Rates are per frame. Most cold days are from 2021 and most warm days from 2020, so the"
-            " maps do not differ by weather alone.\nThe scene behind is the median of daytime"
-            " frames from those days. Data: LTDv2, CC BY-NC 4.0. Record: {}"
+            "Rates are per frame. Cells with a dot in the corner are rarely walked; their rates"
+            " come from fewer people and are less certain.\nMost cold days are from 2021 and most"
+            " warm days from 2020, so the maps do not differ by weather alone.\nThe scene behind is"
+            " the median of daytime frames from those days. Data: LTDv2, CC BY-NC 4.0. Record: {}"
         ),
     },
 }
@@ -88,15 +95,20 @@ class Map(NamedTuple):
     scene: np.ndarray
     numbers: dict[str, float]
     weather: str
+    added: frozenset[int] = frozenset()  # sonradan eklenen, az geçilen hücreler
 
 
 def main() -> None:
-    record = last_record("harita")
-    numbers, source = metrics(record), f"runs/{record.parent.name}"
+    record, rare = last_record("harita"), last_record("seyrek-olcum")
+    new = new_cells(metrics(rare))
+    numbers, source = metrics(record) | new, f"runs/{record.parent.name}"
+    added = frozenset(int(name.split("_")[2]) for name in new)
+    if added:
+        source += f", {rare.parent.name}"
     scenes = weather_scenes()
     for pictures, words in WORDS.items():
         maps = [
-            Map(name, scene, numbers, weather)
+            Map(name, scene, numbers, weather, added)
             for name, scene, weather in zip(words["panels"], scenes, WEATHERS, strict=True)
         ]
         for picture, kind, paint in zip(
@@ -106,6 +118,14 @@ def main() -> None:
             draw_maps(maps, paint, *words[kind], notes, words["obstacles"])
             plt.savefig(ROOT / "docs" / picture, dpi=200, facecolor=DARK.surface)
             plt.close()
+
+
+def new_cells(measured: dict[str, float]) -> dict[str, float]:
+    """Az geçilen hücrelerin sayıları; kapıları geçilmediyse boş."""
+    limits = gate_thresholds("seyrek-olcum")
+    if any(measured[name] < limit for name, limit in limits.items()):
+        return {}
+    return {name: value for name, value in measured.items() if re.match(r"(cold|warm)_cell_", name)}
 
 
 def weather_scenes() -> list[np.ndarray]:
@@ -137,19 +157,20 @@ def draw_maps(
 ) -> None:
     """Haritaları ikişer ikişer yan yana çizer; hücreleri `paint` boyar."""
     rows = -(-len(maps) // 2)
-    height = TOP + rows * MAP_SIZE[1] + (rows - 1) * BETWEEN + BOTTOM
+    more = LINE * max(notes.count("\n") - 1, 0)
+    height = TOP + rows * MAP_SIZE[1] + (rows - 1) * BETWEEN + BOTTOM + more
     plt.rcParams |= {"font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 9}
     figure = plt.figure(figsize=(WIDTH, height))
     for text, below, style in (
         (title, 0.207, {"size": 13, "weight": "bold", "color": DARK.text}),
         (explanation, 0.589, {"size": 9, "color": DARK.text}),
-        (notes, height - 0.267, {"size": 8, "color": DARK.soft_text}),
+        (notes, height - 0.267 - more / 2, {"size": 8, "color": DARK.soft_text}),
     ):
         figure.text(0.012, 1 - below / height, text, va="center", **style)
     grays = plt.get_cmap("gray", GRAYS)
-    for number, (name, scene, numbers, weather) in enumerate(maps):
+    for number, (name, scene, numbers, weather, added) in enumerate(maps):
         row, side = divmod(number, 2)
-        bottom = BOTTOM + (rows - 1 - row) * (MAP_SIZE[1] + BETWEEN)
+        bottom = BOTTOM + more + (rows - 1 - row) * (MAP_SIZE[1] + BETWEEN)
         size = MAP_SIZE[0] / WIDTH, MAP_SIZE[1] / height
         axes = figure.add_axes((0.012 + 0.495 * side, bottom / height, *size))
         axes.imshow(DIM * scene, cmap=grays, vmin=0, vmax=1, extent=(0, *FRAME_SIZE, 0))
@@ -159,6 +180,9 @@ def draw_maps(
         for cell in range(COLUMNS * FRAME_SIZE[1] // CELL):
             if f"{weather}_cell_{cell}" in numbers:
                 paint(axes, divmod(cell, COLUMNS), numbers, f"{weather}_cell_{cell}")
+            if cell in added:
+                y, x = (CELL * place + 3.8 for place in divmod(cell, COLUMNS))
+                axes.plot(x, y, "o", color="white", markersize=2.4)
         for (x, y), obstacle in zip(OBSTACLES, obstacles, strict=True):
             write(axes, x, y, obstacle, size=8)
 
