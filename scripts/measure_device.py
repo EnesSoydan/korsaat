@@ -11,12 +11,15 @@ dosyasında.
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import numpy as np
 from draw_summary import last_record
 from gate_power import gate_thresholds
+from measure import LOWEST_SCORE, trained_models
 from measure_shrunk import DATA, RARE, VERSIONS, model_limit, read_guesses
+from ultralytics import YOLO
 
 from korsaat.ltd import Labels, read_tables
 from korsaat.recall import frame_scores
@@ -26,6 +29,7 @@ APP = ROOT / "cpp/build/Release/korsaat.exe"
 STEPS = ("read", "prepare", "model", "boxes", "total")  # uygulamanın ölçtüğü süreler
 ROUNDS = 5  # sürümler sırayla çalıştırılır; bilgisayarın ısınması tek bir sürüme yazılmasın
 ROUND_FRAMES = 500
+WARM_UP = 50  # Python'da ölçülmeyen ilk kareler; uygulama da önce 50 boş kareyle ısınır
 CAMERA_RATE = 30  # saniyede kare
 CAMERA_FRAMES = 2000
 
@@ -36,14 +40,17 @@ def main() -> None:
     with Run("cihaz", gate="cihaz", params=params, seed=0) as run:
         shrunk, looked = last_record("kucuk-model"), last_record("kucuk-bakis")
         engines = last_record("kucultme").parent
-        for path in (APP, shrunk, looked):
+        for name in ("frames.csv", "people.csv"):
+            run.add_input(DATA / name)
+        original = trained_models(run.record["inputs"])["A"]
+        for path in (APP, shrunk, looked, original):
             run.add_input(path)
         labels, groups = read_tables(DATA)
         rare, rare_groups = read_tables(RARE)
         # Hız, A modelinin gördüğü ilk karelerde ölçülür.
         names = [str(DATA / name) for name in labels.names[groups == "B"]]
 
-        run.log(**speeds(engines, names[:ROUND_FRAMES], run.folder))
+        run.log(**speeds(engines, original, names[:ROUND_FRAMES], run.folder))
         chosen = choose(shrunk, run.record["metrics"])
         run.log(chosen_bits=VERSIONS[chosen])
         for group in "ab":
@@ -64,14 +71,19 @@ def main() -> None:
         report(chosen, run.record["metrics"])
 
 
-def speeds(engines: Path, names: list[str], folder: Path) -> dict[str, float]:
-    """Sürümlerin hızı: aynı kareler, art arda. Her turda her sürüm bir kez çalışır."""
+def speeds(engines: Path, original: Path, names: list[str], folder: Path) -> dict[str, float]:
+    """Sürümlerin hızı: aynı kareler, art arda. Her turda her sürüm bir kez çalışır.
+
+    Asıl modelin Python'daki hızı yalnız kıyas için, karara girmez.
+    """
     times = {version: [] for version in VERSIONS}
+    in_python = []
     for turn in range(ROUNDS):
+        in_python += python_times(original, names)
         for version, bits in VERSIONS.items():
             engine = engines / "a" / f"model-{bits}.engine"
             times[version].append(look(engine, names, folder / f"speed-{version}-{turn}")[1])
-    numbers = {}
+    numbers = {"python_total_ms": np.median(in_python)}
     model = STEPS.index("model")
     for version, turns in times.items():
         together = np.concatenate(turns)
@@ -82,6 +94,18 @@ def speeds(engines: Path, names: list[str], folder: Path) -> dict[str, float]:
         np.median(small[:, model]) < np.median(half[:, model]) for small, half in pairs
     )
     return numbers
+
+
+def python_times(weights: Path, names: list[str]) -> list[float]:
+    """Asıl modelin Python'da kare başına süresi: okuma, model ve kutular; kareler tek tek."""
+    results = YOLO(weights).predict(
+        names, stream=True, batch=1, conf=LOWEST_SCORE, verbose=False, device=0
+    )
+    ends = []
+    for result in results:
+        result.boxes.data.cpu()
+        ends.append(1000 * time.perf_counter())
+    return np.diff(ends)[WARM_UP:].tolist()
 
 
 def choose(shrunk: Path, speed: dict[str, float]) -> str:
@@ -151,6 +175,7 @@ def same_decisions(
 
 
 def report(chosen: str, numbers: dict[str, float]) -> None:
+    print(f"asıl model, Python'da: toplam {numbers['python_total_ms']:.2f} ms")
     for version in VERSIONS:
         print(
             f"{version}: model {numbers[f'{version}_model_ms']:.2f} ms,"
