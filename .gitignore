@@ -18,3 +18,6 @@ dist/
 
 # Gizli anahtarlar ve yerel ayarlar
 .env
+
+# C++ derlemesi
+/cpp/build/
