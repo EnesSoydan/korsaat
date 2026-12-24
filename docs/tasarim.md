@@ -296,6 +296,21 @@ Haritadan önce gelir. İki bölümü var:
 
 Ham yöntem gerçeğe daha yakın ve günden güne daha az oynuyor; o seçildi ve sabitlendi. Konan insan gerçeğinden biraz kolay bulunuyor. Bu kusur bilerek düzeltilmedi: sınır beş puan, 21 güne bakarak ince ayar yapmak ise yalnız o günlere uyan bir sonuç verebilirdi.
 
+### Kontrol deneyinin sonucu: geçildi
+
+Deney kalan günlerde bir kez yapıldı (kayıt: `runs/20261224-025345-kontrol`). Koşul, farkın %95 aralığının ±5 puanın, uzağa koymadaki boy gruplarında ±10 puanın içinde kalmasıydı.
+
+| İnsanlar | Sayı | Gerçek | Konan | Fark, puan |
+|---|---|---|---|---|
+| Aynı yere, hepsi | 16.152 | %96,8 | %96,9 | 0,0 [0,0, +0,1] |
+| Uzağa, hepsi | 15.654 | %84,6 | %86,7 | +2,1 [+1,5, +2,7] |
+| Uzağa, 8-15 piksel | 4.683 | %66,6 | %69,9 | +3,3 [+1,9, +4,7] |
+| Uzağa, 15-24 piksel | 7.315 | %90,3 | %92,5 | +2,2 [+1,4, +3,0] |
+| Uzağa, 24 piksel ve üstü | 3.656 | %96,4 | %96,8 | +0,4 [-0,3, +1,0] |
+| Uzağa, direğin ya da halatların arkasında (karara girmez) | 3.360 | %80,8 | %83,2 | +2,4 [+1,1, +3,6] |
+
+Konan insan gerçeğinden biraz kolay bulunuyor ve bu fark uzakta büyüyor. Harita bu yüzden uzaktaki yerleri olduğundan birkaç puan iyi gösterebilir.
+
 ### Harita sınavı
 
 | Konu | Kural | Neden |
@@ -309,6 +324,16 @@ Ham yöntem gerçeğe daha yakın ve günden güne daha az oynuyor; o seçildi v
 | İki harita | Soğuk ve sıcak harita iki şartı ayrı ayrı sağlamalı; kapıya düşük olan yazılır | Biri ötekini kurtarmasın |
 | Aralık | Günler yeniden çekilir, iki harita da aynı çekilişle baştan hesaplanır | Aynı günün insanları birbirine benziyor |
 | Etiketsiz hali | Yer ve boy etiketten değil, yalnız zeminin eğiminden alınarak da ölçülür. Karara girmez | Hiç insan geçmeyen yerde etiket yok; orada elimizde yalnız bu var |
+
+**Bu kapı neyi ayırt edebiliyor?** Ölçümden önce uydurma sonuçlarla hesaplandı (kayıt: `runs/20261224-025802-yerlestirme-gucu`). Yerlerin uzaklıktan beklenenden ne kadar sapacağı ölçülen haritaya benzer seçildi; konan insanların bu sapmanın ne kadarını yakaladığı değiştirildi.
+
+| Konan insanlar yer etkisinin ne kadarını yakalıyor? | Yalnız birinci şart sağlanır | Kapı geçilir |
+|---|---|---|
+| Hiç; yalnız uzaklığı biliyorlar | %76,0 [73,2, 78,6] | %0 [0, 0,4] |
+| Dörtte biri | %100 [98,2, 100] | %82,0 [76,0, 87,1] |
+| Yarısı ve fazlası | %100 [98,2, 100] | %100 [98,2, 100] |
+
+Birinci şart tek başına yetmezdi: yeri hiç bilmeyen bir harita da çoğunlukla geçerdi. İkinci şart onu yakalıyor. Kapı ise yer etkisinin tamamının yakalandığını göstermez; dörtte birini yakalayan da çoğunlukla geçer.
 
 Sonuç şöyle okunacak:
 

@@ -1,0 +1,100 @@
+{
+  "name": "yerlestirme-gucu",
+  "gate": null,
+  "params": {
+    "thresholds": {
+      "map_agreement": 0.6,
+      "map_gain_low": 0.0
+    },
+    "case": [
+      [
+        0.545,
+        0.857,
+        0.943
+      ],
+      [
+        1.29,
+        1.0,
+        2.0
+      ]
+    ],
+    "place_spread": 0.05,
+    "per_cell": 400,
+    "confidence": 0.975
+  },
+  "seed": 0,
+  "metrics": {
+    "captured_0_agreement": 0.6601471889448155,
+    "captured_0_distance": 0.701566157991865,
+    "captured_0_first_condition": 0.76,
+    "captured_0_first_condition_low": 0.7322866416528979,
+    "captured_0_first_condition_high": 0.786173225525494,
+    "captured_0_pass": 0.0,
+    "captured_0_pass_low": 0.0,
+    "captured_0_pass_high": 0.003682083896865671,
+    "captured_25_agreement": 0.8245297297254711,
+    "captured_25_distance": 0.7028451872774056,
+    "captured_25_first_condition": 1.0,
+    "captured_25_first_condition_low": 0.9817246596448638,
+    "captured_25_first_condition_high": 1.0,
+    "captured_25_pass": 0.82,
+    "captured_25_pass_low": 0.7596189031159926,
+    "captured_25_pass_high": 0.8706310716516028,
+    "captured_50_agreement": 0.8951024115990507,
+    "captured_50_distance": 0.7028451872774056,
+    "captured_50_first_condition": 1.0,
+    "captured_50_first_condition_low": 0.9817246596448638,
+    "captured_50_first_condition_high": 1.0,
+    "captured_50_pass": 1.0,
+    "captured_50_pass_low": 0.9817246596448638,
+    "captured_50_pass_high": 1.0,
+    "captured_75_agreement": 0.9225383566222988,
+    "captured_75_distance": 0.7028451872774056,
+    "captured_75_first_condition": 1.0,
+    "captured_75_first_condition_low": 0.9817246596448638,
+    "captured_75_first_condition_high": 1.0,
+    "captured_75_pass": 1.0,
+    "captured_75_pass_low": 0.9817246596448638,
+    "captured_75_pass_high": 1.0,
+    "captured_100_agreement": 0.9305831833678682,
+    "captured_100_distance": 0.7028451872774056,
+    "captured_100_first_condition": 1.0,
+    "captured_100_first_condition_low": 0.9817246596448638,
+    "captured_100_first_condition_high": 1.0,
+    "captured_100_pass": 1.0,
+    "captured_100_pass_low": 0.9817246596448638,
+    "captured_100_pass_high": 1.0
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/temperatures.csv",
+      "bytes": 1496839,
+      "sha256": "a66bbd22caf2d20863389073bb2e2a2be10858dbbec165e1ec28c0059f7e6a39"
+    }
+  ],
+  "started_at": "2026-12-24T02:58:02+00:00",
+  "command": "scripts/placement_power.py",
+  "code": {
+    "commit": "c965596e0406",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 49.0,
+  "status": "ok"
+}
