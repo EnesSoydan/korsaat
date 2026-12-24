@@ -504,6 +504,48 @@ Bilinen sınırlar:
 - **Bu hücre bir sayma hatası mı?** Kaçanlara tek tek baktık (kayda girmedi). %69'unun yakınında hiç kutu yok, yani model onları görmüyor. Kutusunun çoğu direğin üstünde kalan etiketler çıkarılınca da oran %27.
 - Sayılar, projenin sayma ve istatistik kodunu kullanmayan ayrı bir betikle yeniden hesaplandı, aynısı çıktı.
 
+## Küçültülmüş model
+
+Faz 2'nin ilk adımı; kapıları `kucuk-model` ve `cihaz`. Modelin ağırlıkları 32 bitlik sayılarla tutuluyor. FP16'da 16, INT8'de 8 bite yuvarlanır. Model küçülür, bazı cihazlarda hızlanır, ama biraz ayrıntı kaybeder. Genelde yalnız ortalama başarıya bakılır. Bizde harita var, kaybın yerini de görebiliriz.
+
+**Soru:** Model küçültülünce harita nerede bozuluyor? Kayıp her yere mi yayılıyor, belli yerlerde mi toplanıyor?
+
+Kurallar, küçültülmüş modele tek bir kare gösterilmeden önce yazıldı.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Sürümler | Asıl model ile TensorRT'nin FP32, FP16 ve INT8 sürümleri. Hepsi aynı çıkış katmanını kullanır ve kareye tek tek bakar | Fark yalnız küçültmeden gelsin |
+| Kontrol | FP32 sürüm, insanların en az %99,5'inde asıl modelle aynı kararı vermeli. Vermezse önce o düzeltilir | Haritayı dönüşümün kendisi bozmasın |
+| Ayar kareleri | INT8 için 512 kare. Modelin kendi eğitim günlerinden, her saatten eşit sayıda | Ölçülen günler ayara karışmasın. NVIDIA en az 500 örnek öneriyor |
+| Güven eşiği | Her sürümde yeniden seçilir: kare başına yanlış alarm, asıl modelin 0,25 eşiğindeki kadar olsun. Seçim, modelin kendi grubunda eğitime girmeyen günlerde yapılır | Küçültme güven puanlarını kaydırabilir. Eşik aynı kalırsa bu kayma, kör yerlerde toplanan bir kayıp gibi görünür |
+| Kıyas | Aynı insan iki sürümde de sayılır. Hücrenin farkı bu eşlerden, aralığı günler yeniden çekilerek bulunur | Aynı insana bakınca günden güne oynama sonuca karışmaz |
+| Kareler | İlk ölçümün 30.960 karesi ve az geçilen yerlerin 11.307 karesi | Haritanın 97 hücresinin hepsi |
+| Lisans | TensorRT'nin hiçbir dosyası depoya girmez. C++ uygulaması kendi klasöründe, MIT lisansıyla durur; içinde AGPL lisanslı kod yoktur | TensorRT kapalı lisanslı, açık kaynak şartlarına bağlanamaz; projenin gerisi AGPL |
+
+`kucuk-model` kapısının iki şartı var. İkisi de eşiği yeniden seçilmiş INT8 sürümle, soğuk ve sıcak günlerde ayrı ayrı bakılır:
+
+- Ortalama kayıp 2 puanı geçmemeli; farkın %95 aralığında alt uç -2 puanın altına inmemeli.
+- Hiçbir hücrede 5 puandan büyük bir kayıp kesinleşmemeli; farkının %95 aralığı bütünüyle -5 puanın altında kalan hücre olmamalı.
+
+`cihaz` kapısının da iki şartı var. Geçen sürümü çalıştıran C++ uygulamasına bakar:
+
+- İnsanların en az %99,5'inde Python'daki ölçümle aynı kararı vermeli.
+- 100 karenin 95'i, okunmasından kutuların yazılmasına kadar 33 milisaniyeden kısa sürmeli. Bu, saniyede 30 kare demek.
+
+**Şartlar önceden denendi** (kayda girmedi). İlk ölçümün saklanan kutuları uydurma bir gürültüyle bozuldu. Her yere yayılan küçük kayıpta iki şart da sağlandı, ortalama kayıp 1 puan kadardı. Direğin çevresine yerleştirilen uydurma çöküş, soğukta 5, sıcakta 9 hücrede yakalandı.
+
+Sonuç şöyle okunacak:
+
+- **INT8 geçerse** cihaza o konur. Bu bilgisayarda FP16'dan hızlı değilse FP16 seçilir ve bu yazılır.
+- **Geçmezse** kaybın nerede toplandığı haritayla gösterilir ve baştan seçilmiş tek bir düzeltme denenir: ayar karelerinin yarısı, kaybın toplandığı hücrelerde insan olan karelerden alınır; yine modelin kendi günlerinden. İkinci kez de geçmezse FP16 ile devam edilir.
+- En zayıf beşte bir hücredeki kayıp ile ötekilerin kaybı ayrıca karşılaştırılır. Karara girmez.
+
+Bilinen sınırlar:
+
+- Elimizde küçük bir cihaz yok, süreler bu bilgisayarın ekran kartında (RTX 4060 Laptop) ölçülüyor. INT8'in asıl kazancı küçük cihazlarda; burada FP16'dan hızlı çıkmayabilir.
+- TensorRT dosyası yalnız üretildiği kart modelinde çalışır. Başka cihaz için ONNX dosyasından yeniden üretilir ve ölçüm yinelenir.
+- Tek model boyu (YOLO26n), tek kamera.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.

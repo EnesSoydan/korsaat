@@ -108,3 +108,35 @@ metric = "known_agreement"
 meaning = "Yeni karelerin, bilinen hücrelerde eski haritayla sıralama uyumu (Spearman); soğuk ve sıcaktan düşük olanı"
 rule = ">="
 threshold = 0.75
+
+[[gate]]
+name = "kucuk-model"
+question = "Model 8 bite küçültülünce harita aynı kalıyor mu?"
+
+[[gate.criterion]]
+metric = "int8_loss_low"
+meaning = "INT8 ile asıl modelin yakalama oranı farkı, %95 aralığın alt ucu; soğuk ve sıcak günlerden kötü olanı"
+rule = ">="
+threshold = -0.02
+
+[[gate.criterion]]
+metric = "int8_lost_cells"
+meaning = "INT8 ile 5 puandan büyük kaybı kesinleşen hücre sayısı; farkın %95 aralığı bütünüyle -5 puanın altında"
+rule = "<="
+threshold = 0
+
+[[gate]]
+name = "cihaz"
+question = "C++ uygulaması aynı kararları, kamera hızında verebiliyor mu?"
+
+[[gate.criterion]]
+metric = "cpp_same_share"
+meaning = "C++ uygulamasının, Python'daki ölçümle aynı kararı verdiği insanların payı"
+rule = ">="
+threshold = 0.995
+
+[[gate.criterion]]
+metric = "p95_ms"
+meaning = "Bir karenin okunmasından kutuların yazılmasına kadar geçen süre, 100 karenin 95'inde, milisaniye"
+rule = "<="
+threshold = 33

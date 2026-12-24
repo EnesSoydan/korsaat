@@ -106,6 +106,19 @@ Sıra ve şartlar başlamadan önce yazılacak.
 - [ ] İkinci sahne: izin alınmış bir alanda kendi yürüyüş çekimin.
 - [ ] Metre: görüntüdeki nokta kaç metre uzakta? Kameranın odak uzaklığı gerekir.
 
+## Faz 2: küçültülmüş model
+
+Faz 1'in kalan iki adımı kendi çekimimizi bekliyor. Onları beklemeden, elimizdeki haritayla yeni bir soru: model küçültülünce kayıp nerede toplanıyor? Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#küçültülmüş-model) dosyasına yazıldı.
+
+- [ ] TensorRT ile FP32, FP16 ve INT8 sürümlerini üret.
+- [ ] Kontrol: FP32 sürüm asıl modelle aynı kararları veriyor mu?
+- [ ] Eşikleri yanlış alarm eşit kalacak biçimde yeniden seç, haritanın farkını ölç.
+- [ ] C++ uygulaması: geçen sürümü Python olmadan çalıştır, hızını ölç.
+
+**Kapı (`kucuk-model`):** INT8 ile ortalama kayıp 2 puanı geçmez ve hiçbir hücrede 5 puandan büyük kayıp kesinleşmez.
+
+**Kapı (`cihaz`):** C++ uygulaması insanların en az %99,5'inde Python'la aynı kararı verir ve 100 karenin 95'ini 33 milisaniyeden kısa sürede işler.
+
 ## Sonra
 
-Sahne modeli ve örtülme, C++/TensorRT uç birimi ve INT8 haritası, kaçırma nedenini açıklayan VLM, düzeltme ve çoklu kamera. Sırası Faz 1 bitince belirlenir.
+Sahne modeli ve örtülme, kaçırma nedenini açıklayan VLM, düzeltme ve çoklu kamera. Sırası Faz 2 bitince belirlenir.
