@@ -40,8 +40,8 @@ WORDS = {
         ),
         "notes": (
             "Aynı insanlar iki sürümde de sayıldı. Yeni eşik, kare başına yanlış alarm asıl"
-            " modeldeki kadar olsun diye eğitim günlerinde seçildi.\nVeri: LTDv2, CC BY-NC 4.0."
-            " Kayıt: {}"
+            " modeldeki kadar olsun diye, modelin ölçmediği günlerde seçildi.\nVeri: LTDv2,"
+            " CC BY-NC 4.0. Kayıt: {}"
         ),
         "obstacles": ("direk", "halatlar"),
     },
@@ -60,8 +60,8 @@ WORDS = {
         ),
         "notes": (
             "The same people are counted in both versions. The new threshold keeps false alarms per"
-            " frame equal to the original model's; it was chosen on training days.\nData: LTDv2,"
-            " CC BY-NC 4.0. Record: {}"
+            " frame equal to the original model's; it was chosen on days that model does not"
+            " measure.\nData: LTDv2, CC BY-NC 4.0. Record: {}"
         ),
         "obstacles": ("pole", "cables"),
     },
