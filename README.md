@@ -21,40 +21,12 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 
 ## Nasıl çalışıyor?
 
-```mermaid
-flowchart TD
-    accTitle: KörSaat'in akışı
-    accDescr: Etiketlerden kare seçilir ve indirilir. Günler ikiye ayrılır, iki model eğitilir, her model öteki grubun günlerini ölçer. Sonuç iki kapıdan geçemez ve proje durur.
-    subgraph veri["1. Veri"]
-        direction LR
-        labels["<b>Etiketler</b><br>181 gün, 373.149 kare"]
-        chosen["<b>Kare seçimi</b><br>her saatten 1.290,<br>toplam 30.960 kare"]
-        frames["<b>Kısmi indirme</b><br>48 GB'lık zip'ten<br>yalnız seçilen kareler"]
-        labels --> chosen --> frames
-    end
-    subgraph model["2. Eğitim ve ölçüm"]
-        direction LR
-        daysA["<b>A günleri</b><br>91 gün"] -- eğitir --> modelA["<b>A modeli</b><br>YOLO26n"]
-        daysB["<b>B günleri</b><br>90 gün"] -- eğitir --> modelB["<b>B modeli</b><br>YOLO26n"]
-        modelA -- "B günlerini ölçer" --> match["<b>Etiketle karşılaştırma</b><br>bulundu, kaçtı, yanlış alarm"]
-        modelB -- "A günlerini ölçer" --> match
-    end
-    subgraph karar["3. Karar"]
-        direction LR
-        hours{{"<b>Kapı 1: saat</b><br>fark en az 10 puan mı?"}}
-        weather{{"<b>Kapı 2: sıcaklık</b><br>fark en az 10 puan ve<br>yıldan bağımsız mı?"}}
-        hours -- gösterilemedi --> weather
-        hours -. geçilseydi .-> map["<b>Kör nokta haritası</b><br>hiç başlanmadı"]
-        weather -. geçilseydi .-> map
-    end
-    veri --> model -- "yakalama oranı ve<br>güven aralığı" --> karar -- "iki kapı da geçilmedi" --> stop(["<b>Proje durdu</b>"])
-    classDef stopped stroke:#ec4647,stroke-width:3px
-    classDef planned stroke-dasharray:5 5
-    classDef band fill:none,stroke:#8c959f
-    class stop stopped
-    class map planned
-    class veri,model,karar band
-```
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/akis-koyu.png">
+  <img src="docs/akis.png" alt="Akış. 1, veri: etiketlerden (181 gün, 373.149 kare) her saatten 1.290, toplam 30.960 kare seçilir, 48 GB'lık zip'ten yalnız bunlar indirilir. 2, eğitim ve ölçüm: A modeli A günleriyle, B modeli B günleriyle eğitilir; her model öteki grubun günlerini ölçer, sonuç etiketle karşılaştırılır. 3, karar: saat kapısı ve sıcaklık kapısı geçilmez, yıl farkının sınırı 7,5 puandan 10'a çıkarılıp devam edilir. Sırada kör nokta haritası var.">
+</picture>
+</p>
 
 1. **Kare seçimi.** Veri, Danimarka'da bir limanı sekiz ay izleyen sabit bir termal kameradan geliyor ([LTDv2](https://huggingface.co/datasets/vapaau/LTDv2)). Gece 01-05 arasında kayıt az. Model bu saatleri eğitimde az görseydi, ondan gelen kusuru kameranın kusuru sanabilirdim; bu yüzden her saatten eşit sayıda kare aldım.
 2. **Kısmi indirme.** Kareler 48 GB'lık tek bir zip'in içinde. Betik önce zip'in sonundaki dizini okuyor, sonra yalnız seçilen kareleri istiyor. Etiketlerle birlikte yaklaşık 2,6 GB iniyor.
@@ -87,11 +59,11 @@ Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre]
 
 Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce son bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Onun şartlarını da ölçmeden önce yazdım.
 
-| Kapı | Şart | Çıkan | Sonuç |
-|---|---|---|---|
-| 1. Saat | İki saat arasındaki farkın alt ucu en az 10 puan | 8,8 puan [1,7, 15,9] | Sağlanmadı |
-| 2. Sıcaklık | En soğuk ile en sıcak hava arasındaki farkın alt ucu en az 10 puan | 14,9 puan [11,2, 18,6] | Sağlandı |
-| 2. Sıcaklık | Aynı sıcaklıkta 2020 ile 2021 arasındaki fark en çok 7,5 puan | 7,85 puan [-1,4, 17,1] | Sağlanmadı |
+| Kapı | Şart | Çıkan |
+|---|---|---|
+| 1.&nbsp;Saat | İki saat arasındaki farkın alt ucu en az 10 puan | 8,8 puan [1,7, 15,9]. **Sağlanmadı** |
+| 2.&nbsp;Sıcaklık | En soğuk ile en sıcak hava arasındaki farkın alt ucu en az 10 puan | 14,9 puan [11,2, 18,6]. **Sağlandı** |
+| 2.&nbsp;Sıcaklık | Aynı sıcaklıkta 2020 ile 2021 arasındaki fark en çok 7,5 puan | 7,85 puan [-1,4, 17,1]. **Sağlanmadı** |
 
 Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Oradaki aralıklar %97,5, çünkü aynı veriye ikinci kez bakıyordum.
 

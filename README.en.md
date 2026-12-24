@@ -23,40 +23,12 @@ The share of people found is called **recall**.
 
 ## How it works
 
-```mermaid
-flowchart TD
-    accTitle: How KörSaat works
-    accDescr: Frames are chosen from the labels and downloaded. The days are split in two, two models are trained, and each model measures the other group's days. The result does not pass either gate and the project stops.
-    subgraph data["1. Data"]
-        direction LR
-        labels["<b>Labels</b><br>181 days, 373,149 frames"]
-        chosen["<b>Frame selection</b><br>1,290 per hour of day,<br>30,960 in total"]
-        frames["<b>Partial download</b><br>only the chosen frames<br>from a 48 GB zip"]
-        labels --> chosen --> frames
-    end
-    subgraph model["2. Training and measuring"]
-        direction LR
-        daysA["<b>A days</b><br>91 days"] -- trains --> modelA["<b>Model A</b><br>YOLO26n"]
-        daysB["<b>B days</b><br>90 days"] -- trains --> modelB["<b>Model B</b><br>YOLO26n"]
-        modelA -- "measures B days" --> match["<b>Compare with labels</b><br>found, missed, false alarm"]
-        modelB -- "measures A days" --> match
-    end
-    subgraph decision["3. Decision"]
-        direction LR
-        hours{{"<b>Gate 1: hour</b><br>at least 10 points apart?"}}
-        weather{{"<b>Gate 2: temperature</b><br>at least 10 points apart,<br>and not due to the year?"}}
-        hours -- "not shown" --> weather
-        hours -. "if passed" .-> map["<b>Blind-spot map</b><br>never started"]
-        weather -. "if passed" .-> map
-    end
-    data --> model -- "recall and<br>confidence intervals" --> decision -- "neither gate passed" --> stop(["<b>Project stopped</b>"])
-    classDef stopped stroke:#ec4647,stroke-width:3px
-    classDef planned stroke-dasharray:5 5
-    classDef band fill:none,stroke:#8c959f
-    class stop stopped
-    class map planned
-    class data,model,decision band
-```
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
+  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. Next is the blind-spot map.">
+</picture>
+</p>
 
 1. **Frame selection.** The data comes from a fixed thermal camera that watched a harbour in Denmark for eight months ([LTDv2](https://huggingface.co/datasets/vapaau/LTDv2)). There is little footage between 01:00 and 05:00. If the model saw less of those hours, I would mistake a training problem for a camera problem, so I took the same number of frames from every hour.
 2. **Partial download.** The frames sit in a single 48 GB zip. The script reads the index at the end of the zip first, then asks only for the chosen frames. With the labels, that is about 2.6 GB.
@@ -87,11 +59,11 @@ More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](
 
 I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one last question before closing the project: maybe what matters is not the hour but the air temperature. I wrote its conditions before measuring too.
 
-| Gate | Condition | Result | Outcome |
-|---|---|---|---|
-| 1. Hour | Lower end of the gap between two hours is at least 10 points | 8.8 points [1.7, 15.9] | Not met |
-| 2. Temperature | Lower end of the gap between the coldest and warmest weather is at least 10 points | 14.9 points [11.2, 18.6] | Met |
-| 2. Temperature | At the same temperature, 2020 and 2021 differ by at most 7.5 points | 7.85 points [-1.4, 17.1] | Not met |
+| Gate | Condition | Result |
+|---|---|---|
+| 1.&nbsp;Hour | Lower end of the gap between two hours is at least 10 points | 8.8 points [1.7, 15.9]. **Not met** |
+| 2.&nbsp;Temperature | Lower end of the gap between the coldest and warmest weather is at least 10 points | 14.9 points [11.2, 18.6]. **Met** |
+| 2.&nbsp;Temperature | At the same temperature, 2020 and 2021 differ by at most 7.5 points | 7.85 points [-1.4, 17.1]. **Not met** |
 
 Gate 2 needed both of its conditions. Its intervals are 97.5%, because I was looking at the same data a second time.
 
