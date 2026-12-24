@@ -193,8 +193,8 @@ def alarm_rate(
 def changes(name: str, people: People, found: np.ndarray, weak: np.ndarray) -> dict[str, float]:
     """Ortalama değişim, hücre hücre değişim ve kaybın zayıf hücrelerde toplanıp toplanmadığı.
 
-    Ortalama aynı kalsa bile bulunan insanlar değişmiş olabilir; yeni kaçanların ve yeni bulunanların
-    payı ayrıca yazılır. Kör hücrelerin listesi değiştiyse kaçının değiştiği de.
+    Ortalama aynı kalsa bile bulunan insanlar değişmiş olabilir; yeni kaçanların ve yeni
+    bulunanların payı ayrıca yazılır. Kör hücrelerin listesi değiştiyse kaçının değiştiği de.
     """
     numbers = {}
     for weather, hot in zip(WEATHERS, (False, True), strict=True):

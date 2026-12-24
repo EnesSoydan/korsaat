@@ -1,0 +1,99 @@
+{
+  "name": "kucuk-bakis",
+  "gate": null,
+  "params": {
+    "bits": [
+      32,
+      16,
+      8
+    ],
+    "size": [
+      480,
+      640
+    ]
+  },
+  "seed": 0,
+  "metrics": {},
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/seyrek/frames.csv",
+      "bytes": 664340,
+      "sha256": "463de8fcc9338dc6d6ea58e5fb0c238d8c46748eaf8405617956c39dfe8fd3df"
+    },
+    {
+      "path": "./data/ltdv2/seyrek/people.csv",
+      "bytes": 4445918,
+      "sha256": "46a7c0c64fc5de270a15164c69aaa2e2e5461fb9f76b5ae2304b94b2e51d2870"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/run.json",
+      "bytes": 1529,
+      "sha256": "8e5c0cbea4a128050f806d00b7dac85e9e253f220a96abae48ef7ceed7cf08f2"
+    },
+    {
+      "path": "./runs/20261223-200248-egitim-a/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "4a84125f95c352d7c324800febf6c92f0e396362389719556a5424815c4bf35f"
+    },
+    {
+      "path": "./runs/20261223-212642-egitim-b/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "6de11f3d867eb52823c6feda7ed1b7bcd1f9ee19e7327ce92e369ea69db4bc08"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/a/model-32.engine",
+      "bytes": 60990017,
+      "sha256": "199e9da35a6c5e9e09fc75203a0f6a2efc1bc8a10a86f18ff69b2ce9e6df292a"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/b/model-32.engine",
+      "bytes": 60289457,
+      "sha256": "48b1c9755dac6d8769b671f0adda113ef30101fd12a942d491be7b3ec079156e"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/a/model-16.engine",
+      "bytes": 46191311,
+      "sha256": "a2f28f0fa73b71df0f039edc5977b369d29f644ce79f655b940bc1618fe9183c"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/b/model-16.engine",
+      "bytes": 46779855,
+      "sha256": "8a229817caf002724b87042e256c1e5aac9333a142b216dc45e03e879aa23b66"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/a/model-8.engine",
+      "bytes": 37808040,
+      "sha256": "a757386a8099fb403959ec9aeb0645222e77197e4cd7d3c20e645c66fbb7e105"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/b/model-8.engine",
+      "bytes": 37681544,
+      "sha256": "37cd34e880e0400b528752c191d5b4a98e975113c2038d18dd9d22102a98494f"
+    }
+  ],
+  "started_at": "2026-12-24T23:24:47+00:00",
+  "command": "scripts/look_shrunk.py",
+  "code": {
+    "commit": "c44dbf8c8715",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 592.4,
+  "status": "ok"
+}
