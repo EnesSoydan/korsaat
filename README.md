@@ -168,6 +168,7 @@ uv run scripts/measure_control.py       # yapıştırmanın kendisini sınar
 uv run scripts/measure_placed_map.py    # konan insanlarla harita ve sınavı
 uv run scripts/draw_placed_map.py       # iki haritayı yan yana çizer
 uv run scripts/draw_steps.py            # adımların resimlerini çizer
+uv run scripts/draw_scene.py            # direğin, halatların ve yolun resmini çizer
 ```
 
 ## Klasörler

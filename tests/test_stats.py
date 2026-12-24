@@ -68,3 +68,15 @@ def test_rank_agreement_matches_scipy():
 def test_constant_map_is_refused():
     with pytest.raises(ValueError, match="aynı"):
         rank_agreement(np.full(20, 0.5), np.arange(20))
+
+
+def test_more_draws_do_not_narrow_the_interval():
+    rng = np.random.default_rng(0)
+    counts = np.column_stack([rng.integers(0, 21, 60), np.full(60, 20)])
+
+    def rate(total):
+        return total[..., 0] / total[..., 1]
+
+    few, many = (day_bootstrap(counts, rate, draws=draws) for draws in (2_000, 50_000))
+    assert few != many
+    assert few.high - few.low == pytest.approx(many.high - many.low, rel=0.1)

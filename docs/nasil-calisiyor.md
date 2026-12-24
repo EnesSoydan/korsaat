@@ -35,7 +35,7 @@ Parantez içindeki numaralar resimdeki adımlar.
 2. **Bulundu mu? (3).** Etiketteki kutu insanın durduğu yeri, YOLO'nunki bulduğunu düşündüğü yeri gösterir. İki kutunun ortak alanı, birlikte kapladıkları alanın en az yarısıysa insanı bulunmuş sayıyoruz. Bu orana **IoU** denir. YOLO'nun kutuya verdiği güven de en az 0,25 olmalı. Boyu 8 pikselden kısa olanlar ve kalabalıkta üst üste binenler hesaba girmiyor. Kod: `found_people`, [recall.py](../src/korsaat/recall.py).
 3. **Hücreler (4).** Görüntüyü 24×24 piksellik hücrelere bölüyoruz, insanı ayağının bastığı hücrede sayıyoruz. Yeterince ayrı günde insan geçen 86 hücre haritaya giriyor. Kod: `foot_cell` ve `map_cells`, [scene_map.py](../src/korsaat/scene_map.py).
 4. **Oran (5).** Bulunan insan bölü geçen insan. Adı **yakalama oranı** (recall). Turuncunun koyuluğu kaçanların payı. Kod: `cell_rate`, aynı dosyada.
-5. **Aralık (6).** Her oranın bir %95 aralığı var. Aynı günün kareleri birbirine çok benzediği için kareleri değil günleri yeniden çekiyoruz: aynı gün birden çok kez gelebilecek şekilde, aynı sayıda gün seçip oranı baştan hesaplıyoruz. Bunu 10.000 kez yapınca oranın ne kadar oynadığı görülüyor; yöntemin adı **bootstrap**. Aralığın üst ucu bile %50'nin altındaysa hücreye **kör** diyoruz. Kod: `day_bootstrap`, [stats.py](../src/korsaat/stats.py).
+5. **Aralık (6).** Her oranın bir %95 güven aralığı var; nasıl bulunduğu aşağıda. Aralığın üst ucu bile %50'nin altındaysa hücreye **kör** diyoruz. Kod: `cell_rate`, aynı dosyada.
 
 Renkler ne sıcaklığı ne de modelin görüntüde nereye baktığını gösteriyor. Her renk, o hücrede sayılmış bir oran.
 
@@ -56,6 +56,22 @@ Renkler ne sıcaklığı ne de modelin görüntüde nereye baktığını göster
 
 Kod bunu ölçüme giren 132.708 etiketin hepsi için yapıyor; aynı insan, göründüğü her karede yeniden sayılıyor. Yöntemin adı **ızgarada sayma** (spatial binning, 2D histogram): noktaları eşit hücrelere dağıtıp her hücrede bir sayı hesaplamak. Hazır bir ısı haritası aracı kullanmadık. Saymayı NumPy, çizimi Matplotlib yapıyor.
 
+### %95 güven aralığı nasıl bulunuyor?
+
+<p><img src="aralik.png" width="560" alt="Dört kutu. 1, 90 günün her birinde bulunan insanların yüzdesi; noktalar sıfırdan yüze kadar dağılmış, ortalama 54. 2, 10.000 çekilişin sonucu: 54'ün çevresinde çan biçiminde toplanıyor, ortadaki yüzde 95'i 49 ile 59 arasında. 3, aralık yüzde 90 için 50,2 ile 58,5, yüzde 95 için 49,3 ile 59,3, yüzde 99 için 47,7 ile 60,7. 4, çekiliş sayısı 1.000, 10.000 ya da 100.000 olunca aralık neredeyse aynı kalıyor"></p>
+
+Resimdeki, yukarıdaki örnekte uzakta duran insanın hücresi.
+
+1. **Günlerin tablosu (1).** Bu hücreden 90 ayrı sıcak günde geçilmiş. Her gün için iki sayı var: geçen ve bulunan. Model bu iş için yeniden çalışmıyor.
+2. **Çekiliş (2).** 90 günün içinden rastgele 90 gün çekiyoruz; aynı gün birkaç kez gelebilir, bazıları hiç gelmez. Oranı bu günlerle baştan hesaplıyoruz. İlk üç çekiliş %56,7, %52,7 ve %51,1 verdi. Bunu 10.000 kez yapıyoruz; yöntemin adı **bootstrap**.
+3. **Aralık (2).** 10.000 sonucu sıraya dizip alttan ve üstten %2,5'ini atıyoruz. Kalanın iki ucu aralık: %54 [49, 59]. Az günle hesaplanan hata gerçeğinden küçük çıktığı için aralığı biraz da açıyoruz, yüz günde %2 kadar. Kod: `day_bootstrap`, [stats.py](../src/korsaat/stats.py).
+
+**%95'i 10.000 çekiliş vermiyor, biz seçiyoruz (4).** Çekilişler oranın ne kadar oynadığını gösterir. %95, bu oynamanın ne kadarını aralığa aldığımız. 100.000 çekiliş de aynı aralığı veriyor.
+
+**Neden %95 (3)?** Bilimde yerleşmiş bir alışkanlık, matematiksel bir zorunluluk değil. Ölçümü başka günlerle tekrar tekrar yapsak, %95'lik aralıkların yaklaşık yirmide biri gerçek oranı kaçırır. %90'da onda biri, %99'da yüzde biri kaçırır, ama emin olmanın bedeli daha geniş bir aralık. Bu hücrede %90 seçseydik "insanların yarısından çoğu bulunuyor" derdik; %95 ile diyemiyoruz. Düzeyi, sonuca göre seçmemek için ölçümden önce yazdık. İlk kapıdan sonraki kapılarda %97,5 kullandık, çünkü aynı veriye yeniden bakıyorduk; her yeni soru, şans eseri "evet" çıkma ihtimalini artırır.
+
+**Neden görüntüleri değil günleri çekiyoruz?** Aynı günün görüntüleri birbirine çok benzer, ayrı kanıt sayılmaz. Bu hücrede görüntüleri çekseydik aralık 10 puan yerine 3,5 puan genişlikte çıkar, kendimizi olduğumuzdan emin sanırdık.
+
 ### Uzaklığın payını çıkarınca
 
 [İkinci haritada](harita-esit-uzaklik.png) her insanın sonucundan, onunla aynı boyda görünenlerin ortalaması çıkarılıyor. Uzaklığın payı böylece gidiyor, yerin payı kalıyor. Direğin ve halatların etkisi orada görülüyor.
@@ -75,11 +91,24 @@ Gerçek insanlar yalnız geçtikleri yeri gösterir. Kimsenin geçmediği yeri �
 
 Sonra kareye yine, o günü eğitimde görmemiş model bakıyor. Harita, 1. bölümdeki yolla bu kez konan insanlardan çıkıyor.
 
+### Direk, halatlar ve yol nereden geldi?
+
+<p><img src="sahne-adimlari.png" width="560" alt="Dört kutu. 1, günlerin ortancası olan sahne: ortada direk, önde halatlar, geride yol ve binalar. 2, aynı sahnede insanların örtüldüğü pikseller turuncu; halatlar ince çizgiler hâlinde görünüyor. 3, kullanılan engeller: direk dolu turuncu, dokuz halat ince çizgi. 4, yolun dört noktasında, orada duran insanın boyunu gösteren çubuklar; uzakta 15, yakında 59 piksel"></p>
+
+Haritanın arkasındaki direk, yol ve binalar görüntünün kendisi. Hiçbirini çizmedik, işaretlemedik. İnsan yerleştirirken ise iki şeyi bilmek gerekti: önünde ne duruyor ve orada kaç piksel görünür?
+
+1. **Örtülen yerler (2).** İnsan halatın arkasından geçerken halatın üstündeki pikseller değişmiyor. Her pikselde, arkadan geçen insanların ne kadarının göründüğünü saydık; halatlar kendiliğinden çizgi çizgi ortaya çıktı. Kod: `look_behind`, [calibrate_scene.py](../scripts/calibrate_scene.py).
+2. **Halatlar (3).** Kod, gösterdiğimiz bölgelerde bütün düz çizgileri deneyip en çok örtenleri sıraladı. Sahnedeki halatlara uyan dokuzunu biz seçtik. Her birinin ne kadar örttüğünü 21 hazırlık gününde ölçtük.
+3. **Direk (3).** Arkasındaki insan hiç görünmüyor. Kenarlarını sahne resminden elle okuduk, sonra ölçüme göre düzelttik.
+4. **Yolun eğimi (4).** Yolu ayrı bir bölge olarak işaretlemedik. Yürüyenlerin etiketlerinden, ayağın yerine göre boyu veren bir doğru bulduk: ayak görüntüde ne kadar aşağıdaysa insan o kadar uzun görünüyor. Kod: `fit_ground`, [scene.py](../src/korsaat/scene.py).
+
+Direğin ve halatların yerleri `calibrate_scene.py` içinde sabit sayılar olarak duruyor; onları arayan betik depoda yok. Haritaların üstündeki "direk" ve "halatlar" yazılarını da elle koyduk.
+
 ## 3. Doğru olduğunu nasıl sınadık?
 
 <p><img src="sinavlar.png" width="560" alt="Dört grafik, her nokta bir hücre. Solda A günlerinin oranı ile B günlerinin oranı, uyum soğukta 0,83, sıcakta 0,87. Sağda gerçek insanların oranı ile konan insanların oranı, uyum soğukta 0,83, sıcakta 0,91. Noktalar dördünde de eşitlik çizgisinin çevresinde toplanıyor"></p>
 
-**Uyum**, iki ölçümün hücreleri aynı sıraya koyma derecesi (Spearman): 1 aynı sıra, 0 ilgisiz. Yüzdeye değil sıraya bakıyoruz, çünkü haritadan beklediğimiz en kötü yeri göstermesi. Köşeli parantezler güven aralığı.
+**Uyum**, iki ölçümün hücreleri aynı sıraya koyma derecesi (Spearman): 1 aynı sıra, 0 ilgisiz. Yüzdeye değil sıraya bakıyoruz, çünkü haritadan beklediğimiz en kötü yeri göstermesi. Köşeli parantezler güven aralığı: kontrol deneyinde %95, ötekilerde %97,5.
 
 | Soru | Nasıl baktık? | Ne çıktı? |
 |---|---|---|

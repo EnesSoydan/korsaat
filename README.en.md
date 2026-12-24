@@ -170,6 +170,7 @@ uv run scripts/measure_control.py       # tests the pasting itself
 uv run scripts/measure_placed_map.py    # the map from placed people and its test
 uv run scripts/draw_placed_map.py       # draws the two maps side by side
 uv run scripts/draw_steps.py            # draws the step-by-step pictures
+uv run scripts/draw_scene.py            # draws the pole, cable and ground picture
 ```
 
 ## Folders

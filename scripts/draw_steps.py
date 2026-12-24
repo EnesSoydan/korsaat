@@ -1,4 +1,4 @@
-"""docs/nasil-calisiyor.md sayfasındaki üç resmi çizer: harita, yerleştirme ve ikisinin sınavı.
+"""docs/nasil-calisiyor.md sayfasındaki resimleri çizer: harita, aralık, yerleştirme, sınavlar.
 
     uv run scripts/draw_steps.py
 
@@ -36,6 +36,7 @@ from korsaat.recall import compare_frames, enters_gate
 from korsaat.runs import ROOT
 from korsaat.scene import SHAPE, Ground
 from korsaat.scene_map import CELL, COLUMNS, ROWS, WARM, foot_cell
+from korsaat.stats import day_bootstrap, resample_days
 
 DATA = ROOT / "data/ltdv2"
 WIDTH, EDGE, GAP = 5.4, 0.12, 0.14  # inç; telefonda da okunsun diye dar
@@ -56,11 +57,13 @@ SOURCE, TARGET = (214, 251), (174, 176)  # çizilen insanın ayağı: kesildiği
 WINDOW = (54, 66)  # yerleştirme resminde görünen parçanın eni ve boyu, piksel
 ZOOM = ((4, 5), (3, 4, 5))  # yakından gösterilen hücreler: satırlar, sütunlar
 DOTS = (3000, 260)  # çizilen nokta sayısı: bütün sahnede, yakından gösterilen her hücrede
+EXAMPLE = 68  # aralığı adım adım gösterilen hücre: 4. satır, 4. sütun
 
 
 class Measured(NamedTuple):
-    """Ölçüme giren insanlar: ayağının yeri, hücresi, gününün grubu, havası, bulunup bulunmadığı."""
+    """Ölçüme giren insanlar: günü, ayağının yeri, hücresi, gününün grubu, havası, bulundu mu."""
 
+    days: np.ndarray
     feet: np.ndarray
     cells: np.ndarray
     halves: np.ndarray
@@ -74,6 +77,7 @@ def main() -> None:
     measured = measured_people()
     for name, figure in (
         ("harita-adimlari", draw_map_steps(ground, measured)),
+        ("aralik", draw_interval(measured)),
         ("yerlestirme-adimlari", draw_placing_steps(ground, seen)),
         ("sinavlar", draw_exams(measured)),
     ):
@@ -93,7 +97,8 @@ def measured_people() -> Measured:
     frame, boxes = labels.person_frame[gate], labels.boxes[gate]
     warm = read_temperatures(DATA, labels.names) >= WARM
     feet = boxes[:, :2] + boxes[:, 2:] * (0.5, 1)
-    return Measured(feet, foot_cell(boxes), groups[frame], warm[frame], found[gate])
+    cells, halves = foot_cell(boxes), groups[frame]
+    return Measured(labels.days[frame], feet, cells, halves, warm[frame], found[gate])
 
 
 def draw_map_steps(ground: Ground, measured: Measured) -> Figure:
@@ -198,6 +203,101 @@ def draw_days(axes: Axes, ground: Ground) -> None:
     axes.set(xlim=(0, 1), ylim=(1, 0), aspect="auto")
 
 
+def draw_interval(measured: Measured) -> Figure:
+    """Tek bir hücrenin %95 aralığı: günler, çekilişler, güven düzeyi ve çekiliş sayısı."""
+    here = measured.warm & (measured.cells == EXAMPLE)
+    _, day = np.unique(measured.days[here], return_inverse=True)
+    counts = np.column_stack([np.bincount(day, measured.found[here]), np.bincount(day)])
+    record = last_record("harita")
+    known = [metrics(record)[f"warm_cell_{EXAMPLE}{end}"] for end in ("", "_low", "_high")]
+    levels = {level: day_bootstrap(counts, share, level) for level in (0.90, 0.95, 0.99)}
+    if not np.allclose(levels[0.95], known):
+        raise ValueError("Saklanan tahminler son harita kaydıyla uyuşmuyor.")
+    rate, low, high = 100 * np.array(levels[0.95])
+    found, passed = counts.sum(axis=0).astype(int)
+
+    figure, (each_day, draws, level_rows, draw_rows) = sheet(
+        "%95 güven aralığı nasıl çıkıyor?",
+        (
+            (
+                "1. Her gün başka",
+                "Her nokta bir gün: geçenlerin yüzde kaçı\nbulundu. Büyük nokta, çok insan demek.",
+            ),
+            (
+                "2. Günleri 10.000 kez yeniden çek",
+                "Her çekilişte oran baştan hesaplanır.\nMavi: ortadaki %95. Uçları aralığı verir.",
+            ),
+            (
+                "3. %95 yerine başkası olsa?",
+                "Daha emin olmak aralığı genişletir.\nKesik çizgi: insanların yarısı bulundu.",
+            ),
+            (
+                "4. Daha çok çekiliş yapsak?",
+                "Aralık daralmaz. Onu daha çok çekiliş\ndeğil, daha çok gün daraltır.",
+            ),
+        ),
+        f"Örnek: sıcak havada tek bir hücre, {len(counts)} gün. {thousands(passed)} geçişin"
+        f" {thousands(found)} tanesi bulundu, %{rate:.0f}. Model\nyeniden çalışmaz, yalnız günlerin"
+        f" sayıları yeniden toplanır. Kayıt: runs/{record.parent.name}",
+        columns=2,
+        ratio=0.72,
+    )
+    plot = plain_plot(each_day, (-2, len(counts) + 1), (0, 104), f"{len(counts)} gün, sırayla")
+    plot.axhline(rate, color=DARK.soft_text, linewidth=1, linestyle=(0, (4, 3)))
+    plot.scatter(
+        np.arange(len(counts)),
+        100 * share(counts),
+        s=4 + 0.6 * counts[:, 1],
+        color=BETTER,
+        ec=DARK.surface,
+        lw=0.6,
+    )
+    plot.set(xticks=(), yticks=(0, 50, 100))
+    plot.set_ylabel("Bulunan, %", size=8, color=DARK.soft_text, labelpad=0)
+
+    span = (44, 65)
+    step = (high - low) / 20
+    edges = np.arange(low - 12 * step, high + 12.5 * step, step)
+    tall, _ = np.histogram(100 * share(resample_days(counts)), edges)
+    middle = edges[:-1] + step / 2
+    inside = (middle > low) & (middle < high)
+    plot = plain_plot(draws, span, (0, 1.04 * tall.max()), "Bulunan, %")
+    plot.bar(middle, tall, 0.86 * step, color=np.where(inside, BETTER, DARK.soft_text))
+    plot.set(xticks=(low, rate, high), yticks=())
+    plot.set_xticklabels([f"{value:.0f}" for value in (low, rate, high)])
+
+    plot = plain_plot(level_rows, span, (-0.6, 2.6), "Bulunan, %")
+    ranges = [(f"%{100 * level:.0f}", *one[1:]) for level, one in levels.items()]
+    draw_ranges(plot, ranges, bold="%95")
+    plot = plain_plot(draw_rows, span, (-0.6, 3.6), "Bulunan, %")
+    ranges = [
+        (thousands(many), *day_bootstrap(counts, share, draws=many)[1:])
+        for many in (100, 1000, 10_000, 100_000)
+    ]
+    draw_ranges(plot, ranges, bold="10.000")
+    return figure
+
+
+def share(counts: np.ndarray) -> np.ndarray:
+    """[bulunan, geçen] sayılarından oran."""
+    return counts[..., 0] / counts[..., 1]
+
+
+def draw_ranges(axes: Axes, ranges: Sequence[tuple[str, float, float]], bold: str) -> None:
+    """Alt alta aralıklar; projede kullanılan mavi, ötekiler gri."""
+    axes.axvline(50, color=DARK.baseline, linewidth=1, linestyle=(0, (4, 3)))
+    for row, (name, low, high) in enumerate(ranges):
+        color = BETTER if name == bold else DARK.soft_text
+        axes.plot((100 * low, 100 * high), (row, row), color=color, linewidth=3)
+        for end, side, gap in ((low, "right", -0.5), (high, "left", 0.5)):
+            text = f"{100 * end:.1f}".replace(".", ",")
+            axes.text(100 * end + gap, row, text, ha=side, va="center", size=8, color=DARK.text)
+    axes.set(yticks=range(len(ranges)), xticks=(45, 50, 55, 60, 65))
+    axes.set_yticklabels([name for name, _, _ in ranges], color=DARK.text)
+    axes.grid(visible=False, axis="y")
+    axes.invert_yaxis()
+
+
 def draw_placing_steps(ground: Ground, seen: np.ndarray) -> Figure:
     """Çizilen insanı kaydın gerçek bir karesinden keser, direğin yanına koyar."""
     frames = next(clip for clip in clips() if EMPTY_FRAMES[1] in clip)
@@ -298,18 +398,31 @@ def draw_pairs(
     axes: Axes, across: Sequence[float], up: Sequence[float], x_name: str, y_name: str
 ) -> None:
     """Aynı hücrenin iki ayrı ölçümünü karşılaştıran noktalar."""
-    plot = axes.inset_axes((0.15, 0.17, 0.83, 0.81), facecolor=DARK.surface)
+    plot = plain_plot(axes, (0, 102), (0, 102), x_name, bottom=0.17)
     plot.plot((0, 100), (0, 100), color=DARK.baseline, linewidth=1, linestyle=(0, (4, 3)))
     plot.scatter(
         100 * np.array(across), 100 * np.array(up), s=20, color=BETTER, ec=DARK.surface, lw=0.6
     )
-    plot.set(xlim=(0, 102), ylim=(0, 102), xticks=(0, 50, 100), yticks=(0, 50, 100))
-    plot.set_xlabel(x_name, size=8, color=DARK.soft_text, labelpad=2)
+    plot.set(xticks=(0, 50, 100), yticks=(0, 50, 100))
     plot.set_ylabel(y_name, size=8, color=DARK.soft_text, labelpad=0)
+
+
+def plain_plot(
+    axes: Axes,
+    across: tuple[float, float],
+    up: tuple[float, float],
+    x_name: str,
+    bottom: float = 0.22,
+) -> Axes:
+    """Kutunun içinde, yazılarına yer bırakan sade bir grafik."""
+    plot = axes.inset_axes((0.15, bottom, 0.83, 0.98 - bottom), facecolor=DARK.surface)
+    plot.set(xlim=across, ylim=up)
+    plot.set_xlabel(x_name, size=8, color=DARK.soft_text, labelpad=2)
     plot.tick_params(colors=DARK.soft_text, labelsize=8, length=0)
     plot.grid(color=DARK.grid, linewidth=0.6)
     plot.set_axisbelow(True)
     plot.spines[:].set_visible(False)
+    return plot
 
 
 def sheet(

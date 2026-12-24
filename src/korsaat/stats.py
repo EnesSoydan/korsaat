@@ -53,6 +53,7 @@ def day_bootstrap(
     statistic: Callable[[np.ndarray], np.ndarray],
     confidence: float = 0.95,
     seed: int = 0,
+    draws: int | None = None,
 ) -> Interval:
     """Günleri yeniden örnekleyerek aralık bulur.
 
@@ -64,7 +65,7 @@ def day_bootstrap(
     if len(counts) < MIN_GROUPS:
         raise ValueError(f"{len(counts)} günle aralık hesaplanmaz, en az {MIN_GROUPS} topla.")
     with np.errstate(invalid="ignore"):  # hiç insan çekilmeyen tekrar sonuçsuz kalır, atlanır
-        values = statistic(resample_days(counts, seed))
+        values = statistic(resample_days(counts, seed, draws))
     tail = stats.norm.sf(widen(stats.norm.isf((1 - confidence) / 2), len(counts)))
     low, high = np.nanquantile(values, [tail, 1 - tail])
     return Interval(float(statistic(counts.sum(axis=0))), float(low), float(high))
