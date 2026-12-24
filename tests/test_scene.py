@@ -61,6 +61,15 @@ def test_the_ground_behind_someone_who_never_moves_is_unknown():
     np.testing.assert_allclose(empty_scene(frames, hidden), 90)  # insan değil, en yakın zemin
 
 
+def test_ground_seen_only_once_is_not_trusted():
+    hidden = np.ones((6, *SHAPE), bool)
+    hidden[0, :, :100] = False  # bir karede göründü
+    hidden[1:3, :, 200:] = False  # iki karede göründü
+    known = known_ground(hidden)
+    assert not known[:, :200].any()
+    assert known[:, 200:].all()
+
+
 def test_a_cable_hides_only_the_strip_it_covers():
     cable = Cable(100, 200, 200, 220)
     true_share = np.interp(np.abs(cable.distance()), [0.5, 1.5], [0.3, 1])
