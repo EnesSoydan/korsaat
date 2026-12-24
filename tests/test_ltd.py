@@ -7,6 +7,7 @@ import pytest
 from korsaat.ltd import (
     Labels,
     RemoteFile,
+    calibration_frames,
     choose_frames,
     fetch_frames,
     read_labels,
@@ -119,6 +120,16 @@ def test_a_frame_without_a_temperature_is_refused(tmp_path):
     (tmp_path / "temperatures.csv").write_text("\n".join(lines), encoding="utf-8")
     with pytest.raises(ValueError, match="eksik"):
         read_temperatures(tmp_path, names)
+
+
+def test_calibration_sees_every_hour_and_only_training_frames():
+    hours = np.repeat(np.arange(24), 50)
+    labels = Labels(hours, hours, hours, *np.empty((3, 0)))
+    train = np.flatnonzero(np.arange(len(hours)) % 3 > 0)
+    chosen = calibration_frames(labels, np.concatenate([train, train]), 100)
+    assert len(np.unique(chosen)) == 100
+    assert np.isin(chosen, train).all()
+    assert set(np.bincount(hours[chosen])) == {4, 5}
 
 
 def test_quiet_and_busy_hours_get_the_same_share():

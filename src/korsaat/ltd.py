@@ -124,6 +124,21 @@ def training_frames(
     return np.concatenate(equal), np.flatnonzero((groups == group) & held_out)
 
 
+def calibration_frames(labels: Labels, train: np.ndarray, count: int) -> np.ndarray:
+    """Küçültmenin ayarında bakılacak kareler: eğitim karelerinden, her saatten eşit sayıda.
+
+    `train` içinde yinelenen kareler olabilir; seçilenler yinelenmez.
+    """
+    train = np.unique(train)
+    hours = np.unique(labels.hours[train])
+    shares = [count // len(hours) + (place < count % len(hours)) for place in range(len(hours))]
+    chosen = []
+    for hour, share in zip(hours, shares, strict=True):
+        here = train[labels.hours[train] == hour]
+        chosen.append(here[np.linspace(0, len(here) - 1, share).round().astype(int)])
+    return np.concatenate(chosen)
+
+
 def yolo_boxes(boxes: np.ndarray) -> np.ndarray:
     """Kutuları YOLO'nun okuduğu biçime çevirir: merkez, en ve boy, karenin boyutuna oranla."""
     corner, size = boxes[:, :2], boxes[:, 2:]

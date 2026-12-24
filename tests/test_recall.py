@@ -6,6 +6,7 @@ from korsaat.recall import (
     crowded,
     enters_gate,
     found_people,
+    frame_scores,
     hour_gap,
     rate_by_hour,
     size_group,
@@ -58,6 +59,24 @@ def test_boxes_are_compared_only_with_people_in_the_same_frame():
     found, alarms = compare_frames([1, 1, 2, 3], [here, there, here, here], guesses)
     assert found.tolist() == [False, True, False, True]
     assert alarms.tolist() == [1, 0, 0, 2]
+
+
+def test_the_limit_can_be_chosen_after_the_boxes_are_matched():
+    rng = np.random.default_rng(0)
+    frames, people, guesses = [], [], []
+    for frame in range(200):
+        own = np.column_stack([rng.uniform(0, 60, (3, 2)), np.full((3, 2), (10, 25))])
+        near = np.repeat(own, 3, axis=0)
+        near[:, :2] += rng.normal(0, 3, (9, 2))
+        frames += [frame] * 3
+        people += own.tolist()
+        guesses.append(np.column_stack([near[:, :2], near[:, :2] + near[:, 2:], rng.random(9)]))
+    scores = frame_scores(frames, people, guesses)
+    for limit in (0.1, 0.25, 0.7):
+        above = [drawn[drawn[:, 4] >= limit] for drawn in guesses]
+        only = frame_scores(frames, people, above)
+        assert (scores.person >= limit).tolist() == (only.person > 0).tolist()
+        assert (scores.alarm >= limit).sum() == len(only.alarm)
 
 
 def test_people_out_of_frame_order_are_refused():

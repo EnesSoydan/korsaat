@@ -32,45 +32,74 @@ class HourGap(NamedTuple):
 def found_people(
     truth: ArrayLike, boxes: ArrayLike, scores: ArrayLike, min_iou: float = MIN_IOU
 ) -> np.ndarray:
-    """Bir karedeki her etiketli insan için, üstüne oturan bir tahmin olup olmadığı.
+    """Bir karedeki her etiketli insan için, üstüne oturan bir tahmin olup olmadığı."""
+    people = np.asarray(truth, float).reshape(-1, 4)
+    return np.isin(np.arange(len(people)), matched_people(people, boxes, scores, min_iou))
+
+
+def matched_people(
+    truth: ArrayLike, boxes: ArrayLike, scores: ArrayLike, min_iou: float = MIN_IOU
+) -> np.ndarray:
+    """Bir karedeki her tahminin üstüne oturduğu insanın sırası; kimseye oturmuyorsa -1.
 
     Kutular x1, y1, x2, y2 sırasındadır. Tahminler güven sırasıyla dağıtılır ve her biri en çok bir
     insanı karşılar; yoksa kalabalıkta tek kutu herkesi bulmuş görünürdü.
     """
     people = np.asarray(truth, float).reshape(-1, 4)
     guesses = np.asarray(boxes, float).reshape(-1, 4)
-    found = np.zeros(len(people), bool)
+    matched = np.full(len(guesses), -1)
     if not len(people):
-        return found
+        return matched
     overlap = _iou(guesses, people)
     for guess in np.argsort(-np.asarray(scores, float), kind="stable"):
-        free = np.where(found, 0.0, overlap[guess])
-        if free.max() >= min_iou:
-            found[free.argmax()] = True
-    return found
+        person = overlap[guess].argmax()
+        if overlap[guess, person] >= min_iou:
+            matched[guess] = person
+            overlap[:, person] = 0  # bulunan insan başka kutuya sayılmaz
+    return matched
 
 
 def compare_frames(
     person_frame: ArrayLike, people: ArrayLike, guesses: Sequence[np.ndarray]
 ) -> tuple[np.ndarray, np.ndarray]:
+    """Her insanın bulunup bulunmadığı ve her karede kaç kutunun boşa çizildiği."""
+    scores = frame_scores(person_frame, people, guesses)
+    alarms = scores.alarm_frame[scores.alarm >= MIN_SCORE]
+    return scores.person >= MIN_SCORE, np.bincount(alarms, minlength=len(guesses))
+
+
+class FrameScores(NamedTuple):
+    """Etiketlerle tahminlerin karşılaştırması, daha bir güven eşiği seçilmeden."""
+
+    person: np.ndarray  # her insanı bulan kutunun güveni; bulan yoksa 0
+    alarm: np.ndarray  # boşa çizilen her kutunun güveni
+    alarm_frame: np.ndarray  # ve karesi
+
+
+def frame_scores(
+    person_frame: ArrayLike, people: ArrayLike, guesses: Sequence[np.ndarray]
+) -> FrameScores:
     """Etiketlerle tahminleri kare kare karşılaştırır.
 
     İnsanların kutuları x, y, en, boy sırasındadır. Tahminler kare başına bir dizidir; satırları x1,
-    y1, x2, y2, güven. Her insanın bulunup bulunmadığını ve her karede kaç kutunun boşa çizildiğini
-    verir. Kapı ölçümüne girmeyen bir insanı bulan kutu boşa çizilmiş sayılmaz.
+    y1, x2, y2, güven. Kapı ölçümüne girmeyen bir insanı bulan kutu boşa çizilmiş sayılmaz.
+
+    Kutular güven sırasıyla dağıtıldığı için düşük güvenli bir kutu ötekilerin eşleşmesini
+    değiştirmez. Bu yüzden eşik sonradan seçilebilir: eşiği geçemeyen kutu hiç çizilmemiş gibidir.
     """
     person_frame, people = np.asarray(person_frame), np.asarray(people, float)
     if (np.diff(person_frame) < 0).any():
         raise ValueError("İnsanlar kare sırasında değil.")
     corners = np.hstack([people[:, :2], people[:, :2] + people[:, 2:]])
-    by_frame = np.split(corners, np.searchsorted(person_frame, np.arange(1, len(guesses))))
-    found, alarms = [], []
-    for own, drawn in zip(by_frame, guesses, strict=True):
-        drawn = drawn[drawn[:, 4] >= MIN_SCORE]
-        hits = found_people(own, drawn[:, :4], drawn[:, 4])
-        found.append(hits)
-        alarms.append(len(drawn) - hits.sum())
-    return np.concatenate(found), np.array(alarms)
+    starts = np.searchsorted(person_frame, np.arange(len(guesses) + 1))
+    person, alarms = np.zeros(len(people)), []
+    for start, end, drawn in zip(starts[:-1], starts[1:], guesses, strict=True):
+        matched = matched_people(corners[start:end], drawn[:, :4], drawn[:, 4])
+        hit = matched >= 0
+        person[start + matched[hit]] = drawn[hit, 4]
+        alarms.append(drawn[~hit, 4].astype(float))
+    alarm_frame = np.repeat(np.arange(len(guesses)), [len(alarm) for alarm in alarms])
+    return FrameScores(person, np.concatenate(alarms), alarm_frame)
 
 
 def enters_gate(frames: ArrayLike, boxes: ArrayLike) -> np.ndarray:
