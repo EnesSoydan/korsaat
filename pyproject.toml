@@ -1,7 +1,7 @@
 [project]
 name = "korsaat"
 version = "0.1.0"
-description = "Termal bir kamerada insan tespitinin saate, sıcaklığa ve uzaklığa göre nasıl değiştiğini ölçer"
+description = "Termal bir kameranın insanları nerede ve ne zaman kaçırdığını ölçer, haritasını çıkarır"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
