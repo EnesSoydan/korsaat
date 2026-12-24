@@ -130,6 +130,8 @@ def test_calibration_sees_every_hour_and_only_training_frames():
     assert len(np.unique(chosen)) == 100
     assert np.isin(chosen, train).all()
     assert set(np.bincount(hours[chosen])) == {4, 5}
+    # Kareler saatin bütün günlerine yayılır; ilk ve son kare de içindedir.
+    assert np.isin([train[hours[train] == 7].min(), train[hours[train] == 7].max()], chosen).all()
 
 
 def test_quiet_and_busy_hours_get_the_same_share():

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from korsaat.shrunk import cell_changes, equal_alarm_score, gathered, surely_lost
+from korsaat.stats import Interval
 
 DAYS, PER_DAY = 60, 40
 
@@ -41,6 +42,11 @@ def test_a_loss_in_one_cell_is_found_there_and_nowhere_else():
     assert changes[2].high < -0.1
     assert [changes[cell].value for cell in (0, 1, 3)] == [0, 0, 0]
     assert surely_lost(changes, 0.05) == [2]
+
+
+def test_a_cell_is_lost_only_when_its_whole_interval_is_below_the_limit():
+    changes = {3: Interval(-0.08, -0.15, -0.02), 7: Interval(-0.09, -0.12, -0.06)}
+    assert surely_lost(changes, 0.05) == [7]
 
 
 def test_a_small_loss_everywhere_is_not_called_a_lost_cell():

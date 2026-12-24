@@ -53,7 +53,7 @@ def test_boxes_are_compared_only_with_people_in_the_same_frame():
     guesses = [
         np.array([[*box_here, 0.9]]),  # karede kimse yok: yanlış alarm
         np.array([[*box_there, 0.9], [*box_here, 0.2]]),  # ikincisine model güvenmiyor
-        np.empty((0, 5)),
+        np.array([[*box_there, 0.2]]),  # boşa çizilmiş, ama model buna da güvenmiyor
         np.array([[*box_here, 0.3], [*box_here, 0.8], [*box_there, 0.25]]),  # aynı insana iki kutu
     ]
     found, alarms = compare_frames([1, 1, 2, 3], [here, there, here, here], guesses)
