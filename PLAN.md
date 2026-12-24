@@ -59,11 +59,11 @@ Yeni eğitim ve indirme gerekmiyor. Kurallar [docs/tasarim.md](docs/tasarim.md#k
 
 ### Sıradaki adım: yerleştirilen insanlardan harita
 
-Gerçek insanların haritası tuttu, sıra bunda. İlk madde yeni bir öneri ve onay bekliyor, ötekiler ilk tasarımdan.
+Gerçek insanların haritası tuttu, sıra bunda.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 
-- [ ] Kapıya ikinci şart: harita, yalnız uzaklığa bakan tahminden de iyi olmalı. Uzaklık tek başına 0,70 uyum veriyor; 0,6'lık eşik yeri bilen haritayı bilmeyenden ayıramaz.
+- [x] Kapıya ikinci şart: harita, yalnız uzaklığa bakan tahminden de iyi olmalı. Uzaklık tek başına 0,70 uyum veriyor; 0,6'lık eşik yeri bilen haritayı bilmeyenden ayıramaz.
 - [ ] Zemin homografisi: görüntüdeki nokta zeminde kaç metre uzakta?
 - [ ] Hedef fabrikası: insan görüntüsünü ham ve Poisson yöntemiyle yerleştir.
 - [ ] Kontrol deneyi: gerçek kişiyi kesip aynı yere geri yapıştır. Yakalama oranı değişiyorsa kusur yapıştırmadadır, haritaya geçme.
@@ -71,7 +71,7 @@ Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven a
 - [ ] Harita: yakalama olasılığını piksel boyu, kontrast ve konuma bağla; her hücrede aralığını göster.
 - [ ] İkinci sahne: izin alınmış bir alanda kendi yürüyüş çekimin.
 
-**Bitti koşulu:** Harita ile gerçekte ölçülen yakalama oranı arasında Spearman en az 0,6. Altında kalırsa modül ekleme, hedef fabrikasını düzelt.
+**Bitti koşulu:** Harita ile gerçekte ölçülen yakalama oranı arasında Spearman en az 0,6 ve harita, yalnız uzaklığa bakan tahminden daha iyi. Sağlanmazsa modül ekleme, hedef fabrikasını düzelt.
 
 ## Sonra
 

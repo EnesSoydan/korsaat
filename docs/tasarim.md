@@ -201,7 +201,7 @@ Sonuç şöyle okunacak:
 - **Yalnız ikinci şart sağlanmazsa** harita doğrudur ama uzaklıktan fazlasını söylediği gösterilememiş olur; sonuç böyle yazılır.
 - **Birinci şart sağlanmazsa** harita güvenilir değildir ve yayımlanmaz.
 
-Bu kapı, `kapi.toml` içindeki `ilk-surum` kapısının yerine geçmez. O kapı yerleştirilen insanlarla çıkarılacak harita için; eşiği aynı ve daha ölçülmedi.
+Bu kapı, `kapi.toml` içindeki `ilk-surum` kapısının yerine geçmez. O kapı yerleştirilen insanlarla çıkarılacak harita için ve daha ölçülmedi.
 
 Bilinen sınırlar:
 
@@ -248,7 +248,7 @@ Köşeli parantezdekiler %95 aralık; ilk satır 1.000, ötekiler 200 denemeden.
 
 - **Soğuk harita ikinci şartı az farkla geçti.** Uzaklıktan fazlasını söylüyor, ama bu fazlalık çok küçük de olabilir.
 - **Sınanan, haritanın bütünü.** Resimlerdeki hücrelerin aralığı tek tek %95. İki haritada 172 hücre var, birkaçı şansa sapmış olabilir.
-- **Sonraki kapı bu haliyle zayıf.** Yalnız uzaklığa bakan tahmin bile 0,70 uyum veriyor, `ilk-surum` kapısı ise 0,6 istiyor. Yeri hiç bilmeyen bir harita da geçebilir. O ölçümden önce kapıya "yalnız uzaklıktan daha iyi" şartını eklemek gerekir.
+- **Sonraki kapı sıkılaştırıldı.** Yalnız uzaklığa bakan tahmin bile 0,70 uyum veriyor, `ilk-surum` kapısı ise yalnız 0,6 istiyordu; yeri hiç bilmeyen bir harita da geçebilirdi. O kapıya da, daha ölçülmeden, "yalnız uzaklıktan daha iyi" şartı eklendi.
 
 ## Yakın işler
 

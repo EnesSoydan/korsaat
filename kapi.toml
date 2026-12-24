@@ -52,6 +52,14 @@ question = "Görüntüye yerleştirilen insanlardan çıkan harita, gerçekte ö
 
 [[gate.criterion]]
 metric = "map_agreement"
-meaning = "Harita ile gerçek ölçüm arasındaki sıralama uyumu (Spearman)"
+meaning = "Harita ile gerçek ölçüm arasındaki sıralama uyumu (Spearman); soğuk ve sıcak haritadan düşük olanı"
 rule = ">="
 threshold = 0.6
+
+# Ölçümden önce eklendi (24 Aralık 2026): yalnız uzaklığa bakan tahmin de 0,70 uyum veriyor,
+# 0,6'lık eşik yeri bilen haritayı bilmeyenden ayırmıyordu.
+[[gate.criterion]]
+metric = "map_gain_low"
+meaning = "Haritanın uyumu, yalnız uzaklığa bakan tahmininkinden ne kadar yüksek; %97,5 aralığın alt ucu, soğuk ve sıcak haritadan düşük olanı"
+rule = ">"
+threshold = 0.0
