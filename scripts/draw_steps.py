@@ -107,7 +107,7 @@ def draw_map_steps(ground: Ground, measured: Measured) -> Figure:
         (
             (
                 "1. Her günden bir gündüz karesi",
-                "Üçü örnek. İnsanlar çizim; gerçek insan\ngörünen kare koymadık.",
+                "Üçü örnek. Kayıttaki insanlar gerçek;\nonları göstermemek için çizim koyduk.",
             ),
             (
                 "2. Her pikselin ortancası",
@@ -115,7 +115,7 @@ def draw_map_steps(ground: Ground, measured: Measured) -> Figure:
             ),
             (
                 "3. Her insan bir nokta",
-                "Ayağının bastığı yer. Mavi: model buldu,\nturuncu: kaçırdı.",
+                "Kayıttaki gerçek insanların ayak yeri.\nMavi: model buldu, turuncu: kaçırdı.",
             ),
             (
                 "4. Hücreye böl, say",
@@ -223,7 +223,7 @@ def draw_placing_steps(ground: Ground, seen: np.ndarray) -> Figure:
     figure, panels = sheet(
         "İnsan nasıl kesilip başka yere kondu?",
         (
-            ("1. Kare", "Zemin gerçek, insan çizim."),
+            ("1. Kare", "Ölçümde gerçek insan kestik,\nburadaki çizim."),
             ("2. Boş sahne", "Aynı klibin ortancası,\ninsanlar sayılmadan."),
             ("3. Fark", "1 eksi 2. Zemin kararır,\ninsan kalır."),
             ("4. Eşik", "Gürültüyü aşan fark beyaz.\nÇanta zemin kadar ılık: delik."),

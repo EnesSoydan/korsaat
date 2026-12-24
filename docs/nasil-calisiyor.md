@@ -2,15 +2,24 @@
 
 Bu sayfa haritanın nasıl çıktığını, hangi görüntü işleminin nerede kullanıldığını ve sonucu nasıl ölçtüğümüzü anlatıyor. Ne zaman ne yaptığımız [günlükte](gunluk.md), kuralların gerekçeleri [tasarımda](tasarim.md).
 
-**Kısaca:** Kimin nerede durduğunu etiketlerden biliyoruz. Aynı karelere YOLO'yu baktırıyoruz, kimi bulduğunu ve kimi kaçırdığını sayıyoruz. Sonucu sahnenin üstüne, yer yer boyuyoruz.
+**Kısaca:** Kimin nerede durduğunu etiketlerden biliyoruz. Aynı karelere YOLO'yu baktırıyoruz, kimi bulduğunu ve kimi kaçırdığını sayıyoruz. Görüntüyü hücrelere bölüp her hücrenin oranını renge çeviriyoruz. Saymayı da boyamayı da kod yapıyor.
+
+Burada iki ayrı iş var:
+
+- **Harita (1. bölüm)** kayıttaki gerçek insanlardan çıkıyor. İçinde yapay insan yok.
+- **Yerleştirme (2. bölüm)** haritadan sonraki ayrı bir deney. Gerçek insanları kayıttan kesip başka yere koyuyoruz, haritayı bir de böyle çıkarıp ilkiyle karşılaştırıyoruz.
+
+Resimlerdeki insan figürleri çizim, çünkü kayıttaki insanları göstermiyoruz. Ölçümlere çizim girmedi.
 
 ## Hangi işlem nerede var?
 
 | İşlem | Ne yapar? | Nerede kullandık? |
 |---|---|---|
 | **Ortanca** (medyan) | Aynı pikselin birçok karedeki değerini sıraya dizer, ortadakini alır. Geçip giden insan silinir | Haritanın arkasındaki sahnede; insanı keserken gereken boş zeminde |
-| **Kapama** (closing) | Beyaz alanı önce genişletir, sonra aynı kadar daraltır. Küçük delikler dolar | Yalnız kesilen insanın siluetinde |
+| **Kapama** (closing) | Beyaz alanı önce genişletir, sonra aynı kadar daraltır. Küçük delikler dolar | Yalnız insanı keserken çıkan siyah beyaz maskede. Görüntünün kendisine uygulanmıyor |
 | **Açma** (opening) | Önce daraltır, sonra genişletir. Küçük beyaz lekeler silinir | Hiçbir yerde. Aşağıda yalnız karşılaştırma için resmi var |
+
+Ortanca, ortalama değildir. Görüntü gri olduğu için her pikselde 0 ile 255 arasında tek bir sayı var. Uydurma bir örnek: bir pikselin beş gündeki değeri 100, 102, 103, 104 ve 250; sonuncusunda oradan sıcak biri geçiyor. Ortalama 132 çıkar, insanın izi kalır. Ortanca 103'tür, iz kalmaz.
 
 Haritanın arkasındaki sahneye açma uygulanmış gibi gelebilir, çünkü ortanca da küçük ve geçici şeyleri yok eder. Fark şu: açma bir pikseli aynı karedeki komşularıyla karşılaştırır, ortanca aynı pikselin başka günlerdeki hâliyle. Sahneyi çizerken 64 gri tona indirip büyütüyoruz; pürüzsüz görünmesinde bunun da payı var.
 
@@ -30,18 +39,37 @@ Parantez içindeki numaralar resimdeki adımlar.
 
 Renkler ne sıcaklığı ne de modelin görüntüde nereye baktığını gösteriyor. Her renk, o hücrede sayılmış bir oran.
 
+### Örnek: aynı karedeki iki insan
+
+25 Mayıs 2020, 18.49 klibinden bir kare. Konumlar piksel, satır ve sütunlar 0'dan sayılıyor.
+
+| | Yakındaki | Uzaktaki |
+|---|---|---|
+| Etiketin sol üst köşesi | (290, 159) | (116, 103) |
+| Eni ve boyu | 18×42 | 5×10 |
+| En iyi örtüşen YOLO kutusu | IoU 0,73: **bulundu** | IoU 0,41: **kaçtı** |
+| Ayağı, kutunun alt kenarının ortası | (299, 201) | (118,5, 113) |
+| 24'e bölüp kalanı atınca hücresi | 12. sütun, 8. satır | 4. sütun, 4. satır |
+| O hücrenin sayacı | geçen +1, bulunan +1 | geçen +1 |
+| Bütün sıcak günler sayılınca | 326 / 339, yani %96 [93, 99] | 2.014 / 3.708, yani %54 [49, 59] |
+| Hücrenin rengi | neredeyse renksiz | belirgin turuncu |
+
+Kod bunu ölçüme giren 132.708 etiketin hepsi için yapıyor; aynı insan, göründüğü her karede yeniden sayılıyor. Yöntemin adı **ızgarada sayma** (spatial binning, 2D histogram): noktaları eşit hücrelere dağıtıp her hücrede bir sayı hesaplamak. Hazır bir ısı haritası aracı kullanmadık. Saymayı NumPy, çizimi Matplotlib yapıyor.
+
+### Uzaklığın payını çıkarınca
+
 [İkinci haritada](harita-esit-uzaklik.png) her insanın sonucundan, onunla aynı boyda görünenlerin ortalaması çıkarılıyor. Uzaklığın payı böylece gidiyor, yerin payı kalıyor. Direğin ve halatların etkisi orada görülüyor.
 
 ## 2. İnsan nasıl kesilip başka yere kondu?
 
-Gerçek insanlar yalnız geçtikleri yeri gösterir. Kimsenin geçmediği yeri ölçmek için oraya insan koymak gerekiyor. Önce bu yöntemin, gerçek insanların geçtiği yerlerde aynı sonucu verip vermediğine baktık.
+Gerçek insanlar yalnız geçtikleri yeri gösterir. Kimsenin geçmediği yeri ölçmek için oraya insan koymak gerekiyor. Önce bu yöntemin, gerçek insanların geçtiği yerlerde aynı sonucu verip vermediğine baktık. İnsan ortanca sahneye değil, kesildiği bir dakikalık klibin gerçek bir karesine konuyor; böylece hava da kameranın ayarı da aynı kalıyor.
 
 <p><img src="yerlestirme-adimlari.png" width="560" alt="Sekiz adım ve bir karşılaştırma. 1, zemini gerçek bir karede, elinde çanta olan çizilmiş bir insan. 2, aynı yerin boş hâli. 3, ikisinin farkı: zemin siyah, insan parlak. 4, eşikten sonra beyaz siluet; çantanın yerinde delik, çevrede küçük lekeler. 5, kapama ve doldurmadan sonra delik dolmuş, lekeler atılmış. Karşılaştırma: açma uygulansaydı lekeler ve elin bir kısmı silinir, delik kalırdı. 6, direğin yanındaki yeni yer. 7, küçültülmüş insan orada, direğin önünde. 8, direk önde, insanın bir bölümü arkasında kalmış"></p>
 
 1. **Boş sahne (2).** Bir dakikalık klibin karelerini üst üste koyuyoruz, insanların kapattığı pikselleri saymadan ortancayı alıyoruz. Kod: `empty_scene`, [scene.py](../src/korsaat/scene.py).
 2. **Fark (3).** Kareden boş sahneyi çıkarınca zemin sıfıra iniyor, insan kalıyor. Adı arka plan çıkarma (background subtraction).
-3. **Eşik (4).** Farkı hafifçe yumuşatıyoruz. Kameranın gürültüsünün üç katını ve 5 gri seviyeyi aştığı piksel insan sayılıyor. Zeminle aynı sıcaklıktaki çanta veya mont farkta görünmüyor, siluette delik açıyor.
-4. **Kapama ve doldurma (5).** Gövdenin ortasını her zaman insan sayıyoruz. Delikler doluyor, gövdeye değmeyen lekeler atılıyor. Kod: `silhouette`, [placement.py](../src/korsaat/placement.py).
+3. **Eşik (4).** Farkı hafifçe yumuşatıyoruz. Kameranın gürültüsünün üç katını ve 5 gri seviyeyi aştığı piksel insan sayılıyor. Çıkan siyah beyaz resme **maske** denir. Zeminle aynı sıcaklıktaki çanta veya mont farkta görünmüyor, maskede delik açıyor.
+4. **Kapama ve doldurma (5).** Gövdenin ortasını her zaman insan sayıyoruz. Delikler doluyor, gövdeye değmeyen lekeler atılıyor. Değişen yalnız maske; insanın parlaklığına dokunmuyoruz. Kod: `silhouette`, [placement.py](../src/korsaat/placement.py).
 5. **Yeri ve boyu (6, 7).** İkisi de, oradan aynı havada geçmiş gerçek bir insanın etiketinden geliyor. Etikette bacakları görünmüyorsa boyunu zeminin eğiminden buluyoruz; insan uzaklaştıkça görüntüde düzenli olarak küçülür. Küçültmeden önce görüntüyü hafifçe bulanıklaştırıyoruz, yoksa ince ayrıntılar bozuluyor. Kamera küçük ayrıntıları kendisi keskinleştirdiği için sonra bir miktar keskinliği geri veriyoruz. Kod: `place`, aynı dosyada.
 6. **Direk ve halatlar (8).** Her pikselde, arkadan geçen birinin ne kadarının göründüğünü önceden ölçtük: direkte sıfır, halatlarda bir bölümü. Konan insanı bu payla çarpınca engel önde kalıyor. Kod: `seen_map`, [scene.py](../src/korsaat/scene.py).
 
