@@ -1,1 +1,1 @@
-"""KörSaat: sabit bir kameranın hangi noktada ve hangi saatte insan kaçırdığını haritalar."""
+"""KörSaat: termal bir kamerada insan tespiti saate, sıcaklığa ve uzaklığa göre nasıl değişiyor?"""

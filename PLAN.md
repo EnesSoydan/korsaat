@@ -25,7 +25,7 @@ Verinin kaynağı ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ve
 
 **Soru:** Aynı kamera, aynı uzaklıktaki insanı soğuk ve sıcak havada farklı oranda mı buluyor?
 
-Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#ikinci-soru-sıcaklık) dosyasında.
+Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları [docs/tasarim.md](docs/tasarim.md#sıcaklık-ikinci-soru) dosyasında.
 
 - [x] Hava sıcaklığını etiketlerden al, farkı hesaplayan kodu yapay kayıtta sına.
 - [x] Bu kuralla kapının kaç puanlık farkı görebildiğini hesapla.

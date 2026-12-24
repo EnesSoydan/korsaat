@@ -2,7 +2,7 @@
 
     uv run scripts/download.py
 
-Toplam yaklaşık 2,7 GB. Yarıda kalırsa yeniden çalıştır; inenler atlanır.
+Toplam yaklaşık 2,6 GB. Yarıda kalırsa yeniden çalıştır; inenler atlanır.
 """
 
 import hashlib

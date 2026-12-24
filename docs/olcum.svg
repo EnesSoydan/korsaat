@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 330" role="img" aria-label="Temsili çizim: yakındaki ve ortadaki insanlar kutu içinde bulunmuş, uzaktaki dört insandan ikisi kaçmış, ısınmış bir motor yanlış alarm vermiş" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="830" height="330" rx="10" fill="#14171c"/>
+<!-- Deniz, iskele ve arkadaki yapılar -->
+<path d="M0 112H830V136H0Z" fill="#1c2128"/>
+<path d="M0 220L520 132H830V320Q830 330 820 330H10Q0 330 0 320Z" fill="#2a3038"/>
+<path d="M0 278L600 132M250 330L700 132M560 330L770 132" stroke="#353d47" stroke-width="1.5"/>
+<path d="M46 112V84H92V112ZM100 112V92H168V112ZM236 112V70H262V112ZM262 112V92H330V112Z" fill="#262c34"/>
+<path d="M392 112V36M392 40L470 62M392 52L356 60" stroke="#262c34" stroke-width="5" fill="none"/>
+<!-- Isınmış bir motor: model onu insan sanıyor -->
+<rect x="632" y="236" width="40" height="30" rx="4" fill="#b9b2a3"/>
+<rect x="626" y="230" width="52" height="42" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<text x="652" y="222" fill="#f2f2f2" font-size="15" text-anchor="middle" font-weight="400">yanlış alarm</text>
+<g stroke="#efe9dc">
+<g stroke-linecap="round" fill="none"><circle cx="150" cy="184.6" r="9.4" fill="#efe9dc" stroke="none"/><path d="M139.4 204.7V233M160.6 204.7V233M150 204.7V233" stroke-width="15.3"/><path d="M142.9 235.4L138.2 286.1M157.1 235.4L163 286.1" stroke-width="11.8"/><path d="M129.9 207L125.2 242.4M170.1 207L174.8 242.4" stroke-width="8.3"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="300" cy="173.4" r="8.3" fill="#efe9dc" stroke="none"/><path d="M290.6 191V216M309.4 191V216M300 191V216" stroke-width="13.5"/><path d="M293.8 218.1L289.6 262.8M306.2 218.1L311.4 262.8" stroke-width="10.4"/><path d="M282.3 193.1L278.2 224.3M317.7 193.1L321.8 224.3" stroke-width="7.3"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="430" cy="161" r="4.5" fill="#efe9dc" stroke="none"/><path d="M425 170.6V184M435 170.6V184M430 170.6V184" stroke-width="7.3"/><path d="M426.6 185.1L424.4 209.2M433.4 185.1L436.2 209.2" stroke-width="5.6"/><path d="M420.5 171.7L418.2 188.5M439.5 171.7L441.8 188.5" stroke-width="3.9"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="520" cy="156.7" r="4.2" fill="#efe9dc" stroke="none"/><path d="M515.3 165.5V178M524.7 165.5V178M520 165.5V178" stroke-width="6.8"/><path d="M516.9 179L514.8 201.4M523.1 179L525.7 201.4" stroke-width="5.2"/><path d="M511.2 166.6L509.1 182.2M528.8 166.6L530.9 182.2" stroke-width="3.6"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="610" cy="136.2" r="1.9" fill="#efe9dc" stroke="none"/><path d="M607.8 140.2V146M612.2 140.2V146M610 140.2V146" stroke-width="3.1"/><path d="M608.6 146.5L607.6 156.8M611.4 146.5L612.6 156.8" stroke-width="2.4"/><path d="M605.9 140.7L605 147.9M614.1 140.7L615 147.9" stroke-width="1.7"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="662" cy="134.1" r="1.8" fill="#efe9dc" stroke="none"/><path d="M659.9 138V143.5M664.1 138V143.5M662 138V143.5" stroke-width="3"/><path d="M660.6 144L659.7 153.8M663.4 144L664.5 153.8" stroke-width="2.3"/><path d="M658.1 138.4L657.2 145.3M665.9 138.4L666.8 145.3" stroke-width="1.6"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="716" cy="135.2" r="1.9" fill="#efe9dc" stroke="none"/><path d="M713.8 139.2V145M718.2 139.2V145M716 139.2V145" stroke-width="3.1"/><path d="M714.6 145.5L713.6 155.8M717.4 145.5L718.6 155.8" stroke-width="2.4"/><path d="M711.9 139.7L711 146.9M720.1 139.7L721 146.9" stroke-width="1.7"/></g>
+<g stroke-linecap="round" fill="none"><circle cx="766" cy="133" r="1.8" fill="#efe9dc" stroke="none"/><path d="M764 136.7V142M768 136.7V142M766 136.7V142" stroke-width="2.9"/><path d="M764.7 142.4L763.8 151.9M767.3 142.4L768.4 151.9" stroke-width="2.2"/><path d="M762.3 137.2L761.4 143.8M769.7 137.2L770.6 143.8" stroke-width="1.5"/></g>
+</g>
+<rect x="107.5" y="168.1" width="85" height="129.8" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<rect x="262.6" y="158.8" width="74.9" height="114.4" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<rect x="409.6" y="153" width="40.7" height="62" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<rect x="500.9" y="149" width="38.2" height="58" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<rect x="599.6" y="131" width="20.9" height="30" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<rect x="651.9" y="129" width="20.3" height="29" rx="2" fill="none" stroke-width="2" stroke="#ff8a4c" stroke-dasharray="5 4"/>
+<rect x="705.6" y="130" width="20.9" height="30" rx="2" fill="none" stroke-width="2" stroke="#4a9df5"/>
+<rect x="756.2" y="128" width="19.6" height="28" rx="2" fill="none" stroke-width="2" stroke="#ff8a4c" stroke-dasharray="5 4"/>
+<text x="150" y="160" fill="#f2f2f2" font-size="15" text-anchor="middle" font-weight="400">bulundu</text>
+<text x="662" y="116" fill="#ff8a4c" font-size="15" text-anchor="middle" font-weight="400">kaçtı</text>
+<text x="225" y="318" fill="#a9b1bb" font-size="14" text-anchor="middle" font-weight="400">yakın</text>
+<text x="476" y="238" fill="#a9b1bb" font-size="14" text-anchor="middle" font-weight="400">orta</text>
+<text x="690" y="184" fill="#a9b1bb" font-size="14" text-anchor="middle" font-weight="400">uzak</text>
+<text x="818" y="318" fill="#a9b1bb" font-size="12" text-anchor="end" font-weight="400">Temsili çizim, kayıttan alınmadı</text>
+</svg>

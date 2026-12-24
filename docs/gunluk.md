@@ -15,7 +15,7 @@ Faz 0 bunu soruyor: aynı kamera, günün bazı saatlerinde belirgin biçimde da
 ### Ne yaptık?
 
 1. **Ölçüm kodunu yazdık.** [recall.py](../src/korsaat/recall.py), etiketli insanların her saatte yüzde kaçının bulunduğunu hesaplar; buna yakalama oranı diyoruz. Sonra en iyi ve en kötü saat arasındaki farkı aralığıyla verir.
-2. **Kuralları önceden yazdık.** Kimin bulunmuş sayılacağı ve günlerin nasıl ayrılacağı [tasarim.md](tasarim.md) dosyasında, "İlk ölçümün kuralları" bölümünde. Kuralı sonucu gördükten sonra seçseydik, istediğimiz sonucu da seçebilirdik.
+2. **Kuralları önceden yazdık.** Kimin bulunmuş sayılacağı ve günlerin nasıl ayrılacağı [tasarim.md](tasarim.md) dosyasında, "Ölçüm kuralları" bölümünde. Kuralı sonucu gördükten sonra seçseydik, istediğimiz sonucu da seçebilirdik.
 3. **Veriyi indirdik.** [download.py](../scripts/download.py) etiketleri, seçtiğimiz kareleri ve hazır YOLO dosyasını aldı.
 
 | | Etiketli verinin tamamı | Seçtiğimiz |

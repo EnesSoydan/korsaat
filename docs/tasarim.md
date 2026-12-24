@@ -1,6 +1,8 @@
 # Tasarım
 
-İlk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler var. Ötekiler ilk sürümün kapısı geçilince açılır.
+**Proje Faz 0'da durdu, aşağıdaki sekiz sistemin hiçbiri yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları) ve [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru).
+
+Yapılsaydı ilk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler olacaktı; ötekiler ilk sürümün kapısı geçilince açılacaktı.
 
 ## 1. Kalibrasyon
 
@@ -59,7 +61,7 @@
 - **Etiketler:** Train ve Valid dosyalarınınki açık. Test etiketleri yayımlanmamış, o dosyayı kullanmıyoruz.
 - **Karıştırma:** [Kaggle'daki LTD](https://www.kaggle.com/datasets/ivannikolov/longterm-thermal-drift-dataset) eski sürüm. Lisansı CC BY 4.0, ama içinde yalnız 900 kadar etiketli kare var.
 
-## İlk ölçümün kuralları
+## Ölçüm kuralları
 
 Model eğitilmeden önce yazıldı, sonuca bakıp değiştirilmez. Ne çıktığı [günlükte](gunluk.md) yazıyor.
 
@@ -109,7 +111,7 @@ Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../
 - **Aralık söz verdiğine yakın çalışıyor.** Saatler eşitken yanlışlıkla "fark var" deme payı %5 olmalı; 1.000 denemede sakin durumda %5,4 [4,1, 7], oynak durumda %4,5 [3,3, 6], gerçeğe yakın durumda %3,9 [2,8, 5,3] çıktı. Kayda girmeyen ön denemelerde pay biraz daha yüksekti, yani aralık bir miktar dar olabilir.
 - **Aralığı daha da genişletmedik.** Seyrek saatlerde insanların çoğu az sayıda günden geliyor. Bunu hesaba katan yolu da denedik: gereğinden temkinli çıktı, gerçek farkları daha sık kaçırdı.
 
-## İkinci soru: sıcaklık
+## Sıcaklık, ikinci soru
 
 İlk kapı geçilmedi. Ortak plandaki kural bu durumda projeyi kapatıp sıradakine geçmek. 24 Aralık 2026'da tek seferlik bir istisna kararlaştırdık: kapatmadan önce bir soru daha soruluyor, o da geçmezse KörSaat kapanıyor. Nedenleri:
 
