@@ -45,11 +45,11 @@ flowchart TD
         direction LR
         hours{{"<b>Gate 1: hour</b><br>at least 10 points apart?"}}
         weather{{"<b>Gate 2: temperature</b><br>at least 10 points apart,<br>and not due to the year?"}}
-        hours -- "not shown" --> weather -- "not shown" --> stop(["<b>Project stopped</b>"])
+        hours -- "not shown" --> weather
         hours -. "if passed" .-> map["<b>Blind-spot map</b><br>never started"]
         weather -. "if passed" .-> map
     end
-    data --> model -- "recall and<br>confidence intervals" --> decision
+    data --> model -- "recall and<br>confidence intervals" --> decision -- "neither gate passed" --> stop(["<b>Project stopped</b>"])
     classDef stopped stroke:#ec4647,stroke-width:3px
     classDef planned stroke-dasharray:5 5
     classDef band fill:none,stroke:#8c959f

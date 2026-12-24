@@ -43,11 +43,11 @@ flowchart TD
         direction LR
         hours{{"<b>Kapı 1: saat</b><br>fark en az 10 puan mı?"}}
         weather{{"<b>Kapı 2: sıcaklık</b><br>fark en az 10 puan ve<br>yıldan bağımsız mı?"}}
-        hours -- gösterilemedi --> weather -- gösterilemedi --> stop(["<b>Proje durdu</b>"])
+        hours -- gösterilemedi --> weather
         hours -. geçilseydi .-> map["<b>Kör nokta haritası</b><br>hiç başlanmadı"]
         weather -. geçilseydi .-> map
     end
-    veri --> model -- "yakalama oranı ve<br>güven aralığı" --> karar
+    veri --> model -- "yakalama oranı ve<br>güven aralığı" --> karar -- "iki kapı da geçilmedi" --> stop(["<b>Proje durdu</b>"])
     classDef stopped stroke:#ec4647,stroke-width:3px
     classDef planned stroke-dasharray:5 5
     classDef band fill:none,stroke:#8c959f
