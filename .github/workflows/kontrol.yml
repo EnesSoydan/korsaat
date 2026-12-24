@@ -19,5 +19,5 @@ jobs:
       - run: uv run --no-sync ruff check
       - run: uv run --no-sync ruff format --check
       - run: uv run --no-sync pytest
-      # C++ uygulamasının ekran kartı istemeyen kısmı
+      # C++ uygulamasının ekran kartı istemeyen adımları
       - run: cmake -S cpp -B cpp/build && cmake --build cpp/build && ctest --test-dir cpp/build --output-on-failure

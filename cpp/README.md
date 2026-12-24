@@ -4,8 +4,8 @@ Eğitilen modeli Python olmadan çalıştırır: kareyi okur, insanları bulur, 
 
 | Adım | Nasıl | Dosya |
 |---|---|---|
-| Kareyi oku | Windows'un kendi resim okuyucusu (WIC) | `image.cpp` |
-| Modele hazırla | 384×288'den 640×480'e büyüt. Yuvarlama OpenCV'ninkiyle aynı; eğitimde de o kullanıldı | `image.cpp` |
+| Kareyi oku | Windows'un kendi resim okuyucusu (WIC) | `reader.cpp` |
+| Modele hazırla | 384×288'den 640×480'e büyüt. Yuvarlama OpenCV'ninkiyle aynı; eğitimde de o kullanıldı | `prepare.cpp` |
 | Modeli çalıştır | TensorRT, ekran kartında | `engine.cpp` |
 | Kutuları seç | Güveni düşük olanları ve üst üste binenleri ele (NMS) | `boxes.cpp` |
 
@@ -20,10 +20,10 @@ cmake -S cpp -B cpp/build -A x64
 cmake --build cpp/build --config Release
 ```
 
-Kutu hesabının denemesi ekran kartı ve TensorRT istemez:
+Denemeler ekran kartı ve TensorRT istemez:
 
 ```powershell
-cpp\build\Release\test_boxes.exe
+cpp\build\Release\test_steps.exe
 ```
 
 ## Çalıştır
