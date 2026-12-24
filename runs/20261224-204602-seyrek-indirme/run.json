@@ -1,0 +1,83 @@
+{
+  "name": "seyrek-indirme",
+  "gate": null,
+  "params": {
+    "frames_per_hour": 10320,
+    "rare_cells": [
+      55,
+      56,
+      57,
+      65,
+      75,
+      76,
+      81,
+      95,
+      110,
+      111,
+      115,
+      116,
+      127,
+      132,
+      133,
+      149,
+      151,
+      165,
+      166,
+      167
+    ]
+  },
+  "seed": null,
+  "metrics": {
+    "chosen_days": 179.0,
+    "chosen_clips": 1213.0,
+    "chosen_frames": 11307.0,
+    "chosen_people": 17476.0,
+    "chosen_boxes": 132618.0,
+    "new_frames": 10454.0,
+    "rare_boxes": 12837.0,
+    "rare_people": 2166.0,
+    "rare_days": 179.0
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/Train.json",
+      "bytes": 1007584332,
+      "sha256": "9a197d91cb2f86a4ddede6abaab1ceeeb07b1b53fa3e649350fd283e7d403096"
+    },
+    {
+      "path": "./data/ltdv2/Valid.json",
+      "bytes": 133998185,
+      "sha256": "69dcb2841a429819ecec642848fb9c8cbccdb6314177bf2411fa5d0152acb9fa"
+    },
+    {
+      "path": "./data/ltdv2/seyrek/frames.csv",
+      "bytes": 664340,
+      "sha256": "463de8fcc9338dc6d6ea58e5fb0c238d8c46748eaf8405617956c39dfe8fd3df"
+    },
+    {
+      "path": "./data/ltdv2/seyrek/people.csv",
+      "bytes": 4445918,
+      "sha256": "46a7c0c64fc5de270a15164c69aaa2e2e5461fb9f76b5ae2304b94b2e51d2870"
+    },
+    {
+      "path": "./data/ltdv2/seyrek/temperatures.csv",
+      "bytes": 549615,
+      "sha256": "8937395265c6ef0003d412c770be50b65c05d858295a2fefb82f7a67788b8604"
+    }
+  ],
+  "started_at": "2026-12-24T20:46:02+00:00",
+  "command": "scripts/download_rare.py",
+  "code": {
+    "commit": "8f9d7e5cda65",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 246.6,
+  "status": "ok"
+}
