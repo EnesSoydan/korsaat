@@ -1,0 +1,188 @@
+"""Kör nokta haritası: kamera, sahnenin neresinde insanların yüzde kaçını buluyor?
+
+Görüntü 24 piksellik hücrelere bölünür, insan ayağının bastığı hücrede sayılır. Harita günlerin bir
+yarısından çıkarılır, öteki yarısında sınanır; orada, yeri bilmeyip yalnız uzaklığa bakan bir
+tahminle de yarışır. Kurallar ve nedenleri docs/tasarim.md dosyasında.
+
+Girdi dizilerinde her etiketli insan bir elemandır: hangi gün, günlerin hangi yarısı, hangi hücre,
+görüntüde kaç piksel boyunda, bulundu mu.
+"""
+
+from __future__ import annotations
+
+from typing import NamedTuple
+
+import numpy as np
+from numpy.typing import ArrayLike
+from scipy.stats import norm
+
+from korsaat.ltd import FRAME_SIZE
+from korsaat.stats import (
+    MIN_GROUPS,
+    Interval,
+    day_bootstrap,
+    rate_interval,
+    resample_days,
+    spearman,
+    widen,
+)
+
+CELL = 24  # piksel
+COLUMNS, ROWS = FRAME_SIZE[0] // CELL, FRAME_SIZE[1] // CELL
+WARM = 10  # derece; bunun altındaki günler soğuk haritaya girer
+HEIGHT_GROUPS = 20
+WORST_SHARE = 5  # hücrelerin beşte biri
+CONFIDENCE = 0.975  # aynı veriye yeniden bakılıyor
+
+
+class Exam(NamedTuple):
+    """Haritanın sınavı: günlerin öteki yarısında hücrelerin sırasını ne kadar biliyor?"""
+
+    agreement: Interval  # haritanın sıralama uyumu
+    distance: Interval  # yalnız uzaklığa bakan tahminin sıralama uyumu
+    gain: Interval  # ikisinin farkı
+
+
+def foot_cell(boxes: ArrayLike) -> np.ndarray:
+    """İnsanın ayağının bastığı hücre; numaralar sol üstten başlar, satır satır ilerler.
+
+    Kutular x, y, en, boy sırasındadır. Görüntünün kenarına değen kutu son hücrede kalır.
+    """
+    x, y, width, height = np.asarray(boxes, float).reshape(-1, 4).T
+    column = np.clip((x + width / 2) // CELL, 0, COLUMNS - 1)
+    row = np.clip((y + height) // CELL, 0, ROWS - 1)
+    return (row * COLUMNS + column).astype(int)
+
+
+def map_cells(cells: ArrayLike, days: ArrayLike, parts: ArrayLike) -> np.ndarray:
+    """Haritaya giren hücreler: `parts` gruplarının her birinde yeterince ayrı günde insan geçen."""
+    _, day = np.unique(np.asarray(days), return_inverse=True)
+    _, part = np.unique(np.asarray(parts), return_inverse=True)
+    visited = np.zeros((part.max() + 1, ROWS * COLUMNS, day.max() + 1), bool)
+    visited[part, np.asarray(cells), day] = True
+    return np.flatnonzero((visited.sum(axis=2) >= MIN_GROUPS).all(axis=0))
+
+
+def rate_of_height(heights: ArrayLike, halves: ArrayLike, found: ArrayLike) -> np.ndarray:
+    """Her insan için, aynı yarıda onunla aynı boyda görünenlerin bulunma oranı.
+
+    Haritanın yarıştığı tahmin budur: uzaklığı bilir, yeri bilmez.
+    """
+    limits = np.quantile(heights, np.arange(1, HEIGHT_GROUPS) / HEIGHT_GROUPS)
+    _, half = np.unique(np.asarray(halves), return_inverse=True)
+    group = half * HEIGHT_GROUPS + np.digitize(heights, limits)
+    hits = np.bincount(group, np.asarray(found, float))
+    return (hits / np.maximum(np.bincount(group), 1))[group]
+
+
+def examine(
+    days: ArrayLike,
+    halves: ArrayLike,
+    cells: ArrayLike,
+    heights: ArrayLike,
+    found: ArrayLike,
+    on_map: np.ndarray,
+    seed: int = 0,
+    draws: int | None = None,
+) -> Exam:
+    """Bir yarının haritasını öteki yarıda ölçülen oranlarla karşılaştırır.
+
+    Yalnız `on_map` hücreleri sıralanır. Ötekilerden geçenler boy gruplarının oranına katılır.
+    """
+    days, halves, cells = np.asarray(days), np.asarray(halves), np.asarray(cells)
+    found = np.asarray(found, float)
+    expected = rate_of_height(heights, halves, found)
+    tables = []
+    for half in np.unique(halves):
+        here = (halves == half) & np.isin(cells, on_map)
+        place = np.searchsorted(on_map, cells[here])
+        tables.append(_day_table(days[here], place, len(on_map), found[here], expected[here]))
+    if len(tables) != 2:
+        raise ValueError(f"Günler iki yarıya ayrılmalı, {len(tables)} grup var.")
+    (seen, guess), (other_seen, other_guess) = (
+        _cell_rates(table, 2 * seed + turn, draws) for turn, table in enumerate(tables)
+    )
+    whole = spearman(seen, other_seen, axis=-1)
+    distance = (spearman(guess, other_seen, axis=-1) + spearman(other_guess, seen, axis=-1)) / 2
+    fewest = min(map(len, tables))
+    return Exam(
+        _correlation(whole, fewest),
+        _correlation(distance, fewest),
+        _around(whole - distance, fewest),
+    )
+
+
+def worst_elsewhere(halves: ArrayLike, cells: ArrayLike, values: ArrayLike) -> np.ndarray:
+    """Hücresi, günlerin öteki yarısında en düşük ortalamalı beşte birde kalan insanlar.
+
+    Kötü yer aynı günlerde hem seçilip hem ölçülseydi olduğundan kötü görünürdü.
+    """
+    halves, values = np.asarray(halves), np.asarray(values, float)
+    names, place = np.unique(np.asarray(cells), return_inverse=True)
+    chosen = np.zeros(len(place), bool)
+    for half in np.unique(halves):
+        other = halves != half
+        seen = np.bincount(place[other], minlength=len(names))
+        mean = np.bincount(place[other], values[other], len(names)) / seen
+        worst = np.argsort(mean, kind="stable")[: round(len(names) / WORST_SHARE)]
+        chosen |= ~other & np.isin(place, worst)
+    return chosen
+
+
+def mean_by_day(days: ArrayLike, values: ArrayLike, seed: int = 0) -> Interval:
+    """İnsanlar üzerinden ortalama; %95 aralığı günler yeniden çekilerek bulunur."""
+    _, day = np.unique(np.asarray(days), return_inverse=True)
+    counts = np.stack([np.bincount(day, np.asarray(values, float)), np.bincount(day)], axis=-1)
+    return day_bootstrap(counts, lambda total: total[..., 0] / total[..., 1], seed=seed)
+
+
+def cell_rate(days: ArrayLike, found: ArrayLike, seed: int = 0) -> Interval:
+    """Bir hücrenin yakalama oranı.
+
+    Hiç kimse kaçmadıysa günleri yeniden çekmek hep aynı sonucu verir ve oran kesinmiş gibi görünür.
+    O zaman her gün tek bir deneme sayılır.
+    """
+    rate = mean_by_day(days, found, seed)
+    if rate.low < rate.high:
+        return rate
+    trials = len(np.unique(np.asarray(days)))
+    return rate_interval(round(rate.value * trials), trials)
+
+
+def _day_table(
+    days: np.ndarray, place: np.ndarray, cells: int, found: np.ndarray, expected: np.ndarray
+) -> np.ndarray:
+    """(gün, hücre, [bulunan, boydan beklenen, görülen]) toplamları."""
+    _, day = np.unique(days, return_inverse=True)
+    shape = (day.max() + 1, cells)
+    at = np.ravel_multi_index((day, place), shape)
+    columns = (found, expected, np.ones(len(at)))
+    return np.stack([np.bincount(at, c, np.prod(shape)).reshape(shape) for c in columns], axis=-1)
+
+
+def _cell_rates(table: np.ndarray, seed: int, draws: int | None) -> tuple[np.ndarray, np.ndarray]:
+    """Hücrelerin ölçülen ve boydan beklenen oranları.
+
+    İlk satır kayıttaki günlerden, ötekiler yeniden çekilen günlerden gelir.
+    """
+    total = np.concatenate([table.sum(axis=0, keepdims=True), resample_days(table, seed, draws)])
+    with np.errstate(invalid="ignore"):  # hiç günü çekilmeyen hücre: 0/0
+        rates = total[..., :2] / total[..., 2:]
+    rates = np.where(np.isnan(rates), rates[0], rates)
+    return rates[..., 0], rates[..., 1]
+
+
+def _around(values: np.ndarray, days: int) -> Interval:
+    """İlk değerin çevresinde, ötekilerin oynadığı kadar pay bırakan aralık.
+
+    Günleri yeniden çekmek iki yarıya da fazladan gürültü ekler ve uyumu olduğundan düşük gösterir.
+    Bu yüzden çekilişlerin nerede toplandığına değil, yalnız ne kadar oynadığına bakılır.
+    """
+    margin = values[1:].std() * widen(norm.isf((1 - CONFIDENCE) / 2), days)
+    return Interval(float(values[0]), float(values[0] - margin), float(values[0] + margin))
+
+
+def _correlation(values: np.ndarray, days: int) -> Interval:
+    """`_around` ile aynı, ama aralık -1 ile 1 arasında kalır (Fisher dönüşümü)."""
+    stretched = np.arctanh(np.clip(values, -0.9999, 0.9999))
+    return Interval(*(float(np.tanh(end)) for end in _around(stretched, days)))

@@ -70,11 +70,11 @@ def day_bootstrap(
     return Interval(float(statistic(counts.sum(axis=0))), float(low), float(high))
 
 
-def resample_days(counts: np.ndarray, seed: int = 0) -> np.ndarray:
+def resample_days(counts: np.ndarray, seed: int = 0, draws: int | None = None) -> np.ndarray:
     """Günleri tekrar tekrar yeniden çeker ve her tekrarın toplamını verir."""
     days = len(counts)
     rng = np.random.default_rng(seed)
-    picks = rng.multinomial(days, np.full(days, 1 / days), size=RESAMPLES)
+    picks = rng.multinomial(days, np.full(days, 1 / days), size=draws or RESAMPLES)
     return np.tensordot(picks.astype(float), counts, axes=1)
 
 
@@ -99,7 +99,7 @@ def rank_agreement(
         raise ValueError(f"{len(x)} noktayla aralık hesaplanmaz, en az {MIN_GROUPS} topla.")
     result = stats.bootstrap(
         (x, y),
-        _spearman,
+        spearman,
         paired=True,
         vectorized=True,
         batch=256,
@@ -108,10 +108,11 @@ def rank_agreement(
         rng=np.random.default_rng(seed),
     )
     low, high = result.confidence_interval
-    return Interval(float(_spearman(x, y, axis=-1)), float(low), float(high))
+    return Interval(float(spearman(x, y, axis=-1)), float(low), float(high))
 
 
-def _spearman(x: np.ndarray, y: np.ndarray, axis: int) -> np.ndarray:
+def spearman(x: np.ndarray, y: np.ndarray, axis: int) -> np.ndarray:
+    """İki dizinin sıralama uyumu: 1 aynı sıra, 0 ilgisiz, -1 ters sıra."""
     rx, ry = stats.rankdata(x, axis=axis), stats.rankdata(y, axis=axis)
     rx = rx - rx.mean(axis=axis, keepdims=True)
     ry = ry - ry.mean(axis=axis, keepdims=True)
