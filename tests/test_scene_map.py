@@ -4,6 +4,7 @@ import pytest
 from korsaat.scene_map import (
     COLUMNS,
     cell_rate,
+    compare_maps,
     examine,
     foot_cell,
     map_cells,
@@ -119,3 +120,38 @@ def test_a_cell_where_nobody_was_missed_is_not_certain():
     assert rate.low == pytest.approx(0.832, abs=0.001)  # 20 denemede 20 başarı
     some_missed = np.arange(100) % 7 > 0
     assert cell_rate(days, some_missed) == mean_by_day(days, some_missed)
+
+
+def place_people(chance, days=80, per_cell=6, seed=1):
+    """Aynı günlerde her hücreye konan insanlar."""
+    day, _, cell, _, found = record(chance, days, per_cell, seed)
+    return day, cell, found
+
+
+def compare(placed_chance):
+    day, _, cell, height, found = record(
+        lambda day, cell: 0.55 + 0.08 * ROW[cell] - 0.3 * BLIND[cell]
+    )
+    return compare_maps((day, cell, height, found), place_people(placed_chance), CELLS, draws=1000)
+
+
+def test_placed_people_that_know_the_blind_cells_pass():
+    exam = compare(lambda day, cell: 0.7 + 0.05 * ROW[cell] - 0.25 * BLIND[cell])
+    assert passes(exam)  # oranlar gerçekten yüksek olabilir, sıra tutsun yeter
+    assert exam.agreement.value > exam.distance.value
+
+
+def test_placed_people_that_know_only_the_distance_do_not_pass():
+    exam = compare(lambda day, cell: 0.55 + 0.08 * ROW[cell])
+    assert exam.agreement.value >= 0.6
+    assert not passes(exam)
+
+
+def test_cells_outside_the_map_do_not_change_the_comparison():
+    real = record(lambda day, cell: 0.55 + 0.08 * ROW[cell] - 0.3 * BLIND[cell])
+    day, _, cell, height, found = real
+    placed = place_people(lambda day, cell: 0.5 + 0.08 * ROW[cell])
+    whole = compare_maps((day, cell, height, found), placed, CELLS[:30], draws=200)
+    inside = placed[1] < 30
+    only = tuple(column[inside] for column in placed)
+    assert compare_maps((day, cell, height, found), only, CELLS[:30], draws=200) == whole

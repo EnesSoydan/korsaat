@@ -10,6 +10,7 @@ görüntüde kaç piksel boyunda, bulundu mu.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import NamedTuple
 
 import numpy as np
@@ -36,7 +37,7 @@ CONFIDENCE = 0.975  # aynı veriye yeniden bakılıyor
 
 
 class Exam(NamedTuple):
-    """Haritanın sınavı: günlerin öteki yarısında hücrelerin sırasını ne kadar biliyor?"""
+    """Haritanın sınavı: ölçülen oranların sırasını ne kadar biliyor?"""
 
     agreement: Interval  # haritanın sıralama uyumu
     distance: Interval  # yalnız uzaklığa bakan tahminin sıralama uyumu
@@ -112,6 +113,42 @@ def examine(
     )
 
 
+def compare_maps(
+    real: tuple[ArrayLike, ArrayLike, ArrayLike, ArrayLike],
+    placed: tuple[ArrayLike, ArrayLike, ArrayLike],
+    on_map: np.ndarray,
+    seed: int = 0,
+    draws: int | None = None,
+) -> Exam:
+    """Yerleştirilen insanların haritasını, gerçek insanlarla ölçülen haritayla karşılaştırır.
+
+    `real` gerçek insanların günü, hücresi, boyu ve bulunup bulunmadığı; `placed` konanların günü,
+    hücresi ve bulunup bulunmadığıdır. İkisi aynı günlerden geldiği için günler birlikte çekilir.
+    """
+    days, cells, heights, found = map(np.asarray, real)
+    placed_days, placed_cells, placed_found = map(np.asarray, placed)
+    expected = rate_of_height(heights, np.zeros(len(days)), found)
+    names = np.unique(np.concatenate([days, placed_days]))
+    tables = []
+    for day, cell, columns in (
+        (days, cells, (found, expected, np.ones(len(days)))),
+        (placed_days, placed_cells, (placed_found, np.ones(len(placed_days)))),
+    ):
+        here = np.isin(cell, on_map)
+        at = np.searchsorted(names, day[here]), np.searchsorted(on_map, cell[here])
+        inside = [np.asarray(column, float)[here] for column in columns]
+        tables.append(_table(*at, (len(names), len(on_map)), inside))
+    total = _resampled(np.concatenate(tables, axis=-1), seed, draws)
+    seen, guess = np.moveaxis(_rates(total[..., :2], total[..., 2:3]), -1, 0)
+    own = _rates(total[..., 3], total[..., 4])
+    whole, distance = spearman(own, seen, axis=-1), spearman(guess, seen, axis=-1)
+    return Exam(
+        _correlation(whole, len(names)),
+        _correlation(distance, len(names)),
+        _around(whole - distance, len(names)),
+    )
+
+
 def worst_elsewhere(halves: ArrayLike, cells: ArrayLike, values: ArrayLike) -> np.ndarray:
     """Hücresi, günlerin öteki yarısında en düşük ortalamalı beşte birde kalan insanlar.
 
@@ -154,22 +191,33 @@ def _day_table(
 ) -> np.ndarray:
     """(gün, hücre, [bulunan, boydan beklenen, görülen]) toplamları."""
     _, day = np.unique(days, return_inverse=True)
-    shape = (day.max() + 1, cells)
+    return _table(day, place, (day.max() + 1, cells), (found, expected, np.ones(len(day))))
+
+
+def _table(
+    day: np.ndarray, place: np.ndarray, shape: tuple[int, int], columns: Sequence[np.ndarray]
+) -> np.ndarray:
+    """Sütunların gün ve hücreye göre toplamı."""
     at = np.ravel_multi_index((day, place), shape)
-    columns = (found, expected, np.ones(len(at)))
     return np.stack([np.bincount(at, c, np.prod(shape)).reshape(shape) for c in columns], axis=-1)
 
 
 def _cell_rates(table: np.ndarray, seed: int, draws: int | None) -> tuple[np.ndarray, np.ndarray]:
-    """Hücrelerin ölçülen ve boydan beklenen oranları.
-
-    İlk satır kayıttaki günlerden, ötekiler yeniden çekilen günlerden gelir.
-    """
-    total = np.concatenate([table.sum(axis=0, keepdims=True), resample_days(table, seed, draws)])
-    with np.errstate(invalid="ignore"):  # hiç günü çekilmeyen hücre: 0/0
-        rates = total[..., :2] / total[..., 2:]
-    rates = np.where(np.isnan(rates), rates[0], rates)
+    """Hücrelerin ölçülen ve boydan beklenen oranları."""
+    total = _resampled(table, seed, draws)
+    rates = _rates(total[..., :2], total[..., 2:])
     return rates[..., 0], rates[..., 1]
+
+
+def _resampled(table: np.ndarray, seed: int, draws: int | None) -> np.ndarray:
+    """İlk satır kayıttaki günlerin, ötekiler yeniden çekilen günlerin toplamı."""
+    return np.concatenate([table.sum(axis=0, keepdims=True), resample_days(table, seed, draws)])
+
+
+def _rates(hits: np.ndarray, trials: np.ndarray) -> np.ndarray:
+    with np.errstate(invalid="ignore"):  # hiç günü çekilmeyen hücre: 0/0
+        rates = hits / trials
+    return np.where(np.isnan(rates), rates[0], rates)
 
 
 def _around(values: np.ndarray, days: int) -> Interval:
