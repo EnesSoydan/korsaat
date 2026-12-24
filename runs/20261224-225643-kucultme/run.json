@@ -1,0 +1,67 @@
+{
+  "name": "kucultme",
+  "gate": null,
+  "params": {
+    "size": [
+      480,
+      640
+    ],
+    "bits": [
+      32,
+      16,
+      8
+    ],
+    "calibration": 512,
+    "tools": {
+      "tensorrt": "11.5.0.63",
+      "nvidia-modelopt": "0.49.0",
+      "ultralytics": "8.4.254"
+    }
+  },
+  "seed": 0,
+  "metrics": {
+    "a_32_mb": 60.990017,
+    "a_16_mb": 46.191311,
+    "a_8_mb": 37.80804,
+    "b_32_mb": 60.289457,
+    "b_16_mb": 46.779855,
+    "b_8_mb": 37.681544
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./runs/20261223-200248-egitim-a/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "4a84125f95c352d7c324800febf6c92f0e396362389719556a5424815c4bf35f"
+    },
+    {
+      "path": "./runs/20261223-212642-egitim-b/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "6de11f3d867eb52823c6feda7ed1b7bcd1f9ee19e7327ce92e369ea69db4bc08"
+    }
+  ],
+  "started_at": "2026-12-24T22:56:43+00:00",
+  "command": "scripts/shrink.py",
+  "code": {
+    "commit": "81dfb9cd34fb",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 1665.7,
+  "status": "ok"
+}
