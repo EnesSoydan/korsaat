@@ -74,12 +74,21 @@ Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven a
 
 **Sonuç, 24 Aralık 2026: kapı geçildi.** Konan insanların haritası ile gerçek haritanın uyumu soğukta 0,83 [0,77, 0,87], sıcakta 0,91 [0,87, 0,94]. Yalnız uzaklığa bakan tahminden farkın alt ucu soğukta 0,008, sıcakta 0,072; soğuk harita kıl payı geçti. Yer ve boy etiketten değil yalnız zeminin eğiminden alınınca harita bu tahminden iyi olduğunu gösteremiyor. Ayrıntısı [günlükte](docs/gunluk.md).
 
+### Etiketi az olan yerler
+
+Bu sahnede hiç geçilmeyen yürünebilir yer neredeyse yok, ama haritaya girecek kadar geçilmemiş 20 hücre var. Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#etiketi-az-olan-yerler) dosyasına yazıldı.
+
+- [ ] Şartların neyi ayırt edebildiğini uydurma sonuçlarla hesapla.
+- [ ] Yolu ve insanın önündekileri, piksellerin gün içinde nasıl ısındığından çıkar.
+- [ ] 1. sınav: bacakların gizlendiği hücreler, model çalışmadan.
+- [ ] 2. ve 3. sınav: bilinen 86 ve seyrek 20 hücre.
+
+**Kapı (`seyrek-yerler`):** Gizli hücreleri bulmanın F1'i en az 0,7. Etiketsiz haritanın gerçek haritayla uyumu en az 0,6. İki sınavda da yalnız uzaklığa bakan etiketsiz tahminden iyi; farkın %97,5 aralığında alt uç sıfırın üstünde.
+
 ### Kalan adımlar
 
 Sıra ve şartlar başlamadan önce yazılacak.
 
-- [ ] Etiketsiz harita: bir insanın her noktada ne kadarı görünürdü? Bunu görüntüden çıkar, haritayı gerçek insanların geçtiği yerlerde yeniden sına.
-- [ ] Tutarsa haritayı kimsenin geçmediği yerlere genişlet.
 - [ ] İkinci sahne: izin alınmış bir alanda kendi yürüyüş çekimin.
 - [ ] Metre: görüntüdeki nokta kaç metre uzakta? Kameranın odak uzaklığı gerekir.
 

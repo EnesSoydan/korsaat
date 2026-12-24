@@ -63,3 +63,31 @@ metric = "map_gain_low"
 meaning = "Haritanın uyumu, yalnız uzaklığa bakan tahmininkinden ne kadar yüksek; %97,5 aralığın alt ucu, soğuk ve sıcak haritadan düşük olanı"
 rule = ">"
 threshold = 0.0
+
+[[gate]]
+name = "seyrek-yerler"
+question = "Bir yerin etiketlerine bakmadan çıkarılan harita orada tutuyor mu?"
+
+[[gate.criterion]]
+metric = "hidden_cells_f1"
+meaning = "Bacakların gizlendiği hücreleri, modeli çalıştırmadan yalnız sahneden bulmanın F1'i"
+rule = ">="
+threshold = 0.7
+
+[[gate.criterion]]
+metric = "map_agreement"
+meaning = "Etiketsiz harita ile gerçek ölçüm arasındaki sıralama uyumu (Spearman); soğuk ve sıcak haritadan düşük olanı"
+rule = ">="
+threshold = 0.6
+
+[[gate.criterion]]
+metric = "map_gain_low"
+meaning = "Haritanın uyumu, yalnız uzaklığa bakan etiketsiz tahmininkinden ne kadar yüksek; %97,5 aralığın alt ucu, soğuk ve sıcak haritadan düşük olanı"
+rule = ">"
+threshold = 0.0
+
+[[gate.criterion]]
+metric = "rare_gain_low"
+meaning = "Haritaya girmeyen seyrek hücrelerdeki gerçek insanlarda doğru sıralama payı (AUC), aynı tahmininkinden ne kadar yüksek; %97,5 aralığın alt ucu"
+rule = ">"
+threshold = 0.0

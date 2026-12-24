@@ -372,6 +372,51 @@ Aralıklar %97,5. İki harita yan yana: [yerlestirme.png](yerlestirme.png).
 
 Okuma kuralı, kapı geçilirse haritanın kimsenin geçmediği yerlere genişletilmesini söylüyordu. Oralarda etiket yok, elde yalnız etiketsiz hali var. Bu yüzden araya bir adım giriyor: her noktada insanın önünde ne durduğunu ve ne kadarının görüneceğini görüntüden çıkarmak, sonra etiketsiz haritayı gerçek insanların geçtiği yerlerde yeniden sınamak.
 
+## Etiketi az olan yerler
+
+Faz 1'in üçüncü adımı; kapısı `seyrek-yerler`. Harita şimdi 86 hücreyi gösteriyor. Bu sahnede hiç geçilmeyen yürünebilir yer neredeyse yok, ama yolun çevresinde haritaya girecek kadar geçilmemiş 20 hücre var: rıhtımın kenarı, direğin solu, sağdaki çalıların arkası, binaların önü. Oralardan 169 günde 1.614 insan etiketi geliyor. Bu insanlar hiçbir haritaya girmedi, bu yüzden hazır bir sınav oluyorlar.
+
+**Soru:** Bir yerde insanın ne kadarının görüneceğini, oranın etiketlerine bakmadan sahnenin kendisinden bilebilir miyiz? Bilirsek harita, hiç sınanmadığı yerlerde de tutar mı?
+
+Kurallar, bu yöntemle modele tek bir kare gösterilmeden önce yazıldı. Yukarıdaki sayılar yalnız etiketlerden geliyor.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Yüzeyler | Her pikselin soğuk ve sıcak günlerdeki 24 saatlik ısınma eğrisi çıkarılır. Eğrisi benzeyen pikseller kümelenir (PCA ve k-means) | Beton, su, metal direk ve çalı gün içinde farklı ısınıp soğur. Sahneyi elle işaretlemek gerekmez |
+| Yol | Haritadaki 86 hücrede bacakları görünen insanların bastığı kümeler yoldur | Yürünen yerde etiket var; eksik olan yalnız seyrek yerlerdeki |
+| Öndekiler | Bir yüzeyin görüntüdeki alt ucu insanın ayağından aşağıdaysa o yüzey insanın önündedir ve onu örter. Direk ve halatlarda önceki ayar kullanılır | Düz zeminde kameraya yakın olan daha aşağıda görünür |
+| İnsan | Boyu yolun eğiminden bulunur, öndekilerin örttüğü kısmı çıkarılır. Yarısından azı görünüyorsa ya da ayağı görüntünün dışındaysa konmaz | Yarısından azı görünen insan etiketlerde de yok. Görüntünün dışında yolun nasıl sürdüğünü bilmiyoruz |
+| Hücre | İnsan, görünen kısmının alt kenarının ortasındaki hücrede sayılır | Etiketler de öyle sayılıyor. İlk etiketsiz denemede gizli ayağın yerine bakılmıştı |
+| Kesme, koyma, model, sayılar | Önceki adımdaki gibi | Tek değişen, yer bilgisinin nereden geldiği olsun |
+
+Sınavlar sırayla yapılır. Biri geçilmezse sonrakine geçilmez.
+
+| Sınav | Soru | Şart |
+|---|---|---|
+| 1. Görünme. Model çalışmaz | Bacakların gizlendiği hücreleri buluyor muyuz? 86 hücrenin 11'inde insanların ortanca boyu beklenenin %85'inden kısa | Bu hücreleri bulmanın F1'i en az 0,7 |
+| 2. Bilinen yerler | Harita, 86 hücrede gerçek haritanın sırasını veriyor mu? | Uyum en az 0,6. Rakipten farkın %97,5 aralığında alt uç sıfırın üstünde. Soğuk ve sıcak ayrı ayrı |
+| 3. Seyrek yerler | Harita, 20 hücredeki gerçek insanlarda rakibinden iyi mi? | Doğru sıralama payları farkının %97,5 aralığında alt uç sıfırın üstünde |
+
+- **Hücreler** sabit: haritadaki 86 ve seyrek 20. Seyrekler, satır ve sütun 0'dan sayılınca: 3.7, 3.8, 3.9, 4.1, 4.11, 4.12, 5.1, 5.15, 6.14, 6.15, 7.3, 7.4, 7.15, 8.4, 8.5, 9.5, 9.7, 10.5, 10.6, 10.7. Her birine soğuk ve sıcak havada en az 10 ayrı günde, en az 100 insan konmuş olmalı. Konamayan hücre sınavdan çıkar. Kalan hücrelerde gerçek insanların en az %80'i yoksa o sınav geçilmemiş sayılır; yöntem zor yerleri atlayarak geçemesin.
+- **Rakip**, "yakındaki daha kolay bulunur" diyen tahmin. Hücrenin ortasında duran insanın, yolun eğiminden beklenen boyuna bakar; önündekileri bilmez. Önceki kapıların rakibi insanların etiketteki boyunu da biliyordu. Etiketi olmayan yerde o bilgi yok, bu yüzden burada iki taraf da etiketsiz yarışıyor. Eski rakiple fark da yazılır, karara girmez.
+- **Doğru sıralama payı** (AUC): aynı havadan biri bulunan, biri kaçan iki insan alınır. Harita kaçanın yerine daha kötü not vermişse doğru bilmiştir. Yazı tura %50 verir.
+- **Ayar**, örneğin küme sayısı, yalnız birinci sınavda ve modelin sonucu görülmeden yapılır. Her deneme kaydedilir, seyrek hücrelerin etiketleri ayarda kullanılmaz.
+- **Güç hesabı** ölçümden önce uydurma sonuçlarla yapılır ve buraya yazılır. Şartlardan biri karar veremeyecek kadar zayıf çıkarsa ölçümden önce değiştirilir ve nedeni yazılır.
+
+Sonuç şöyle okunacak:
+
+- **Üçü de geçilirse** harita seyrek hücrelere genişler. Bu hücreler ayrı bir çerçeveyle çizilir, çünkü sayıları konan insanlardan gelir.
+- **Birinci geçilmezse** model çalıştırılmaz, yöntemin sahneyi okuyamadığı yazılır.
+- **İkinci geçilmezse** etiketsiz harita uzaklıktan fazlasını söylemiyordur. Bu yol kapanır, harita 86 hücrede kalır.
+- **Üçüncü geçilmezse** yöntem bildiğimiz yerlerde çalışıyor ama yeni yerde kanıtlanamamıştır. Harita genişletilmez.
+
+Bilinen sınırlar:
+
+- Bu tasarım, gerçek haritayı ve ilk etiketsiz denemenin nerede yanıldığını gördükten sonra yapıldı. Seyrek yerlerdeki insanların bulunup bulunmadığına hücre hücre hiç bakılmadı; yalnız bütün insanların toplam oranına onlar da girmişti.
+- Gölgede kalan zemin su gibi serin kalıyor, ısınma eğrisi ikisini karıştırabilir.
+- Yolun eğimi ve halatlar yine yürüyenlerden öğreniliyor. Sonuç, hiç etiketi olmayan yeni bir kamera için söylenemez.
+- Etiketleyenin göremediği insan bu sınavda da yok.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.
