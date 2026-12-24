@@ -39,7 +39,24 @@ Ortak plandaki kurala tek seferlik bir istisna. Nedeni ve ölçümün kuralları
 
 ## Faz 1: ilk sürüm
 
-Gevşetilen eşikle açıldı. Aşağıdaki sıra ilk tasarımdan. İlk adım olarak kayıttaki gerçek insanlardan harita çıkarmak öneriliyor, onay bekliyor.
+Gevşetilen eşikle açıldı.
+
+### İlk adım: gerçek insanlardan harita
+
+**Soru:** Kamera insanları hep aynı yerlerde mi kaçırıyor? Harita bize "uzaktakiler kaçar"dan fazlasını söylüyor mu?
+
+Yeni eğitim ve indirme gerekmiyor. Kurallar [docs/tasarim.md](docs/tasarim.md#kör-nokta-haritası) dosyasında.
+
+- [x] Kuralları ve şartları kimin nerede bulunduğuna bakmadan yaz.
+- [ ] Haritayı ve sınavını hesaplayan kodu yapay kayıtta sına.
+- [ ] Kapının ne kadar küçük bir yer etkisini görebildiğini hesapla.
+- [ ] Ölçümü bir kez yap, kapı kaydını yaz, haritayı çiz.
+
+**Bitti koşulu:** Soğuk ve sıcak haritanın her birinde günlerin iki yarısı arasındaki sıralama uyumu en az 0,6 ve harita, yalnız uzaklığa bakan tahminden daha iyi.
+
+### Sonra: yerleştirilen insanlardan harita
+
+Aşağıdaki sıra ilk tasarımdan. Gerçek insanların haritası tutarsa başlar.
 
 Kapsam: LTDv2 ile bir RGB sahne, tek sınıf (insan), Python arayüzü, güven aralıklı harita.
 

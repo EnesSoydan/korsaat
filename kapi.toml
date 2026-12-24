@@ -31,8 +31,24 @@ rule = "<="
 threshold = 0.10  # ilk hali 0.075; onunla geçilmemişti
 
 [[gate]]
+name = "harita"
+question = "Kayıttaki gerçek insanlardan çıkan harita, görmediği günlerde de tutuyor mu?"
+
+[[gate.criterion]]
+metric = "map_agreement_halves"
+meaning = "Günlerin iki yarısının hücreleri sıralama uyumu (Spearman); soğuk ve sıcak haritadan düşük olanı"
+rule = ">="
+threshold = 0.6
+
+[[gate.criterion]]
+metric = "map_gain_low"
+meaning = "Haritanın uyumu, yalnız uzaklığa bakan tahmininkinden ne kadar yüksek; %97,5 aralığın alt ucu, soğuk ve sıcak haritadan düşük olanı"
+rule = ">"
+threshold = 0.0
+
+[[gate]]
 name = "ilk-surum"
-question = "Harita, gerçekte ölçülen yakalama oranıyla aynı sıralamayı veriyor mu?"
+question = "Görüntüye yerleştirilen insanlardan çıkan harita, gerçekte ölçülenle aynı sıralamayı veriyor mu?"
 
 [[gate.criterion]]
 metric = "map_agreement"

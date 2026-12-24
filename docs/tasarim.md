@@ -1,6 +1,6 @@
 # Tasarım
 
-**Aşağıdaki sekiz sistemin hiçbiri henüz yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları) ve [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru).
+**Aşağıdaki sekiz sistemin hiçbiri henüz yapılmadı.** Yapılanlar şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru) ve [Kör nokta haritası](#kör-nokta-haritası).
 
 İlk sürümde yalnız 1, 3, 4 ve 5 numaralı sistemler var; ötekiler ilk sürümün kapısı geçilince açılır.
 
@@ -170,6 +170,44 @@ Köşeli parantezdekiler 200 denemeden gelen %95 aralık. Kayıt: [run.json](../
 - **Kapı 20 puanlık bir farkı on seferin yedisinde görür, 15 puanlığı çoğu zaman kaçırır.** Kapı geçilmezse sonuç "sıcaklığın etkisi yok" diye değil, "10 puandan büyük olduğu kanıtlanamadı" diye yazılır.
 - **Fark yokken boş yere geçmiyor.** 1.000 denemenin hiçbirinde kapı geçilmedi [%0, 0,4]. Yanlışlıkla "fark var" deme payı %1,1 [0,6, 2].
 - **İki yıl şartı bazen gerçek bir farkı da durdurur.** Aynı aralıkta bile 2020 günleri ortalama 1,5 derece daha sıcak, yani sıcaklığın etkisi iki yılın arasına da biraz sızıyor. Gerçek fark 20 puanken denemelerin %7,5 [4, 12] kadarını, 25 puanken %14,5 [10, 20] kadarını bu şart durdurdu. Kameranın değişmiş olma ihtimalini göze almaktansa bunu kabul ettik.
+
+## Kör nokta haritası
+
+Faz 1'in ilk adımı. Tasarımda harita, görüntüye sonradan yerleştirilen insanlarla çıkarılıyor. Ondan önce daha kolay ve daha temel bir soru var: kayıttaki gerçek insanlardan çıkan harita, görmediği günlerde de tutuyor mu? Tutmuyorsa kör noktalar günden güne yer değiştiriyor demektir; yerleştirilen insanlarla uğraşmanın da anlamı kalmaz.
+
+**Soru:** Kamera insanları hep aynı yerlerde mi kaçırıyor? Harita bize "uzaktakiler kaçar"dan fazlasını söylüyor mu?
+
+Kurallar, kimin nerede bulunduğuna bakılmadan önce yazıldı. Hücre ve gün sayıları yalnız etiketlerden geliyor.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Tahminler | İlk ölçümün saklanan tahminleri kullanılır. Bulundu sayma, çok küçük insan ve kalabalık kuralları aynı kalır | Tek değişen soru olsun |
+| Yer | Görüntü 24×24 piksellik hücrelere bölünür. İnsan, kutusunun alt kenarının ortasının düştüğü hücrede sayılır | Orası ayağının bastığı yer. Kamera sekiz ayda 1 pikselden az kaymış, hücreler hep aynı yere bakıyor |
+| Hava | İki harita çıkar: 10 derecenin altı soğuk, 10 derece ve üstü sıcak | Sıcaklığın beş parçasının her birine ayrı harita çıksa hücre başına çok az gün kalırdı |
+| Haritaya giren hücre | A ve B günlerinin soğuk ve sıcak olanlarında, yani dört grubun her birinde, en az 10 ayrı günde insan geçmiş olmalı | Aynı günün kareleri ayrı kanıt sayılmaz. 192 hücrenin 86'sı kalıyor, etiketli insanların %98'i onlarda |
+| Sınav | A günlerinden çıkan harita B günlerinde ölçülenle, B'ninki A'da ölçülenle karşılaştırılır | İki yarıyı farklı modeller ölçtü. Tutan bir harita tek bir güne de tek bir modele de bağlı değildir |
+| Birinci şart | İki yarı, hücreleri yakalama oranına göre benzer sıraya koymalı. Sıralama uyumu (Spearman; 1 aynı sıra, 0 ilgisiz) en az 0,6 | Haritanın asıl kapısındaki eşikle aynı |
+| İkinci şart | Harita öteki yarının sırasını, yalnız uzaklığa bakan bir tahminden daha iyi bilmeli. İki uyumun farkının %97,5 aralığında alt uç sıfırın üstünde olmalı | Uzaktakilerin kaçtığını zaten biliyoruz; yalnız bunu tekrarlayan harita bir şey eklemez |
+| Uzaklığa bakan tahmin | İnsanlar boylarına göre 20 eşit gruba ayrılır, her grubun oranı bulunur. Hücrenin tahmini, oradan geçenlerin gruplarının ortalamasıdır | Haritayla aynı günlerden çıkar. Tek eksiği, insanın nerede durduğunu bilmemesidir |
+| İki harita | Soğuk ve sıcak harita iki şartı ayrı ayrı sağlamalı. Kapıya ikisinden düşük olanın sayısı yazılır | Biri ötekini kurtarmasın |
+| Aralık | Günler yeniden çekilir, iki yarının hücreleri her çekilişte baştan hesaplanır | Komşu hücrelerden aynı gün aynı insan geçiyor, hücreler ayrı kanıt sayılamaz |
+| Kör hücre | Yakalama oranının %95 aralığı tümüyle %50'nin altında kalan hücre | Baştan yazılmazsa tanım sonuca göre seçilebilir |
+
+Sonuç şöyle okunacak:
+
+- **İki şart da sağlanırsa** harita çizilir ve yayımlanır. Sıradaki adım, görüntüye insan yerleştirmek olur.
+- **Yalnız ikinci şart sağlanmazsa** harita doğrudur ama yeni bir şey söylemez; sonuç "kör noktayı uzaklık belirliyor" diye yazılır.
+- **Birinci şart sağlanmazsa** harita güvenilir değildir ve yayımlanmaz.
+
+Bu kapı, `kapi.toml` içindeki `ilk-surum` kapısının yerine geçmez. O kapı yerleştirilen insanlarla çıkarılacak harita için; eşiği aynı ve daha ölçülmedi.
+
+Bilinen sınırlar:
+
+- Oran tek kareye göredir. Hücreden geçen insan saniyelerce görünürse bulunma şansı artar; kör hücre "oradan geçen hiç fark edilmez" demek değildir.
+- Etiketleyenin göremediği insan kayıtta yok. Kameranın hiç göremediği bir yer haritada boş kalır.
+- Bir hücreden hep aynı saatlerde geçiliyorsa o saatin etkisi yerin etkisi gibi görünür.
+- Soğuk 141 günün 107'si 2021'den, sıcak 91 günün 72'si 2020'den. İki harita arasındaki fark yalnız havaya bağlanamaz.
+- Görüntünün alt kenarında insanın ayağı kadraj dışında kalabilir; o zaman kutunun görünen altı sayılır.
 
 ## Yakın işler
 
