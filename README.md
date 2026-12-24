@@ -40,7 +40,7 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 8. **Yerleştirme.** Kayıttaki bir insanı kesip aynı dakikanın bir karesinde başka bir yere koydum, modelin onu bulup bulmadığına baktım. Direk ve halatlar konan insanın da önünde kalıyor. Kayıp yapıştırmanın kendisinden gelmesin diye önce bir kontrol deneyi yaptım: bir insanın yakındaki görüntüsünü küçültüp aynı insanın uzaktaki görüntüsünün yerine koydum. Model onu gerçeğinden 2,1 puan [1,5, 2,7] daha kolay buldu; sınırım 5 puandı.
 9. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
 
-Kuralların tamamı, gerekçeleriyle birlikte [docs/tasarim.md](docs/tasarim.md#ölçüm-kuralları) dosyasında.
+Haritanın ve yerleştirmenin her adımı, görüntüye uygulanan işlemlerle birlikte resimli olarak [docs/nasil-calisiyor.md](docs/nasil-calisiyor.md) sayfasında. Kuralların tamamı, gerekçeleriyle birlikte [docs/tasarim.md](docs/tasarim.md#ölçüm-kuralları) dosyasında.
 
 ## Ne çıktı?
 
@@ -142,7 +142,7 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 
 ## Kendin dene
 
-[uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi kendisi kurar. Testler ve harita dışındaki grafikler için veri ya da ekran kartı gerekmez:
+[uv](https://docs.astral.sh/uv/) gerekir; Python 3.12'yi kendisi kurar. Testler ve özet grafiği için veri ya da ekran kartı gerekmez:
 
 ```bash
 git clone https://github.com/EnesSoydan/korsaat
@@ -167,6 +167,7 @@ uv run scripts/calibrate_scene.py       # zeminin eğimi, direk ve halatlar
 uv run scripts/measure_control.py       # yapıştırmanın kendisini sınar
 uv run scripts/measure_placed_map.py    # konan insanlarla harita ve sınavı
 uv run scripts/draw_placed_map.py       # iki haritayı yan yana çizer
+uv run scripts/draw_steps.py            # adımların resimlerini çizer
 ```
 
 ## Klasörler
@@ -178,11 +179,11 @@ uv run scripts/draw_placed_map.py       # iki haritayı yan yana çizer
 | `tests/` | Testler |
 | `kapi.toml` | Devam etmenin şartları |
 | `runs/` | Her ölçümün kaydı (`run.json`) |
-| `docs/` | [gunluk.md](docs/gunluk.md): adım adım ne yaptık, nerede takıldık, nasıl çözdük. [tasarim.md](docs/tasarim.md): ölçüm kuralları ve henüz yapılmayan parçaların tasarımı |
+| `docs/` | [nasil-calisiyor.md](docs/nasil-calisiyor.md): haritanın ve yerleştirmenin adımları, resimlerle. [gunluk.md](docs/gunluk.md): ne zaman ne yaptık, nerede takıldık, nasıl çözdük. [tasarim.md](docs/tasarim.md): ölçüm kuralları ve henüz yapılmayan parçaların tasarımı |
 | [PLAN.md](PLAN.md) | Fazlar ve sonuçları |
 
 ## Veri ve kaynaklar
 
-- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinin kareleri ve etiketleri yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Bu yüzden o resimler de ticari işte kullanılamaz.
+- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinin dosyaları yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Adımları anlatan resimlerde üç gerçek kare de var; onlarda da gerçek insan yok, görünen insanlar çizim. Bu yüzden bu resimler de ticari işte kullanılamaz.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. Eğitilmiş ağırlıklar depoda yok.
 - **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor.

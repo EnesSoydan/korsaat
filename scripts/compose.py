@@ -99,15 +99,19 @@ def finish(clip: Clip, at: int, image: np.ndarray) -> np.ndarray:
     return np.clip(np.rint(image + clip.shifts[at]), 0, 255).astype(np.uint8)
 
 
-def saved_scene(run: Run) -> tuple[Ground, np.ndarray]:
-    """scripts/calibrate_scene.py ile ölçülen zemin eğimi ve engellerin görünme payı."""
+def saved_scene(run: Run | None = None) -> tuple[Ground, np.ndarray]:
+    """scripts/calibrate_scene.py ile ölçülen zemin eğimi ve engellerin görünme payı.
+
+    Ölçüm yapan betik `run` verir, dosya kaydına yazılır. Çizim yapan betiğin kaydı yoktur.
+    """
     records = sorted((ROOT / "runs").glob("*-sahne/run.json"))
     if not records:
         raise FileNotFoundError("Önce sahneyi ayarla: uv run scripts/calibrate_scene.py")
     if json.loads(records[-1].read_text(encoding="utf-8"))["status"] != "ok":
         raise ValueError("Son sahne ayarı yarıda kalmış.")
     path = records[-1].parent / "scene.npz"
-    run.add_input(path)
+    if run:
+        run.add_input(path)
     saved = np.load(path)
     return Ground(*saved["ground"].tolist()), saved["seen"]
 

@@ -42,6 +42,8 @@ The share of people found is called **recall**.
 8. **Placement.** I cut a person out of the footage, put them somewhere else in a frame from the same minute, and looked at whether the model finds them. The pole and the cables stay in front of placed people too. To make sure a loss does not come from the pasting itself, I ran a control test first: I shrank the near view of a person and put it in place of the same person's far view. The model found it 2.1 points [1.5, 2.7] more often than the real one; my limit was 5 points.
 9. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
 
+Every step of the map and the placement, with the operations applied to the images, is shown in pictures in [docs/nasil-calisiyor.md](docs/nasil-calisiyor.md). All the rules and the reasons for them are in [docs/tasarim.md](docs/tasarim.md). Both are in Turkish.
+
 ## Results
 
 Square brackets are 95% confidence intervals: the range where the true value may lie.
@@ -142,7 +144,7 @@ A gate with two conditions needs both of them. The intervals there are 97.5%, be
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/); it installs Python 3.12 itself. The tests and all charts except the map need neither the data nor a GPU:
+You need [uv](https://docs.astral.sh/uv/); it installs Python 3.12 itself. The tests and the summary chart need neither the data nor a GPU:
 
 ```bash
 git clone https://github.com/EnesSoydan/korsaat
@@ -167,6 +169,7 @@ uv run scripts/calibrate_scene.py       # slope of the ground, pole and cables
 uv run scripts/measure_control.py       # tests the pasting itself
 uv run scripts/measure_placed_map.py    # the map from placed people and its test
 uv run scripts/draw_placed_map.py       # draws the two maps side by side
+uv run scripts/draw_steps.py            # draws the step-by-step pictures
 ```
 
 ## Folders
@@ -178,10 +181,10 @@ uv run scripts/draw_placed_map.py       # draws the two maps side by side
 | `tests/` | Tests |
 | `kapi.toml` | Conditions for continuing |
 | `runs/` | The record of every measurement (`run.json`) |
-| `docs/` | Diary and measuring rules, in Turkish |
+| `docs/` | How the map and the placement work, in pictures; diary; measuring rules. All in Turkish |
 
 ## Data and sources
 
-- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. The dataset's frames and labels are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. For that reason those pictures cannot be used commercially either.
+- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. The dataset's files are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. The step-by-step pictures also show three real frames; there are no real people in them either, the ones you see are drawn. For that reason these pictures cannot be used commercially either.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. The trained weights are not in the repository.
 - **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license.

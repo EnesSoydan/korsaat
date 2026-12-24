@@ -1,6 +1,6 @@
 # Günlük
 
-Ne yaptığımızı, nerede takıldığımızı ve nasıl çözdüğümüzü proje ilerledikçe buraya yazıyoruz.
+Ne yaptığımızı, nerede takıldığımızı ve nasıl çözdüğümüzü proje ilerledikçe buraya yazıyoruz. Haritanın ve yerleştirmenin adımları, resimlerle birlikte [ayrı bir sayfada](nasil-calisiyor.md).
 
 ## 23 Aralık 2026: ölçüm kodu ve veri hazır
 
