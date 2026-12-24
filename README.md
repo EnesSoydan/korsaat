@@ -71,7 +71,7 @@ Kapı 2'nin geçilmesi için iki şartın birlikte sağlanması gerekiyordu. Ora
 
 **Sıcaklık.** Fark büyük, ama en soğuk 67 günün hepsi 2021'den, en sıcak 64 günün 61'i 2020'den. Sıcaklık değişirken yıl da değişiyor, hangisinin farkı doğurduğu belli değil. Böyle bir etkene karıştırıcı değişken (confounder) deniyor. Bunu denetlemek için iki yılı aynı sıcaklıkta karşılaştırdım; fark orada da çıktı.
 
-**Neden devam ediyorum?** Soğukla sıcak arasındaki fark büyük. Eksik kalan tek şart yıl farkıydı, o da sınırı 0,35 puan aştı. Bu sınırı 7,5'ten 10 puana çıkardım; 10 puan, baştan beri önemli saydığım en küçük fark. Eşiği sonucu gördükten sonra değiştirdiğim için kapının artık geçilmesi bir kanıt değil, bilerek aldığım bir risk. Bu yüzden haritada kaybı "sıcaklık yüzünden" diye değil, "soğuk ve sıcak günlerde" diye yazacağım. Haritanın kendi şartı değişmedi.
+**Neden devam ediyorum?** Soğukla sıcak arasındaki fark büyük. İkinci kapıda eksik kalan tek şart yıl farkıydı, o da sınırı 0,35 puan aştı. Bu sınırı 7,5'ten 10 puana çıkardım; 10 puan, baştan beri önemli saydığım en küçük fark. Eşiği sonucu gördükten sonra değiştirdiğim için kapının artık geçilmesi bir kanıt değil, bilerek aldığım bir risk. Bu yüzden haritada kaybı "sıcaklık yüzünden" diye değil, "soğuk ve sıcak günlerde" diye yazacağım. Haritanın kendi şartı değişmedi.
 
 **Bu ölçüm büyük bir farkı görebilir miydi?** Evet. Kapıları, cevabı belli uydurma verilerle denedim. Saatler arasında gerçekten 20 puan fark olsaydı ilk kapı bunu %88,5 [83, 93] olasılıkla görürdü. 15 puanlık farkı ise %16 [11, 22] olasılıkla görürdü, yani orta büyüklükte bir farkı kaçırmış olabilirim. Tablonun tamamı [tasarim.md](docs/tasarim.md#kapı-ne-kadar-küçük-bir-farkı-görür) dosyasında.
 

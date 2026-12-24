@@ -148,7 +148,7 @@ Kapı geçilirse Faz 1'de harita saat yerine sıcaklığa göre kurulur. Geçilm
 
 24 Aralık 2026'da, sonuç görüldükten sonra, iki yıl arasındaki farkın sınırı 7,5'ten 10 puana gevşetildi ve proje Faz 1'e geçti.
 
-- **Neden bu eşik?** Eksik kalan tek şart buydu, sınırı 0,35 puan aştı. Soğukla sıcak arasındaki fark ilk yazılan eşikle de yeterli.
+- **Neden bu eşik?** İkinci kapıda eksik kalan tek şart buydu, sınırı 0,35 puan aştı. Soğukla sıcak arasındaki fark ilk yazılan eşikle de yeterli.
 - **Neden 10 puan?** Baştan beri önemli saydığımız en küçük fark bu. Yıllar arasındaki fark ondan küçük kaldıkça haritayı durdurmuyoruz.
 - **Bedeli ne?** Eşik sonuca bakılarak değişti; kapının artık geçilmesi kanıt değil, bilerek alınan bir risk. Sıcaklığın payı hâlâ ayrılamıyor. Haritada "soğuk ve sıcak günlerde" yazılır, "sıcaklık yüzünden" yazılmaz.
 - **Ne değişmedi?** Saat kapısı geçilmemiş sayılıyor. Haritanın kendi kapısı da aynı: sıralaması gerçekte ölçülenle en az 0,6 uyuşacak (Spearman).
