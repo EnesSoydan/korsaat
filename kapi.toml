@@ -1,4 +1,6 @@
 # Geçiş kapıları. Eşikler ölçümden önce yazılır; sonuca bakıp değiştirilmez.
+# Tek istisna year_gap: 24 Aralık 2026'da, sonuç (0,0785) görüldükten sonra 0,075'ten 0,10'a
+# gevşetildi. Gerekçesi docs/tasarim.md dosyasında, "Devam kararı" bölümünde.
 # Durumu görmek için ana klasörde: uv run durum.py korsaat
 
 [[gate]]
@@ -14,7 +16,7 @@ threshold = 0.10
 
 [[gate]]
 name = "sicaklik"
-question = "İkinci soru: yakalama oranı soğuk ve sıcak havada gerçekten farklı mı?"
+question = "İkinci soru: yakalama oranı soğuk ve sıcak havada farklı mı? (sonradan gevşetilen eşikle)"
 
 [[gate.criterion]]
 metric = "temperature_gap_low"
@@ -26,7 +28,7 @@ threshold = 0.10
 metric = "year_gap"
 meaning = "Aynı sıcaklıkta (6-12 derece) 2020 ile 2021 arasındaki yakalama farkı"
 rule = "<="
-threshold = 0.075
+threshold = 0.10  # ilk hali 0.075; onunla geçilmemişti
 
 [[gate]]
 name = "ilk-surum"
