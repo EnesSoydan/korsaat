@@ -13,13 +13,13 @@ from typing import NamedTuple
 import numpy as np
 from draw_summary import last_record
 from measure import DATA
-from measure_rare import RARE, WEATHERS, People, measured_people
+from measure_rare import BLIND_BELOW, RARE, WEATHERS, People, measured_people
 from measure_temperature import saved_guesses
 
 from korsaat.ltd import Labels, read_tables, read_temperatures
 from korsaat.recall import MIN_SCORE, FrameScores, enters_gate, frame_scores
 from korsaat.runs import Run
-from korsaat.scene_map import mean_by_day
+from korsaat.scene_map import cell_rate, mean_by_day
 from korsaat.shrunk import cell_changes, equal_alarm_score, gathered, surely_lost
 
 VERSIONS = {"fp32": 32, "fp16": 16, "int8": 8}
@@ -191,7 +191,11 @@ def alarm_rate(
 
 
 def changes(name: str, people: People, found: np.ndarray, weak: np.ndarray) -> dict[str, float]:
-    """Ortalama değişim, hücre hücre değişim ve kaybın zayıf hücrelerde toplanıp toplanmadığı."""
+    """Ortalama değişim, hücre hücre değişim ve kaybın zayıf hücrelerde toplanıp toplanmadığı.
+
+    Ortalama aynı kalsa bile bulunan insanlar değişmiş olabilir; yeni kaçanların ve yeni bulunanların
+    payı ayrıca yazılır. Kör hücrelerin listesi değiştiyse kaçının değiştiği de.
+    """
     numbers = {}
     for weather, hot in zip(WEATHERS, (False, True), strict=True):
         here = people.warm == hot
@@ -205,9 +209,20 @@ def changes(name: str, people: People, found: np.ndarray, weak: np.ndarray) -> d
         numbers |= gathered(day, weak[here], before, after).named(f"{name}_{weather}_gathered")
         by_cell = cell_changes(day, cell, before, after)
         numbers[f"{name}_{weather}_lost_cells"] = len(surely_lost(by_cell, LOST))
+        numbers[f"{name}_{weather}_newly_missed"] = (after < before).mean()
+        numbers[f"{name}_{weather}_newly_found"] = (after > before).mean()
+        blind, now_blind = blind_cells(day, cell, before), blind_cells(day, cell, after)
+        numbers[f"{name}_{weather}_blind_cells"] = len(now_blind)
+        numbers[f"{name}_{weather}_blind_changed"] = len(blind ^ now_blind)
         for one, change in by_cell.items():
             numbers |= change.named(f"{name}_{weather}_cell_{one}")
     return numbers
+
+
+def blind_cells(day: np.ndarray, cell: np.ndarray, found: np.ndarray) -> set[int]:
+    """İnsanların yarısından çoğunun kaçtığı kesin olan hücreler."""
+    rates = {int(one): cell_rate(day[cell == one], found[cell == one]) for one in np.unique(cell)}
+    return {one for one, rate in rates.items() if rate.high < BLIND_BELOW}
 
 
 def report(version: str, numbers: dict[str, float]) -> None:
@@ -224,7 +239,11 @@ def report(version: str, numbers: dict[str, float]) -> None:
             print(
                 f"  {name} {weather}: {change:+.2f} [{low:+.2f}, {high:+.2f}] puan,"
                 f" bozulan hücre {numbers[f'{name}_{weather}_lost_cells']:.0f},"
-                f" zayıf yerlerde fazladan {100 * numbers[f'{name}_{weather}_gathered']:+.2f}",
+                f" zayıf yerlerde fazladan {100 * numbers[f'{name}_{weather}_gathered']:+.2f},"
+                f" yeni kaçan %{100 * numbers[f'{name}_{weather}_newly_missed']:.2f},"
+                f" yeni bulunan %{100 * numbers[f'{name}_{weather}_newly_found']:.2f},"
+                f" kör hücre {numbers[f'{name}_{weather}_blind_cells']:.0f}"
+                f" ({numbers[f'{name}_{weather}_blind_changed']:.0f} değişti)",
                 flush=True,
             )
 
