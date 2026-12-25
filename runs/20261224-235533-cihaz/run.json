@@ -1,0 +1,99 @@
+{
+  "name": "cihaz",
+  "gate": "cihaz",
+  "params": {
+    "rounds": 5,
+    "round_frames": 500,
+    "camera_rate": 30,
+    "camera_frames": 2000
+  },
+  "seed": 0,
+  "metrics": {
+    "python_total_ms": 32.54390001296997,
+    "fp32_model_ms": 6.5358,
+    "fp32_total_ms": 9.74995,
+    "fp16_model_ms": 5.3498,
+    "fp16_total_ms": 8.5613,
+    "int8_model_ms": 6.68745,
+    "int8_total_ms": 9.88025,
+    "int8_faster_rounds": 0.0,
+    "chosen_bits": 16.0,
+    "cpp_same_share": 0.9999904695040012,
+    "people": 314779.0,
+    "cpp_alarms": 51203.0,
+    "python_alarms": 51204.0,
+    "full_speed_p95_ms": 10.95971,
+    "full_speed_clock_mhz": 1095.0,
+    "camera_clock_mhz": 225.0,
+    "camera_read_ms": 1.6691500000000001,
+    "camera_prepare_ms": 1.6505,
+    "camera_model_ms": 11.0472,
+    "camera_boxes_ms": 0.0873,
+    "camera_total_ms": 14.44255,
+    "camera_p95_ms": 17.851295,
+    "camera_max_ms": 29.7791,
+    "p95_ms": 17.851295
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./cpp/build/Release/korsaat.exe",
+      "bytes": 277504,
+      "sha256": "3139efc552cb1baaa1336585fc2d02cf7c547e8457c31c5aa33b135d558a4b8b"
+    },
+    {
+      "path": "./runs/20261224-233743-kucuk-model/run.json",
+      "bytes": 164662,
+      "sha256": "8304e6b7ad8cdfcc3aaab076a68d68239c2b8e51d1d56629e02c1e621b41ccc4"
+    },
+    {
+      "path": "./runs/20261224-232447-kucuk-bakis/run.json",
+      "bytes": 2874,
+      "sha256": "d241440c05027699177e8e3037f5e005bf8d36b25b5ca3b38926c54a3fb0f1bd"
+    },
+    {
+      "path": "./runs/20261223-200248-egitim-a/yolo/weights/best.pt",
+      "bytes": 5443141,
+      "sha256": "4a84125f95c352d7c324800febf6c92f0e396362389719556a5424815c4bf35f"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/a/model-16.engine",
+      "bytes": 46191311,
+      "sha256": "a2f28f0fa73b71df0f039edc5977b369d29f644ce79f655b940bc1618fe9183c"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/b/model-16.engine",
+      "bytes": 46779855,
+      "sha256": "8a229817caf002724b87042e256c1e5aac9333a142b216dc45e03e879aa23b66"
+    },
+    {
+      "path": "./runs/20261224-232447-kucuk-bakis/guesses-16.npz",
+      "bytes": 5579132,
+      "sha256": "57a9cc7bb91786d91e962f6b38137e768ac54a1aaccef427e8d68d3e3b8171e4"
+    }
+  ],
+  "started_at": "2026-12-24T23:55:33+00:00",
+  "command": "scripts/measure_device.py",
+  "code": {
+    "commit": "b86552fa15b7",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 642.2,
+  "status": "ok"
+}
