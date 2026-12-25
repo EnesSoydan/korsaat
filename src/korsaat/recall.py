@@ -73,7 +73,8 @@ class FrameScores(NamedTuple):
 
     person: np.ndarray  # her insanı bulan kutunun güveni; bulan yoksa 0
     alarm: np.ndarray  # boşa çizilen her kutunun güveni
-    alarm_frame: np.ndarray  # ve karesi
+    alarm_frame: np.ndarray  # karesi
+    alarm_box: np.ndarray  # ve köşeleri
 
 
 def frame_scores(
@@ -97,9 +98,10 @@ def frame_scores(
         matched = matched_people(corners[start:end], drawn[:, :4], drawn[:, 4])
         hit = matched >= 0
         person[start + matched[hit]] = drawn[hit, 4]
-        alarms.append(drawn[~hit, 4].astype(float))
+        alarms.append(drawn[~hit].astype(float))
     alarm_frame = np.repeat(np.arange(len(guesses)), [len(alarm) for alarm in alarms])
-    return FrameScores(person, np.concatenate(alarms), alarm_frame)
+    alarm = np.concatenate(alarms)
+    return FrameScores(person, alarm[:, 4], alarm_frame, alarm[:, :4])
 
 
 def enters_gate(frames: ArrayLike, boxes: ArrayLike) -> np.ndarray:
