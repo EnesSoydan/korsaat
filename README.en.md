@@ -4,6 +4,10 @@ Where does a thermal security camera miss people? I mapped it from 181 days of f
 
 [Türkçe](README.md) | **English**
 
+![Short animation. A drawn person walks away from the camera through the empty harbour. Up close the model finds them with a blue box; behind the pole and at the far end of the scene it does not. Then the map for warm days appears: ten blind cells, most of them at the far end](docs/demo.gif)
+
+[The full video](docs/demo.mp4) is 52 seconds long, without sound. The walking person is drawn; the boxes are the decisions of the C++ program. The numbers on the map are the share of real people found among those who passed through a cell.
+
 > [!NOTE]
 > **The work on this scene is finished.** I wanted a map that shows where a camera misses people, without sending anyone to the site. The map is there, and it holds on days it has not seen; people I placed into the image show mostly the same weak spots. Shrinking the model to 8 bits did not break the map. A C++ program makes the same decisions as Python at camera speed.
 >
@@ -111,7 +115,7 @@ I looked at the heat difference, the single threshold and the cold-only idea aft
 - **It finds fewer people on warm days.** Recall is 85.3% [83.6, 87.1] below 1 °C and 70.4% [68.4, 72.5] at 15 °C and above. I cannot tell how much of that comes from temperature; the next section explains why.
 - **The hours are closer together.** The two hours whose difference is most certain are 22:00 and 09:00: 83.3% [81.1, 85.5] and 74.5% [70.9, 77.9].
 
-More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [magnifier](runs/20261225-071921-buyutec/run.json), [why it failed on warm days](runs/20261225-111532-buyutec-neden/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
+More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [magnifier](runs/20261225-071921-buyutec/run.json), [why it failed on warm days](runs/20261225-111532-buyutec-neden/run.json), [the drawing in the video](runs/20261225-120005-yuruyen-cizim/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
 ## Were the conditions met?
 
@@ -167,6 +171,7 @@ A gate is passed only when all of its conditions are met. The intervals in gates
 | TensorRT 11.5, NVIDIA ModelOpt | Shrinking the model to 16 and 8 bits and compiling it for the GPU |
 | C++20, CUDA, CMake | The [program](cpp/README.md) that runs the model without Python |
 | Matplotlib | Charts |
+| OpenCV, Pillow, [ffmpeg](https://ffmpeg.org/) | The video |
 | pytest, Ruff, GitHub Actions | Tests and code checks on every push |
 | `kapi.toml`, `run.json` | Conditions are written before measuring; every result is stored with the commit that produced it |
 
@@ -245,9 +250,11 @@ uv run --no-sync scripts/look_twice.py      # shows the weakest area to the mode
 uv run --no-sync scripts/measure_twice.py   # the magnifier's gain and its controls
 uv run --no-sync scripts/explain_twice.py   # why it did not help on warm days
 uv run --no-sync scripts/draw_twice.py      # the map before and after
+uv run --no-sync scripts/walk_drawn.py      # the person walking in the video; the C++ program draws the boxes
+uv run --no-sync scripts/draw_video.py      # the video; needs ffmpeg
 ```
 
-The last four are for the magnifier. They do not need TensorRT, but they use the boxes saved while shrinking.
+The four with `twice` in their names are for the magnifier. They do not need TensorRT, but they use the boxes saved while shrinking. The last two make the video.
 
 Building the C++ program is described in [cpp/README.md](cpp/README.md) (in Turkish).
 
@@ -265,7 +272,7 @@ Building the C++ program is described in [cpp/README.md](cpp/README.md) (in Turk
 
 ## Data and sources
 
-- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so no commercial use. The dataset's files are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. The step-by-step pictures also show three real frames; there are no real people in them either, the ones you see are drawn. For that reason these pictures cannot be used commercially either.
+- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so no commercial use. The dataset's files are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. The step-by-step pictures also show three real frames; there are no real people in them either, the ones you see are drawn. The video shows no real frame: its scene is again the median of the days, the walking person is drawn, and the people in the footage appear only as dots. For that reason neither the pictures nor the video can be used commercially.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. The trained weights are not in the repository.
 - **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license. The `cpp/` folder is separate, under the [MIT](cpp/LICENSE) license.
 - **TensorRT and CUDA:** NVIDIA's proprietary software. None of its files are in this repository.

@@ -4,6 +4,10 @@ Termal bir güvenlik kamerası insanları nerede kaçırıyor? 181 günlük kay�
 
 **Türkçe** | [English](README.en.md)
 
+![Kısa animasyon. Çizilmiş bir insan boş limanda kameradan uzaklaşıyor. Yakındayken model onu mavi kutuyla buluyor; direğin arkasında ve sahnenin uzak ucunda göremiyor. Ardından sıcak günlerin haritası geliyor: çoğu uzak uçta, on kör hücre](docs/tanitim.gif)
+
+[Videonun tamamı](docs/tanitim.mp4) 52 saniye, sessiz. Yürüyen kişi çizim, kutular C++ uygulamasının kararı. Haritadaki sayılar, hücreden geçen gerçek insanların yüzde kaçının bulunduğu.
+
 > [!NOTE]
 > **Bu sahnedeki çalışma bitti.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir haritaydı. Harita çıktı ve görmediği günlerde de tuttu; görüntüye yerleştirdiğim insanlar çoğunlukla aynı zayıf yerleri gösterdi. Modeli 8 bite küçültmek haritayı bozmadı. C++ uygulaması Python'la aynı kararları kamera hızında veriyor.
 >
@@ -109,7 +113,7 @@ Isı farkına, tek eşiğe ve yalnız soğukta açmaya sonucu gördükten sonra 
 - **Sıcak günlerde daha az buluyor.** Hava 1 derecenin altındayken oran %85,3 [83,6, 87,1], 15 derece ve üstündeyken %70,4 [68,4, 72,5]. Bu farkın ne kadarının sıcaklıktan geldiğini ayıramıyorum; nedeni bir sonraki bölümde.
 - **Saatler birbirine daha yakın.** Farkı en kesin olan iki saat 22 ile 09: %83,3 [81,1, 85,5] ve %74,5 [70,9, 77,9].
 
-Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [küçük model](runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](runs/20261224-235533-cihaz/run.json), [büyüteç](runs/20261225-071921-buyutec/run.json), [büyütecin nedeni](runs/20261225-111532-buyutec-neden/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
+Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [küçük model](runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](runs/20261224-235533-cihaz/run.json), [büyüteç](runs/20261225-071921-buyutec/run.json), [büyütecin nedeni](runs/20261225-111532-buyutec-neden/run.json), [videodaki çizim](runs/20261225-120005-yuruyen-cizim/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
 
 ## Şartlar sağlandı mı?
 
@@ -165,6 +169,7 @@ Bir kapının geçilmesi için bütün şartlarının sağlanması gerekiyor. 2,
 | TensorRT 11.5, NVIDIA ModelOpt | Modeli 16 ve 8 bite küçültüp ekran kartına göre derlemek |
 | C++20, CUDA, CMake | Modeli Python olmadan çalıştıran [uygulama](cpp/README.md) |
 | Matplotlib | Grafikler |
+| OpenCV, Pillow, [ffmpeg](https://ffmpeg.org/) | Tanıtım videosu |
 | pytest, Ruff, GitHub Actions | Testler ve kod denetimi, her gönderimde |
 | `kapi.toml`, `run.json` | Şartlar ölçümden önce yazılıyor; her ölçümün sonucu, hangi commit ile alındığıyla birlikte saklanıyor |
 
@@ -243,9 +248,11 @@ uv run --no-sync scripts/look_twice.py      # en zayıf yeri büyütüp modele y
 uv run --no-sync scripts/measure_twice.py   # büyütecin kazancı ve kontrolleri
 uv run --no-sync scripts/explain_twice.py   # sıcak günlerde neden kazandırmadı
 uv run --no-sync scripts/draw_twice.py      # önceki ve sonraki harita
+uv run --no-sync scripts/walk_drawn.py      # videoda yürüyen çizim; kutuları C++ uygulaması verir
+uv run --no-sync scripts/draw_video.py      # tanıtım videosu; ffmpeg ister
 ```
 
-Son dördü büyüteç için. TensorRT istemezler, ama küçültme adımının sakladığı kutuları kullanırlar.
+Adında `twice` geçen dördü büyüteç için. TensorRT istemezler, ama küçültme adımının sakladığı kutuları kullanırlar. Son ikisi videoyu çiziyor.
 
 C++ uygulamasının derlenmesi [cpp/README.md](cpp/README.md) sayfasında.
 
@@ -264,7 +271,7 @@ C++ uygulamasının derlenmesi [cpp/README.md](cpp/README.md) sayfasında.
 
 ## Veri ve kaynaklar
 
-- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.tr); ticari kullanıma kapalı. Bu depoda veri setinin dosyaları yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Adımları anlatan resimlerde üç gerçek kare de var; onlarda da gerçek insan yok, görünen insanlar çizim. Bu yüzden bu resimler de ticari işte kullanılamaz.
+- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.tr); ticari kullanıma kapalı. Bu depoda veri setinin dosyaları yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Adımları anlatan resimlerde üç gerçek kare de var; onlarda da gerçek insan yok, görünen insanlar çizim. Videoda gerçek kare yok: sahne yine günlerin ortancası, yürüyen kişi çizim, kayıttaki insanlar yalnız nokta. Bu yüzden resimler de video da ticari işte kullanılamaz.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. Eğitilmiş ağırlıklar depoda yok.
 - **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor. `cpp/` klasörü ayrı, [MIT](cpp/LICENSE) lisanslı.
 - **TensorRT ve CUDA:** NVIDIA'nın kapalı lisanslı yazılımları. Dosyaları depoda yok.

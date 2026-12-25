@@ -1,0 +1,118 @@
+{
+  "name": "yuruyen-cizim",
+  "gate": null,
+  "params": {
+    "rate": 30,
+    "seconds": 15,
+    "way": [
+      [
+        372,
+        252
+      ],
+      [
+        332,
+        208
+      ],
+      [
+        282,
+        174
+      ],
+      [
+        232,
+        153
+      ],
+      [
+        190,
+        140
+      ],
+      [
+        150,
+        124
+      ],
+      [
+        128,
+        111
+      ],
+      [
+        119,
+        100
+      ],
+      [
+        112,
+        91
+      ],
+      [
+        100,
+        86
+      ]
+    ],
+    "step": 17
+  },
+  "seed": 0,
+  "metrics": {
+    "frames": 450.0,
+    "limit": 0.24981689453125,
+    "noise": 2.409225,
+    "usual_gap": 54.27032967032967,
+    "found": 351.0,
+    "near_height": 55.94173668179767,
+    "near_score": 0.7878415,
+    "lost_on_the_way": 48.0,
+    "last_found": 398.0,
+    "last_found_height": 9.809379969756906,
+    "far_height": 8.1785032628195,
+    "stray_boxes": 7.0
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/temperatures.csv",
+      "bytes": 1496839,
+      "sha256": "a66bbd22caf2d20863389073bb2e2a2be10858dbbec165e1ec28c0059f7e6a39"
+    },
+    {
+      "path": "./runs/20261224-023539-sahne/scene.npz",
+      "bytes": 73084,
+      "sha256": "2e499c0d6b3a59a93cbd1dc32357b4f48c58be11e91ea33d4342caaac96ad8ac"
+    },
+    {
+      "path": "./cpp/build/Release/korsaat.exe",
+      "bytes": 277504,
+      "sha256": "3139efc552cb1baaa1336585fc2d02cf7c547e8457c31c5aa33b135d558a4b8b"
+    },
+    {
+      "path": "./runs/20261224-225643-kucultme/a/model-16.engine",
+      "bytes": 46191311,
+      "sha256": "a2f28f0fa73b71df0f039edc5977b369d29f644ce79f655b940bc1618fe9183c"
+    },
+    {
+      "path": "./runs/20261224-233743-kucuk-model/run.json",
+      "bytes": 164662,
+      "sha256": "8304e6b7ad8cdfcc3aaab076a68d68239c2b8e51d1d56629e02c1e621b41ccc4"
+    }
+  ],
+  "started_at": "2026-12-25T12:00:05+00:00",
+  "command": "scripts/walk_drawn.py",
+  "code": {
+    "commit": "05e1b54f6324",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 38.3,
+  "status": "ok"
+}

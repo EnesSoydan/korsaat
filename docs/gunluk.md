@@ -327,6 +327,18 @@ Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#2
 
 Projenin kimin için olduğunu ve neyi başarması gerektiğini [bir sayfaya](gereksinim.md) yazdık.
 
+## 25 Aralık 2026: tanıtım videosu
+
+**Ne istiyorduk?** Projeyi bir dakikadan kısa sürede, gerçek insan görüntüsü göstermeden anlatmak.
+
+**Ne yaptık?** Boş sahnede yürüyen bir insan çizdik ve kareleri kendi C++ uygulamamıza verdik; videodaki mavi kutular onun kararı. Uygulama çizimi yakında buluyor, direğin arkasında ve boyu 10 pikselin altına inince kaybediyor. Kayıttaki gerçek insanlar videoda yalnız nokta. Bu bir gösterim, ölçüm değil: tek çizim, tek yol. Kayıt: [run.json](../runs/20261225-120005-yuruyen-cizim/run.json).
+
+| Sorun | Çözüm |
+|---|---|
+| Çizim, gerçek insanların yarısı kadar belirgindi. Model onu haksız yere erken kaybediyordu | Zeminden farkını, soğuk günlerdeki 6.000 gerçek etiketin ortancasına eşitledik: 54 gri seviye |
+| Yol, kimsenin yürümediği beyaz bir yapının üstünden geçiyordu | Yolu gerçek etiketlerin en sık olduğu kuşaktan geçirdik |
+| Her karede değişen kamera gürültüsü sıkışmıyordu. README'deki 10 saniyelik parça 14 MB tuttu | Gürültüyü bütün karelerde aynı tuttuk. Parça 1,5 MB'a indi |
+
 ## Sırada ne var?
 
-Kısa bir tanıtım videosu, sonra depoyu açmak. Bu kameranın etiketli günlerinin hepsini kullandık; yeni bir soru için izin alınmış bir alanda kendi çekimimiz gerekiyor.
+Depoyu açmak. Bu kameranın etiketli günlerinin hepsini kullandık; yeni bir soru için izin alınmış bir alanda kendi çekimimiz gerekiyor.

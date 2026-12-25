@@ -144,7 +144,7 @@ Harita nerede insan kaçtığını söylüyor. Bu fazın sorusu, o bilgiyle kaç
 - [x] Geçmişte kişisel bilgi, anahtar ve insan görüntüsü ara.
 - [x] Lisansları denetle.
 - [x] Bir sayfalık gereksinim yazısı: [docs/gereksinim.md](docs/gereksinim.md).
-- [ ] Kısa tanıtım videosu.
+- [x] Kısa tanıtım videosu: [docs/tanitim.mp4](docs/tanitim.mp4), İngilizcesi [docs/demo.mp4](docs/demo.mp4).
 - [ ] Depoyu herkese aç.
 
 ## Sonra
