@@ -1,0 +1,176 @@
+{
+  "name": "buyutec-hazirlik",
+  "gate": null,
+  "params": {
+    "min_score": 0.25,
+    "small": 15,
+    "lost": 0.05
+  },
+  "seed": 0,
+  "metrics": {
+    "score_a": 0.282975897192955,
+    "score_b": 0.27424392104148865,
+    "plain_score_a": 0.22234924882650375,
+    "plain_score_b": 0.24078885465860367,
+    "elsewhere_score_a": 0.2500181496143341,
+    "elsewhere_score_b": 0.25060412287712097,
+    "whole_score_a": 0.259595662355423,
+    "whole_score_b": 0.2555965930223465,
+    "weak_gain": 0.04507564062982402,
+    "weak_gain_low": 0.014865788080061334,
+    "weak_gain_high": 0.0797799630604508,
+    "cold_gain": 0.07296416938110749,
+    "cold_gain_low": 0.017608224276318012,
+    "cold_gain_high": 0.1460320666106604,
+    "warm_gain": 0.01995305164319249,
+    "warm_gain_low": -0.00788752157087534,
+    "warm_gain_high": 0.04363061745696067,
+    "other_change": -0.003336113427856547,
+    "other_change_low": -0.006728216993121403,
+    "other_change_high": 0.0009968860622487565,
+    "map_change": 0.008884732288987608,
+    "map_change_low": -0.0006974136302845691,
+    "map_change_high": 0.0222374678592483,
+    "days": 18.0,
+    "frames": 3034.0,
+    "weak_labels": 3239.0,
+    "other_labels": 9592.0,
+    "weak_people": 1450.0,
+    "alarms_before": 0.9179301252471984,
+    "alarms": 0.9179301252471984,
+    "alarm_growth": 0.0,
+    "plain_weak_gain": -0.00216116085211485,
+    "plain_weak_gain_low": -0.015708511587021596,
+    "plain_weak_gain_high": 0.01130417711212891,
+    "plain_cold_gain": -0.010423452768729642,
+    "plain_cold_gain_low": -0.030705742372443688,
+    "plain_cold_gain_high": 0.011535563132498651,
+    "plain_warm_gain": 0.00528169014084507,
+    "plain_warm_gain_low": -0.01643578342993196,
+    "plain_warm_gain_high": 0.02488189394473439,
+    "plain_other_change": 0.003336113427856547,
+    "plain_other_change_low": -0.0004936578039260623,
+    "plain_other_change_high": 0.007375874777366823,
+    "plain_map_change": 0.0019484062037253527,
+    "plain_map_change_low": -0.0036585479883158084,
+    "plain_map_change_high": 0.00797543560289546,
+    "plain_alarms": 0.9179301252471984,
+    "plain_alarm_growth": 0.0,
+    "elsewhere_weak_gain": -0.00030873726458783575,
+    "elsewhere_weak_gain_low": -0.0012459914615316156,
+    "elsewhere_weak_gain_high": 0.0,
+    "elsewhere_cold_gain": 0.0,
+    "elsewhere_cold_gain_low": 0.0,
+    "elsewhere_cold_gain_high": 0.0,
+    "elsewhere_warm_gain": -0.0005868544600938967,
+    "elsewhere_warm_gain_low": -0.002592601604731991,
+    "elsewhere_warm_gain_high": 0.0,
+    "elsewhere_other_change": -0.0002085070892410342,
+    "elsewhere_other_change_low": -0.0005299449350891146,
+    "elsewhere_other_change_high": 0.0,
+    "elsewhere_map_change": -0.00023380874444704232,
+    "elsewhere_map_change_low": -0.0006618682879752923,
+    "elsewhere_map_change_high": 0.0,
+    "elsewhere_alarms": 0.9179301252471984,
+    "elsewhere_alarm_growth": 0.0,
+    "whole_weak_gain": 0.04970669959864155,
+    "whole_weak_gain_low": 0.02574482528165835,
+    "whole_weak_gain_high": 0.0782989033552204,
+    "whole_cold_gain": 0.06905537459283388,
+    "whole_cold_gain_low": 0.025456263886323223,
+    "whole_cold_gain_high": 0.12687097630857333,
+    "whole_warm_gain": 0.03227699530516432,
+    "whole_warm_gain_low": 0.007642800318742389,
+    "whole_warm_gain_high": 0.05712315713219444,
+    "whole_other_change": 0.002189324437030859,
+    "whole_other_change_low": -0.0006134462570591143,
+    "whole_other_change_high": 0.004978643234017259,
+    "whole_map_change": 0.014184397163120567,
+    "whole_map_change_low": 0.0066004124382482345,
+    "whole_map_change_high": 0.0246405241498545,
+    "whole_alarms": 0.9179301252471984,
+    "whole_alarm_growth": 0.0
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/temperatures.csv",
+      "bytes": 1496839,
+      "sha256": "a66bbd22caf2d20863389073bb2e2a2be10858dbbec165e1ec28c0059f7e6a39"
+    },
+    {
+      "path": "./runs/20261224-014514-harita/run.json",
+      "bytes": 51676,
+      "sha256": "1bd8b0149b91d82b6b1da95a47c2b9e8da5b3e31c431b840ddc8a8b69d8b80b5"
+    },
+    {
+      "path": "./runs/20261223-224701-saatler/guesses.npz",
+      "bytes": 4646656,
+      "sha256": "0707f285aa2ba6289ea28ed6a7810b41778918021545906179cf86e3cff37486"
+    },
+    {
+      "path": "./runs/20261224-205033-seyrek-olcum/run.json",
+      "bytes": 10566,
+      "sha256": "506d2cef79aaabf4a374f7c8c61a2fee73823a366bfa7bb40e9c10d4bf83fbb7"
+    },
+    {
+      "path": "./runs/20261224-205033-seyrek-olcum/guesses.npz",
+      "bytes": 3222875,
+      "sha256": "14d5ecd08444a1b026343ade730975dd88c8b544df07c42cc7dc4baa526611f1"
+    },
+    {
+      "path": "./runs/20261225-070146-ikinci-bakis/run.json",
+      "bytes": 2387,
+      "sha256": "103ab9ac9d7183238eb0c96c9463d551cff99893828f4e75508048031547b5d2"
+    },
+    {
+      "path": "./runs/20261224-232447-kucuk-bakis/guesses-original.npz",
+      "bytes": 443151,
+      "sha256": "cd01cb352eaf261de3f64f4edfe474982eb9d2877c7c7c6eacf052ef765c2109"
+    },
+    {
+      "path": "./runs/20261225-070146-ikinci-bakis/guesses-window.npz",
+      "bytes": 7383136,
+      "sha256": "91a727d95ea488085651537ec689a8585b79f56978892b497d198e089ce8389b"
+    },
+    {
+      "path": "./runs/20261225-070146-ikinci-bakis/guesses-plain.npz",
+      "bytes": 6519193,
+      "sha256": "7f2a0059d8ef78ebe5090ac806eac5b5a8499ab9ec930981d59352d11283d9ee"
+    },
+    {
+      "path": "./runs/20261225-070146-ikinci-bakis/guesses-elsewhere.npz",
+      "bytes": 1455404,
+      "sha256": "ba01163be5f00549cff7298128c6f8a5432a4d013480fe61c3e47ae1fbb85c85"
+    },
+    {
+      "path": "./runs/20261225-070146-ikinci-bakis/guesses-whole.npz",
+      "bytes": 9622902,
+      "sha256": "3c1a70a69fee40464652226944bdcc6da1219a512064e57d38042cf5321d88f6"
+    }
+  ],
+  "started_at": "2026-12-25T07:17:56+00:00",
+  "command": "scripts/measure_twice.py --prepare",
+  "code": {
+    "commit": "3cfc21f2db02",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 31.7,
+  "status": "ok"
+}
