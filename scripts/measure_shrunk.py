@@ -12,8 +12,9 @@ from typing import NamedTuple
 
 import numpy as np
 from draw_summary import last_record
+from guesses import RARE, by_frame, read_guesses
 from measure import DATA
-from measure_rare import BLIND_BELOW, RARE, WEATHERS, People, measured_people
+from measure_rare import BLIND_BELOW, WEATHERS, People, measured_people
 from measure_temperature import saved_guesses
 
 from korsaat.ltd import Labels, read_tables, read_temperatures
@@ -108,19 +109,6 @@ def part(
 def joined(parts: dict[str, Part]) -> People:
     columns = zip(*(part.people for part in parts.values()), strict=True)
     return People(*(np.concatenate(column) for column in columns))
-
-
-def by_frame(frame: np.ndarray, boxes: np.ndarray, frames: np.ndarray) -> list[np.ndarray]:
-    """Art arda saklanan kutular, istenen kareler için kare kare."""
-    starts, ends = np.searchsorted(frame, frames), np.searchsorted(frame, frames + 1)
-    return [boxes[start:end] for start, end in zip(starts, ends, strict=True)]
-
-
-def read_guesses(path: Path, name: str, frames: np.ndarray) -> list[np.ndarray]:
-    saved = np.load(path)
-    if not np.isin(frames, saved[f"{name}_looked"]).all():
-        raise ValueError(f"{path.name} içinde bakılmamış kareler var.")
-    return by_frame(saved[f"{name}_frame"], saved[f"{name}_boxes"], frames)
 
 
 def own_scores(

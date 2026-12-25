@@ -16,6 +16,7 @@ from korsaat.scene_map import (
     measured_cells,
     rank_people,
     rate_of_height,
+    weakest_cells,
     worst_elsewhere,
 )
 
@@ -123,6 +124,12 @@ def test_the_worst_places_are_picked_on_the_other_days():
     assert np.unique(cells[chosen & (halves == "B")]).tolist() == [1]
     assert np.unique(cells[chosen & (halves == "A")]).tolist() == [3]
     assert found[chosen].all()  # aynı günlerde seçilse ikisi de sıfır çıkardı
+
+
+def test_the_weakest_fifth_starts_from_the_worst_cell():
+    cells = np.repeat(np.arange(10), 20)
+    found = np.arange(200) % 20 < np.repeat([20, 19, 5, 18, 17, 16, 15, 3, 14, 13], 20)
+    assert weakest_cells(cells, found).tolist() == [7, 2]
 
 
 def test_a_cell_where_nobody_was_missed_is_not_certain():

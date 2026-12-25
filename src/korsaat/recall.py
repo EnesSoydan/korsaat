@@ -50,7 +50,7 @@ def matched_people(
     matched = np.full(len(guesses), -1)
     if not len(people):
         return matched
-    overlap = _iou(guesses, people)
+    overlap = iou(guesses, people)
     for guess in np.argsort(-np.asarray(scores, float), kind="stable"):
         person = overlap[guess].argmax()
         if overlap[guess, person] >= min_iou:
@@ -210,7 +210,7 @@ def _rate(counts: np.ndarray, weights: np.ndarray) -> np.ndarray:
     return (share * hits / np.maximum(seen, 1)).sum(axis=-1) / share.sum(axis=-1)
 
 
-def _iou(first: np.ndarray, second: np.ndarray) -> np.ndarray:
+def iou(first: np.ndarray, second: np.ndarray) -> np.ndarray:
     """İki kutu listesindeki her çiftin örtüşme oranı."""
     shared = _shared(first, second)
     areas = [(box[:, 2:] - box[:, :2]).prod(axis=1) for box in (first, second)]

@@ -16,14 +16,11 @@ os.environ["PATH"] = f"{Path(os.environ['TENSORRT_DIR']) / 'bin'};{os.environ['P
 import json
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-import numpy as np
+from guesses import RARE, frame_lists, save_guesses
 from measure import DATA, predict, trained_models
 from shrink import BITS, SIZE
 
-from korsaat.ltd import read_tables, training_frames
 from korsaat.runs import ROOT, Run
-
-RARE = DATA / "seyrek"
 
 
 def main() -> None:
@@ -53,7 +50,7 @@ def main() -> None:
                     kept[version].setdefault(name, []).extend(seen)
                 print(f"{version} {group} bitti", flush=True)
         for version, seen in kept.items():
-            save(run.folder / f"guesses-{version}.npz", seen)
+            save_guesses(run.folder / f"guesses-{version}.npz", seen)
 
 
 def look(version: str | int, group: str, path: Path, folder: Path) -> dict[str, list]:
@@ -67,28 +64,6 @@ def look(version: str | int, group: str, path: Path, folder: Path) -> dict[str, 
         boxes = predict(path, names[frames], listing, **settings)
         seen[name] = list(zip(frames.tolist(), boxes, strict=True))
     return seen
-
-
-def frame_lists(group: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    """Bir grubun modelinin bakacağı kareler: öteki grubun günleri ve kendi doğrulama günleri."""
-    lists = {}
-    for name, folder in (("first", DATA), ("rare", RARE)):
-        labels, groups = read_tables(folder)
-        lists[name] = labels.names, np.flatnonzero(groups != group)
-    labels, groups = read_tables(DATA)
-    lists["own"] = labels.names, training_frames(labels, groups, group)[1]
-    return lists
-
-
-def save(path: Path, kept: dict[str, list[tuple[int, np.ndarray]]]) -> None:
-    """Her listenin karelerini sırayla, kutularıyla birlikte yazar."""
-    columns = {}
-    for name, seen in kept.items():
-        frames, boxes = zip(*sorted(seen, key=lambda pair: pair[0]), strict=True)
-        columns[f"{name}_looked"] = np.array(frames)
-        columns[f"{name}_frame"] = np.repeat(frames, [len(one) for one in boxes])
-        columns[f"{name}_boxes"] = np.concatenate(boxes)
-    np.savez_compressed(path, **columns)
 
 
 if __name__ == "__main__":

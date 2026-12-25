@@ -244,20 +244,23 @@ def rank_people(
     return Exam(*(_around(values, seen_days) for values in (own, rival, own - rival)))
 
 
+def weakest_cells(cells: ArrayLike, values: ArrayLike) -> np.ndarray:
+    """Ortalaması en düşük olan beşte bir hücre, en düşükten başlayarak."""
+    names, place = np.unique(np.asarray(cells), return_inverse=True)
+    mean = np.bincount(place, np.asarray(values, float)) / np.bincount(place)
+    return names[np.argsort(mean, kind="stable")[: round(len(names) / WORST_SHARE)]]
+
+
 def worst_elsewhere(halves: ArrayLike, cells: ArrayLike, values: ArrayLike) -> np.ndarray:
     """Hücresi, günlerin öteki yarısında en düşük ortalamalı beşte birde kalan insanlar.
 
     Kötü yer aynı günlerde hem seçilip hem ölçülseydi olduğundan kötü görünürdü.
     """
-    halves, values = np.asarray(halves), np.asarray(values, float)
-    names, place = np.unique(np.asarray(cells), return_inverse=True)
-    chosen = np.zeros(len(place), bool)
+    halves, cells, values = np.asarray(halves), np.asarray(cells), np.asarray(values, float)
+    chosen = np.zeros(len(cells), bool)
     for half in np.unique(halves):
         other = halves != half
-        seen = np.bincount(place[other], minlength=len(names))
-        mean = np.bincount(place[other], values[other], len(names)) / seen
-        worst = np.argsort(mean, kind="stable")[: round(len(names) / WORST_SHARE)]
-        chosen |= ~other & np.isin(place, worst)
+        chosen |= ~other & np.isin(cells, weakest_cells(cells[other], values[other]))
     return chosen
 
 

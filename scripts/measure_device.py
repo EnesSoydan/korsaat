@@ -19,8 +19,9 @@ from pathlib import Path
 import numpy as np
 from draw_summary import last_record
 from gate_power import gate_thresholds
-from measure import LOWEST_SCORE, trained_models
-from measure_shrunk import DATA, RARE, VERSIONS, model_limit, read_guesses
+from guesses import RARE, read_guesses
+from measure import DATA, LOWEST_SCORE, trained_models
+from measure_shrunk import VERSIONS, model_limit
 from ultralytics import YOLO
 
 from korsaat.ltd import Labels, read_tables

@@ -17,10 +17,11 @@ from draw_map import BETTER, MISSED, WEATHERS
 from draw_steps import plain_plot, sheet
 from draw_summary import DARK, last_record, metrics
 from gate_power import gate_thresholds
+from guesses import by_frame, read_guesses
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from measure import DATA, trained_models
-from measure_shrunk import by_frame, own_scores, read_guesses
+from measure_shrunk import own_scores
 from ultralytics import YOLO
 
 from korsaat.ltd import read_tables
