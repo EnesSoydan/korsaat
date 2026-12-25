@@ -2,9 +2,10 @@
 
     uv run scripts/explain_twice.py
 
-Önce scripts/measure_twice.py çalışmış olmalı. İki şeye bakar: tek güven eşiği soğuk ve sıcak
-günlerde aynı işi mi görüyor, insan çevresinden ne kadar ayrılıyor? Buradaki eşikler ölçülen
-günlerin kendisinde seçildiği için hiçbir sayı kapının kararına girmez.
+Önce scripts/measure_twice.py çalışmış olmalı. Üç şeye bakar: tek güven eşiği soğuk ve sıcak
+günlerde aynı işi mi görüyor, insan çevresinden ne kadar ayrılıyor, büyüteç yalnız soğukta açık
+olsaydı ne kazandırırdı? Sorular sonuç görüldükten sonra doğduğu için hiçbir sayı kapının
+kararına girmez.
 """
 
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -31,12 +32,13 @@ from measure_twice import (
 )
 
 from korsaat.ltd import read_temperatures
-from korsaat.recall import MIN_SCORE
+from korsaat.recall import MIN_SCORE, FrameScores
 from korsaat.runs import Run
 from korsaat.scene_map import WARM, mean_by_day
 
 GROUPS = {"faint": (0, 20), "middle": (20, 40), "clear": (40, 256)}  # insanla çevresinin gri farkı
 MARGIN = 3  # piksel; insanın çevresi diye bakılan şeridin kalınlığı
+OLD = {"A": MIN_SCORE, "B": MIN_SCORE}  # büyüteçsiz bakışın güven eşiği
 
 
 def main() -> None:
@@ -50,25 +52,26 @@ def main() -> None:
         for path in (measurement, original, looked.parent / "guesses-window.npz"):
             run.add_input(path)
         places, numbers = weak_places(parts), metrics(measurement)
-        days = np.unique(own_sheet(parts, original).labels.days)
+        own = own_sheet(parts, original)
+        days = np.unique(own.labels.days)
         sheets = [measured(part, days) for part in parts.items()]
-        with ProcessPoolExecutor(2) as pool:
-            jobs = [(looked.parent, "window", sheet, places) for sheet in sheets]
-            seen = dict(zip(parts, pool.map(count, jobs), strict=True))
+        with ProcessPoolExecutor(3) as pool:
+            jobs = [(looked.parent, "window", sheet, places) for sheet in (own, *sheets)]
+            tuned, *rest = pool.map(count, jobs)
+        seen = dict(zip(parts, rest, strict=True))
 
         # Kapıda kullanılan tek eşik, iki havada kaç yanlış alarma izin verdi?
         first, both = sheets[0], {}
-        warm = read_temperatures(DATA, parts["first"].labels.names)[first.frames] >= WARM
+        celsius = read_temperatures(DATA, parts["first"].labels.names)
+        warm = celsius[first.frames] >= WARM
         limits = {"A": numbers["score_a"], "B": numbers["score_b"]}
-        old = {"A": MIN_SCORE, "B": MIN_SCORE}
         for weather, hot in zip(WEATHERS, (False, True), strict=True):
             here = warm == hot
             for when, scores, limit in (
-                ("before", first_scores(first), old),
+                ("before", first_scores(first), OLD),
                 ("after", seen["first"], limits),
             ):
-                passed = alarms(first, scores, limit) & here[scores.alarm_frame]
-                run.log(**{f"{weather}_alarms_{when}": passed.sum() / here.sum()})
+                run.log(**{f"{weather}_alarms_{when}": alarm_rate(first, scores, limit, here)})
             # Yanlış alarm o havanın kendi içinde eşit tutulsa ne olurdu?
             even = equal_limits(first, seen["first"], here)
             run.log(**{f"{weather}_score_{model.lower()}": one for model, one in even.items()})
@@ -98,7 +101,41 @@ def main() -> None:
             run.log(**mean_by_day(day[here], change[here]).named(f"{name}_gain"))
             for weather, side in zip(WEATHERS, (~hot_day, hot_day), strict=True):
                 run.log(**{f"{name}_share_{weather}": here[side].mean()})
+
+        # Büyüteç yalnız soğukta açık olsaydı? Eşik, kapıdaki gibi hazırlık günlerinden seçilir.
+        limits = equal_limits(own, tuned, celsius[own.frames] < WARM)
+        run.log(**cold_only(sheets, seen, places, limits, ~warm))
         report(run.record["metrics"])
+
+
+def alarm_rate(
+    sheet: Sheet, scores: FrameScores, limits: dict[str, float], here: np.ndarray
+) -> float:
+    """Seçilen karelerde kare başına yanlış alarm."""
+    return (alarms(sheet, scores, limits) & here[scores.alarm_frame]).sum() / here.sum()
+
+
+def cold_only(
+    sheets: list[Sheet],
+    seen: dict[str, FrameScores],
+    places: Places,
+    limits: dict[str, float],
+    cold_frames: np.ndarray,
+) -> dict[str, float]:
+    """Sıcakta kapalı duran büyütecin soğuk günlerdeki kazancı. Sıcakta hiçbir şey değişmez."""
+    first, counted = sheets[0], gather(sheets, seen, places, limits)
+    before = alarm_rate(first, first_scores(first), OLD, cold_frames)
+    after = alarm_rate(first, seen[first.name], limits, cold_frames)
+    numbers = {f"cold_only_score_{model.lower()}": one for model, one in limits.items()}
+    numbers["cold_only_alarm_growth"] = after / before - 1
+    day, cold = counted.people.day, ~counted.people.warm
+    change = counted.after.astype(float) - counted.before
+    for name, here in (("gain", counted.weak), ("other_change", ~counted.weak)):
+        here = here & cold
+        numbers |= mean_by_day(day[here], change[here]).named(f"cold_only_{name}")
+    found = counted.after[cold].astype(float)
+    blind = blind_cells(day[cold], counted.people.cell[cold], found)
+    return numbers | {"cold_only_blind": len(blind)}
 
 
 def by_weather(both: dict[str, Counted]) -> Counted:
@@ -155,6 +192,12 @@ def report(numbers: dict[str, float]) -> None:
             f" %{100 * numbers[f'{name}_before']:.1f}, kazanç {gain[0]:+.1f}"
             f" [{gain[1]:+.1f}, {gain[2]:+.1f}]"
         )
+    gain, low, high = (100 * numbers[f"cold_only_gain{end}"] for end in ("", "_low", "_high"))
+    print(
+        f"yalnız soğukta açık olsaydı: soğukta {gain:+.1f} [{low:+.1f}, {high:+.1f}] puan, yanlış"
+        f" alarm {100 * numbers['cold_only_alarm_growth']:+.1f}%, kör hücre"
+        f" {numbers['cold_only_blind']:.0f}"
+    )
 
 
 if __name__ == "__main__":
