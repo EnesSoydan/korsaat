@@ -140,3 +140,47 @@ metric = "p95_ms"
 meaning = "Bir karenin okunmasından kutuların yazılmasına kadar geçen süre, 100 karenin 95'inde, milisaniye"
 rule = "<="
 threshold = 33
+
+[[gate]]
+name = "buyutec"
+question = "Haritanın gösterdiği yere büyüterek ikinci kez bakınca orada daha çok insan bulunuyor mu?"
+
+[[gate.criterion]]
+metric = "weak_gain_low"
+meaning = "Zayıf hücrelerde bulunan insan payındaki artış, %95 aralığın alt ucu"
+rule = ">="
+threshold = 0.02
+
+[[gate.criterion]]
+metric = "weather_gain_low"
+meaning = "Aynı artışın alt ucu; soğuk ve sıcak günlerden kötü olanı"
+rule = ">"
+threshold = 0.0
+
+[[gate.criterion]]
+metric = "other_change_low"
+meaning = "Başka hücrelerde bulunan insan payındaki değişim, %95 aralığın alt ucu"
+rule = ">="
+threshold = -0.01
+
+[[gate.criterion]]
+metric = "alarm_growth"
+meaning = "Kare başına yanlış alarmın ne kadar arttığı, asıl modeldekine oranla"
+rule = "<="
+threshold = 0.05
+
+[[gate]]
+name = "buyutec-cihaz"
+question = "C++ uygulaması iki bakışı da kamera hızında yapabiliyor mu?"
+
+[[gate.criterion]]
+metric = "cpp_same_share"
+meaning = "C++ uygulamasının, aynı iki modeli kullanan Python ölçümüyle aynı kararı verdiği insanların payı"
+rule = ">="
+threshold = 0.995
+
+[[gate.criterion]]
+metric = "p95_ms"
+meaning = "Bir karenin okunmasından iki bakışın kutularının yazılmasına kadar geçen süre, 100 karenin 95'inde, milisaniye"
+rule = "<="
+threshold = 33

@@ -597,6 +597,64 @@ INT8 beş turun hiçbirinde önde değildi. Kurala göre uygulamaya FP16 kondu. 
 
 **Uygulama Python'la neden bu kadar aynı?** Kareyi büyütürken OpenCV'nin yuvarlama sırasını izliyor. İlk yazdığımız yuvarlama piksellerin onda birini 255 üzerinden 1 kaydırıyordu ve birkaç insanda kararı değiştiriyordu; bu deneme kayda girmedi. Kalan 3 etikette fark, iki kutunun güveni tam eşit çıkınca sıralarının değişmesinden geliyor; kutuların kendisi aynı.
 
+## Büyüteçle ikinci bakış
+
+Faz 3'ün ilk adımı; kapıları `buyutec` ve `buyutec-cihaz`. Harita, kameranın insanları nerede kaçırdığını gösteriyor. Şimdi bu bilgiyi kullanıyoruz: karenin en zayıf yeri büyütülüp aynı modele bir daha gösteriliyor.
+
+**Soru:** Haritanın gösterdiği yere büyüterek ikinci kez bakınca orada daha çok insan bulunur mu? Başka yerler bozulmadan ve yanlış alarm artmadan?
+
+İlk fikir, zayıf yerlerden daha çok örnekle yeniden eğitmekti. Kısa denemelerde (kayda girmedi) dayanağı tutmadı: bu yerler eğitimde zaten bolca var, daha çok örnek belirgin bir kazanç vermedi. Oradaki insan çoğu zaman beş altı piksel eninde; sorun büyük olasılıkla örnek azlığı değil, görüntünün küçüklüğü.
+
+Kurallar, yöntem ölçülecek günlerin tek bir karesine gösterilmeden yazıldı. O günlerden yalnız asıl modelin nerede ve neden kaçırdığına bakılmıştı. Yöntemin ayarları 18 hazırlık gününde seçildi.
+
+| Konu | Kural | Neden |
+|---|---|---|
+| Birinci bakış | Önceki ölçümlerdeki gibi: bütün kare, 640×480 | Kıyas asıl modelle yapılacak |
+| İkinci bakış | Karenin 288×96 piksellik bir penceresi, birinci bakıştakinin iki katı büyütülüp aynı modele gösterilir. Eğitim yok | Küçük insan modele daha çok pikselle girsin. İşi birinci bakışınki kadar: ikisinde de modele 307 bin piksel giriyor |
+| Zayıf hücreler | Haritanın 97 hücresinden, insanların en az bulunduğu 19'u, yani beşte biri. Soğuk ve sıcak günler birlikte sayılır | Pencere iki havada da aynı yerde duracak |
+| Pencerenin yeri | Zayıf hücrelerde kaçan insanların ortancası, pencerenin ortasına gelir. Pencere kareden taşmaz | Yeri göz kararı seçilmesin, haritadan hesaplansın |
+| Seçim ve sınav ayrı | Pencerenin yerini ve zayıf hücreleri haritanın bir yarısı söyler, öteki yarının günleri sınar | Kötü yer aynı günlerde hem seçilip hem ölçülseydi kendiliğinden düzelmiş görünürdü |
+| Birleştirme | İki bakışın kutuları en az 0,4 IoU ile örtüşüyorsa aynı insandır. Boyu 15 pikselden kısaysa güveni iki bakışın ortalaması olur; görmeyen bakış sıfır sayılır. Daha uzunsa birinci bakış geçerlidir | Yakındaki insanda birinci bakış yetiyor |
+| Pencerenin kenarı | Kenara 2 pikselden yakın kutularda ikinci bakışa bakılmaz | Orada insan kesilmiş olabilir |
+| Güven eşiği | Her model için yeniden seçilir: hazırlık günlerinde yanlış alarm, asıl modelin 0,25 eşiğindeki kadar olsun | Daha çok kutu çizen her yöntem daha çok insan bulur |
+| Ölçülen günler | 181 günün 163'ü. 18 hazırlık günü sayılmaz | Ayar, sınandığı günlere uydurulmuş olmasın |
+| Kıyas | Aynı insan büyüteçsiz ve büyüteçli sayılır; aralık günler yeniden çekilerek bulunur | Günden güne oynama sonuca karışmaz |
+
+`buyutec` kapısının dört şartı var:
+
+- Zayıf hücrelerde bulunan insanların payı artmalı; artışın %95 aralığında alt uç en az 2 puan olmalı.
+- Artış yalnız bir havada kalmamalı; soğukta da sıcakta da alt uç sıfırın üstünde olmalı.
+- Başka hücreler bozulmamalı; değişimin alt ucu -1 puanın altına inmemeli.
+- Kare başına yanlış alarm en çok %5 artmalı. Eşik hazırlık günlerinde seçildiği için ölçülen günlerde biraz kayabilir.
+
+`buyutec-cihaz` kapısının iki şartı var; iki bakışı da yapan C++ uygulamasına bakar. Ölçünün kuralları `cihaz` kapısındakiyle aynı:
+
+- İnsanların en az %99,5'inde, aynı iki FP16 modeli kullanan Python ölçümüyle aynı kararı vermeli.
+- 100 karenin 95'i 33 milisaniyeden kısa sürmeli; art arda da, saniyede 30 kareyle de.
+
+Uygulama FP16 ile çalıştığı için güven eşikleri o sürümle yeniden seçilir. Kazancın FP16'da ne kadar kaldığı da yazılır, karara girmez.
+
+Karara girmeyen üç kontrol, kazancın nereden geldiğini gösterir. Hepsinde birleştirme ve eşik kuralı aynıdır:
+
+| Kontrol | Neyi gösterir? |
+|---|---|
+| Aynı pencere, büyütmeden | Kazanç ikinci kez bakmaktan mı geliyor, büyütmekten mi? |
+| Yanlış yere büyüteç: karenin sağ altı | Yeri haritadan bilmek gerekiyor mu? |
+| Bütün kareyi iki kat büyütmek | Pencere neyi kaçırıyor? Bunun ek işi dört kat |
+
+**Şartlar önceden denendi** (kayda girmedi). 163 günün gerçek yapısına uydurma sonuçlar kondu, her durum 100 kez denendi. İlk üç şart birlikte, hiç kazandırmayan yöntemi hiç geçirmedi; hazırlık günlerindeki kadar kazandıranı 99, onun yarısı kadar kazandıranı 15 kez geçirdi.
+
+Sonuç şöyle okunacak:
+
+- **Geçerse** ikinci bakış C++ uygulamasına eklenir ve hızı ölçülür. Kamera hızına yetişmezse uygulama tek bakışla kalır, bu da yazılır.
+- **Geçmezse** sonuç olduğu gibi yazılır, büyüteç uygulamaya girmez. Aynı günlerde başka pencere, büyütme ya da birleştirme denenmez; bu günler yöntem için bir kez kullanılır.
+
+Bilinen sınırlar:
+
+- Kör noktaların kapanması beklenmiyor, azalması bekleniyor. Direğin dibinde insan küçük değil, örtülü; büyütmek orada işe yaramaz.
+- Pencere bu kameranın haritasından çıkıyor. Başka kamerada önce harita, sonra pencere yeniden çıkarılmalı.
+- Etiketleyenin göremediği uzaktaki insanı büyüteç bulursa yanlış alarm sayılır; kazanç olduğundan küçük görünebilir.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.

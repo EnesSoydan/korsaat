@@ -121,6 +121,19 @@ Faz 1'in kalan iki adımı kendi çekimimizi bekliyor. Onları beklemeden, elimi
 
 **Sonuç, 25 Aralık 2026: iki kapı da geçildi.** 8 bitte harita bozulmadı; farkın alt ucu soğukta 0,0, sıcakta -0,2 puan, bozulan hücre yok. C++ uygulaması 314.779 etiketin 3'ü dışında hepsinde Python'la aynı kararı verdi ve 100 karenin 95'ini 17,9 milisaniyeden kısa sürede bitirdi. Bu kartta 8 bit 16 bitten hızlı çıkmadığı için uygulama FP16 ile çalışıyor. Ayrıntısı [tasarımda](docs/tasarim.md#küçültülmüş-model).
 
+## Faz 3: kör noktaları azaltmak
+
+Harita nerede insan kaçtığını söylüyor. Bu fazın sorusu, o bilgiyle kaçanların azaltılıp azaltılamayacağı. Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#büyüteçle-ikinci-bakış) dosyasına yazıldı.
+
+- [ ] Haritanın gösterdiği yeri iki kat büyütüp aynı modele bir daha göster, iki bakışı birleştir.
+- [ ] Yöntemi ve üç kontrolünü 18 hazırlık gününde kayıtlı olarak dene.
+- [ ] Haritanın bütün karelerine baktır, ayarda kullanılmayan 163 günde ölç.
+- [ ] Geçerse ikinci bakışı C++ uygulamasına ekle, hızını ölç.
+
+**Kapı (`buyutec`):** Zayıf hücrelerde artışın alt ucu en az 2 puan, iki havada da sıfırın üstünde. Başka hücrelerde değişimin alt ucu en az -1 puan. Yanlış alarm en çok %5 artar.
+
+**Kapı (`buyutec-cihaz`):** C++ uygulaması iki bakışla insanların en az %99,5'inde Python'la aynı kararı verir ve 100 karenin 95'ini 33 milisaniyeden kısa sürede işler.
+
 ## Sonra
 
-Sahne modeli ve örtülme, kaçırma nedenini açıklayan VLM, düzeltme ve çoklu kamera. Sırası Faz 2 bitince belirlenir.
+Sahne modeli ve örtülme, kaçırma nedenini açıklayan VLM ve çoklu kamera. Sırası Faz 3 bitince belirlenir.
