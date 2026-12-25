@@ -1,0 +1,130 @@
+{
+  "name": "buyutec-neden",
+  "gate": null,
+  "params": {
+    "groups": {
+      "faint": [
+        0,
+        20
+      ],
+      "middle": [
+        20,
+        40
+      ],
+      "clear": [
+        40,
+        256
+      ]
+    },
+    "margin": 3
+  },
+  "seed": 0,
+  "metrics": {
+    "cold_alarms_before": 0.8533525179856115,
+    "cold_alarms_after": 0.9236834532374101,
+    "cold_score_a": 0.3042720705270767,
+    "cold_score_b": 0.2842043936252594,
+    "warm_alarms_before": 1.2688844659274003,
+    "warm_alarms_after": 1.1181878494929391,
+    "warm_score_a": 0.2506357580423355,
+    "warm_score_b": 0.25266698002815247,
+    "cold_even_blind": 3.0,
+    "warm_even_blind": 12.0,
+    "even_gain": 0.028255072072376194,
+    "even_gain_low": 0.01904906830390238,
+    "even_gain_high": 0.037179183299167536,
+    "cold_even_gain": 0.036880584890333065,
+    "cold_even_gain_low": 0.026031132002799707,
+    "cold_even_gain_high": 0.04779805448723514,
+    "cold_heat_gap": 52.388888888888886,
+    "warm_even_gain": 0.013981000179243593,
+    "warm_even_gain_low": -0.00034734478608706206,
+    "warm_even_gain_high": 0.02750744096430303,
+    "warm_heat_gap": 34.323448773448774,
+    "faint_before": 0.20800282037722545,
+    "faint_gain": -0.0026441036488630354,
+    "faint_gain_low": -0.010778151125707333,
+    "faint_gain_high": 0.0056263765025590644,
+    "faint_share_cold": 0.14438126184673708,
+    "faint_share_warm": 0.26949274063452233,
+    "middle_before": 0.4109740889566302,
+    "middle_gain": -0.0019398642095053346,
+    "middle_gain_low": -0.021828228646506354,
+    "middle_gain_high": 0.014120383935851393,
+    "middle_share_cold": 0.20135391280801515,
+    "middle_share_warm": 0.3135866642767521,
+    "clear_before": 0.6052710213350864,
+    "clear_gain": 0.051754019004362634,
+    "clear_gain_low": 0.04070146790394981,
+    "clear_gain_high": 0.06358095831507582,
+    "clear_share_cold": 0.6542648253452478,
+    "clear_share_warm": 0.4169205950887256
+  },
+  "inputs": [
+    {
+      "path": "./data/ltdv2/frames.csv",
+      "bytes": 1807492,
+      "sha256": "66d82e272b35451e79a7da51667ff579ea1815ac331a6415608e63facd2513b7"
+    },
+    {
+      "path": "./data/ltdv2/people.csv",
+      "bytes": 6167221,
+      "sha256": "1bf6f033894c76e06b698c7ea61058410269e554215ed69cc6b97be4fb83903e"
+    },
+    {
+      "path": "./data/ltdv2/temperatures.csv",
+      "bytes": 1496839,
+      "sha256": "a66bbd22caf2d20863389073bb2e2a2be10858dbbec165e1ec28c0059f7e6a39"
+    },
+    {
+      "path": "./runs/20261224-014514-harita/run.json",
+      "bytes": 51676,
+      "sha256": "1bd8b0149b91d82b6b1da95a47c2b9e8da5b3e31c431b840ddc8a8b69d8b80b5"
+    },
+    {
+      "path": "./runs/20261223-224701-saatler/guesses.npz",
+      "bytes": 4646656,
+      "sha256": "0707f285aa2ba6289ea28ed6a7810b41778918021545906179cf86e3cff37486"
+    },
+    {
+      "path": "./runs/20261224-205033-seyrek-olcum/run.json",
+      "bytes": 10566,
+      "sha256": "506d2cef79aaabf4a374f7c8c61a2fee73823a366bfa7bb40e9c10d4bf83fbb7"
+    },
+    {
+      "path": "./runs/20261224-205033-seyrek-olcum/guesses.npz",
+      "bytes": 3222875,
+      "sha256": "14d5ecd08444a1b026343ade730975dd88c8b544df07c42cc7dc4baa526611f1"
+    },
+    {
+      "path": "./runs/20261225-071921-buyutec/run.json",
+      "bytes": 92226,
+      "sha256": "6e23aae02dca288ea38d3b79e0319960afd25a0352ccb76c9eb1bb92c3dd80e8"
+    },
+    {
+      "path": "./runs/20261224-232447-kucuk-bakis/guesses-original.npz",
+      "bytes": 443151,
+      "sha256": "cd01cb352eaf261de3f64f4edfe474982eb9d2877c7c7c6eacf052ef765c2109"
+    },
+    {
+      "path": "./runs/20261225-070146-ikinci-bakis/guesses-window.npz",
+      "bytes": 7383136,
+      "sha256": "91a727d95ea488085651537ec689a8585b79f56978892b497d198e089ce8389b"
+    }
+  ],
+  "started_at": "2026-12-25T07:25:34+00:00",
+  "command": "scripts/explain_twice.py",
+  "code": {
+    "commit": "c9b4d5b63224",
+    "dirty": false
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.254"
+  },
+  "seconds": 69.2,
+  "status": "ok"
+}
