@@ -158,8 +158,12 @@ def heat_gaps(sheet: Sheet, places: Places) -> np.ndarray:
 
 
 def frame_gaps(path: Path, boxes: np.ndarray) -> list[float]:
+    return gaps_in(cv2.imread(str(path), cv2.IMREAD_GRAYSCALE), boxes)
+
+
+def gaps_in(image: np.ndarray, boxes: np.ndarray) -> list[float]:
     """Kutunun orta yarısının ortalaması ile kutuyu saran şeridin ortancası arasındaki fark."""
-    image, gaps = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE), []
+    gaps = []
     for x, y, width, height in boxes:
         left, top = max(int(x), 0), max(int(y), 0)
         right, bottom = int(np.ceil(x + width)), int(np.ceil(y + height))

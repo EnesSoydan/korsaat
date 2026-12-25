@@ -138,13 +138,18 @@ def weather_scenes() -> list[np.ndarray]:
 
 
 def median_scene(labels: Labels, wanted: np.ndarray) -> np.ndarray:
+    """Boş sahne, 0 ile 1 arasında; çok koyu ve çok açık pikseller kırpılır."""
+    scene = median_frame(labels, wanted)
+    low, high = np.percentile(scene, (1, 99))
+    return np.clip((scene - low) / (high - low), 0, 1)
+
+
+def median_frame(labels: Labels, wanted: np.ndarray) -> np.ndarray:
     """Her günden bir gündüz karesinin ortancası. Geçip giden insanlar ortancada kaybolur."""
     daytime = np.flatnonzero(wanted & (labels.hours >= 8) & (labels.hours <= 16))
     by_day = np.split(daytime, np.flatnonzero(np.diff(labels.days[daytime].astype(int))) + 1)
     frames = [plt.imread(DATA / labels.names[frames[len(frames) // 2]]) for frames in by_day]
-    scene = np.median([frame if frame.ndim == 2 else frame[..., 0] for frame in frames], axis=0)
-    low, high = np.percentile(scene, (1, 99))
-    return np.clip((scene - low) / (high - low), 0, 1)
+    return np.median([frame if frame.ndim == 2 else frame[..., 0] for frame in frames], axis=0)
 
 
 def draw_maps(
