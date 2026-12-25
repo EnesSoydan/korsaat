@@ -710,7 +710,7 @@ Zayıf hücrelerdeki kazanç, puan:
 
 ## Yakın işler
 
-- [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.
+- [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik.
 - [Hattori 2015](https://www.ri.cmu.edu/pub_files/2015/6/cvpr-2015.pdf): sentetik yayalarla dedektör eğitiyor.
 - [JVSG](https://www.jvsg.com/): çizim üzerinde piksel yoğunluğu hesaplıyor.
 - [2312.02144](https://arxiv.org/abs/2312.02144): kamera konumunu optimize ediyor.
@@ -725,5 +725,5 @@ Bu projenin farkı: saat ekseni, termal kontrast, güven aralığı ve INT8 kayb
 | Tek sahneye uyar | LTDv2 tek kameradan geliyor. İkinci sahneyi kendimiz çekiyoruz, iddia iki sahneyle sınırlı |
 | KVKK | Yüz ve plaka içeren görüntü yerelde işlenir, yalnız kişisiz arka plan saklanır, çekim için izin alınır |
 | Kodun lisansı | Ultralytics AGPL-3.0. Kapalı bir ürün olacaksa ticari lisans veya başka bir dedektör gerekir |
-| Verinin lisansı | LTDv2 ticari kullanıma kapalı. Araştırma ve portföy için kullanıyoruz; satılacak bir ürünün modeli başka veriyle eğitilmeli |
+| Verinin lisansı | LTDv2 ticari kullanıma kapalı. Bu depo ticari değil; ticari bir işin modeli başka veriyle eğitilmeli |
 | Kapsam şişer | İlk sürüm dört sistemle sınırlı |
