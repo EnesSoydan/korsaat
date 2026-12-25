@@ -16,7 +16,7 @@ from matplotlib.patches import FancyBboxPatch
 
 from korsaat.runs import ROOT
 
-WIDTH, HEIGHT = 900, 946  # 100 birim bir inç
+WIDTH, HEIGHT = 900, 1134  # 100 birim bir inç
 MIDDLE = WIDTH / 2
 LINE = 19
 GAP = 12  # yazının iki yanında en az bu kadar boşluk kalır
@@ -28,6 +28,7 @@ BANDS = {
     "decision": (10, 406, 880, 154),
     "map": (10, 594, 880, 154),
     "placement": (10, 782, 880, 154),
+    "device": (10, 970, 880, 154),
 }
 BOXES = {
     "labels": (25, 46, 250, 78),
@@ -46,7 +47,10 @@ BOXES = {
     "blind": (615, 630, 260, 104),
     "put": (25, 818, 260, 104),
     "same": (320, 818, 260, 104),
-    "next": (615, 818, 260, 104),
+    "rare": (615, 818, 260, 104),
+    "shrink": (25, 1006, 260, 104),
+    "kept": (320, 1006, 260, 104),
+    "program": (615, 1006, 260, 104),
 }
 ARROWS = [
     ("labels", "chosen", None),
@@ -60,7 +64,9 @@ ARROWS = [
     ("cells", "holds", None),
     ("holds", "blind", None),
     ("put", "same", None),
-    ("same", "next", None),
+    ("same", "rare", None),
+    ("shrink", "kept", None),
+    ("kept", "program", None),
 ]
 
 # Kutular: başlık, açıklama, varsa sonuç
@@ -96,14 +102,34 @@ WORDS = {
             "insanların yarısından\nçoğunun kaçtığı yerler",
             "soğukta 4, sıcakta 8",
         ),
-        "placement": "5. Yerleştirme",
+        "placement": "5. Yerleştirme ve az geçilen yerler",
         "put": (
             "İnsan koymak",
             "kayıttan kesilen insan\nbaşka bir yere konur",
             "kontrol deneyi geçildi",
         ),
         "same": ("Kapı 4: yerleştirme", "aynı zayıf yerler\nçıkıyor mu?", "çıkıyor, kapı geçildi"),
-        "next": ("Sırada: boş yerler", "haritayı kimsenin\ngeçmediği yerlere taşımak"),
+        "rare": (
+            "Kapı 6: az geçilen yerler",
+            "10.454 kare daha inince\nharitaya giriyorlar mı?",
+            "11 hücre girdi, toplam 97",
+        ),
+        "device": "6. Cihaz",
+        "shrink": (
+            "Küçültme",
+            "32 bitlik sayılar\n16 ve 8 bite yuvarlanır",
+            "TensorRT ile derlenir",
+        ),
+        "kept": (
+            "Kapı 7: küçük model",
+            "8 bitte harita\naynı kalıyor mu?",
+            "kalıyor, kapı geçildi",
+        ),
+        "program": (
+            "Kapı 8: C++ uygulaması",
+            "Python'la aynı kararlar,\nkamera hızında mı?",
+            "evet, kapı geçildi",
+        ),
     },
     ("flow.png", "flow-dark.png"): {
         "data": "1. Data",
@@ -136,14 +162,34 @@ WORDS = {
             "places where more than\nhalf are missed",
             "4 on cold days, 8 on warm",
         ),
-        "placement": "5. Placed people",
+        "placement": "5. Placed people and rarely walked places",
         "put": (
             "Placing people",
             "cut from the footage and\nput somewhere else",
             "control test passed",
         ),
         "same": ("Gate 4: placement", "does it give the same\nweak spots?", "it does, gate passed"),
-        "next": ("Next: empty places", "take the map to places\nwhere nobody walks"),
+        "rare": (
+            "Gate 6: rarely walked places",
+            "can they join the map\nwith 10,454 more frames?",
+            "11 cells joined, 97 in all",
+        ),
+        "device": "6. Device",
+        "shrink": (
+            "Shrinking",
+            "32-bit numbers are\nrounded to 16 and 8 bits",
+            "compiled with TensorRT",
+        ),
+        "kept": (
+            "Gate 7: small model",
+            "does the map stay\nthe same in 8 bits?",
+            "it does, gate passed",
+        ),
+        "program": (
+            "Gate 8: C++ program",
+            "same decisions as Python,\nat camera speed?",
+            "yes, gate passed",
+        ),
     },
 }
 
@@ -167,8 +213,7 @@ def draw_flow(words: dict, look: Look) -> None:
         frame(axes, place, facecolor=(look.grid, 0.4), edgecolor="none")
         write(axes, left + 15, top + 19, words[name], width - 30, ha="left", color=look.soft_text)
     for name, place in BOXES.items():
-        later = {"linestyle": (0, (5, 4)), "edgecolor": look.point} if name == "next" else {}
-        frame(axes, place, **{"facecolor": look.surface, "edgecolor": look.baseline} | later)
+        frame(axes, place, facecolor=look.surface, edgecolor=look.baseline)
         fill(axes, place, words[name], look)
 
     for start, end, label in ARROWS:

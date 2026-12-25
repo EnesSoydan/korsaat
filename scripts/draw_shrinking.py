@@ -143,12 +143,13 @@ def draw_choice(axes: Axes, looked: Path, chosen: float) -> None:
     plot.plot(limits, curves[0], color=DARK.soft_text, linewidth=2)
     plot.plot(limits, curves[1], color=BETTER, linewidth=2)
     plot.plot((0.1, MIN_SCORE), (level, level), color=DARK.text, linewidth=1, ls=(0, (4, 3)))
-    for limit, color in ((MIN_SCORE, DARK.soft_text), (chosen, BETTER)):
+    for limit, color, side in ((MIN_SCORE, DARK.soft_text, "left"), (chosen, BETTER, "right")):
         plot.scatter(limit, level, s=40, color=color, zorder=4, ec=DARK.surface, lw=0.8)
         plot.plot((limit, limit), (0, level), color=color, linewidth=1)
-    plot.set(xticks=(0.1, chosen, MIN_SCORE, 0.4))
-    plot.set_xticklabels([comma(value, 2) for value in (0.1, chosen, MIN_SCORE, 0.4)])
-    plot.set(yticks=(0, 1))
+        away = 0.006 if side == "left" else -0.006
+        plot.text(limit + away, 0.05 * top, comma(limit, 2), ha=side, size=8, color=color)
+    plot.set(xticks=(0.1, 0.4), yticks=(0, 1))
+    plot.set_xticklabels(("0,10", "0,40"))
     plot.set_ylabel("Karede yanlış alarm", size=8, color=DARK.soft_text, labelpad=2)
     for curve, name, color, side in (
         (0, "asıl model", DARK.soft_text, 1),
@@ -175,7 +176,7 @@ def draw_result(axes: Axes, numbers: dict[str, float]) -> None:
         plot.plot((start, end), (row, row), color=color, linewidth=3)
         plot.scatter(change, row, s=22, color=color, zorder=3)
         behind = {"facecolor": DARK.surface, "edgecolor": "none", "pad": 0.8}
-        label = comma(change, 1)
+        label = comma(change, 1) if change < 0.05 else f"+{comma(change, 1)}"
         plot.text(change, row - 0.26, label, ha="center", size=8, color=DARK.text, bbox=behind)
     plot.set(yticks=range(len(rows)))
     plot.set_yticklabels([row[0] for row in rows], color=DARK.text)

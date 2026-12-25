@@ -5,7 +5,7 @@ Where does a thermal security camera miss people? I mapped it from 181 days of f
 [Türkçe](README.md) | **English**
 
 > [!NOTE]
-> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). Then three gates were passed: a map made from half of the days holds on the other half, people placed into the image show mostly the same weak spots, and 11 rarely walked places joined the map. One attempt did not work: telling whether a place is weak without looking at its labels. Next is trying the same method on another scene.
+> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). Then five gates were passed. A map made from half of the days holds on the other half; people placed into the image show mostly the same weak spots; 11 rarely walked places joined the map. Shrinking the model to 8 bits did not break the map, and a C++ program makes the same decisions as Python at camera speed. One attempt did not work: telling whether a place is weak without looking at its labels. Next is trying the same method on another scene.
 
 ![Two maps over the same scene, for cold and warm days. The numbers are the share of people found among those who passed through a cell. The lowest are at the top left, the far end of the scene: 18 to 41 percent in the blind cells on cold days, 9 to 34 percent on warm days. On warm days one of the blind cells is close to the camera, at the foot of the pole: 25 percent. The other cells around the pole are also lower than their neighbours. At the bottom right most people are found](docs/map.png)
 
@@ -28,7 +28,7 @@ The share of people found is called **recall**.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
-  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. 4, map: the image is split into 86 cells, the maps for cold and warm days are tested on days they have not seen, and the gate is passed; 4 cells are blind on cold days and 8 on warm days. 5, placed people: a person cut from the footage is put somewhere else and the control test is passed; placed people give the same weak spots, and the gate is passed. Next is taking the map to places where nobody walks.">
+  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. 4, map: the image is split into 86 cells, the maps for cold and warm days are tested on days they have not seen, and the gate is passed; 4 cells are blind on cold days and 8 on warm days. 5, placed people and rarely walked places: a person cut from the footage is put somewhere else and the control test is passed; placed people give the same weak spots, and the gate is passed; with 10,454 more frames 11 cells join the map, 97 in all. 6, device: the model's numbers are rounded to 16 and 8 bits, the map stays the same, and the gate is passed; the C++ program makes the same decisions as Python at camera speed, and the gate is passed.">
 </picture>
 </p>
 
@@ -40,7 +40,8 @@ The share of people found is called **recall**.
 6. **Confidence intervals.** Frames from the same day are not independent trials, so the intervals come from resampling days, not frames (bootstrap).
 7. **Map.** I split the image into cells of 24×24 pixels and counted each person in the cell where their feet are. 86 cells had people on enough separate days. I tested the map made from half of the days on the other half, and had it compete there with a guess that knows only distance. For rarely walked places I later downloaded 10,454 more frames with the same rule; 11 more cells joined that way. They have a dot in the corner.
 8. **Placement.** I cut a person out of the footage, put them somewhere else in a frame from the same minute, and looked at whether the model finds them. The pole and the cables stay in front of placed people too. To make sure a loss does not come from the pasting itself, I ran a control test first: I shrank the near view of a person and put it in place of the same person's far view. The model found it 2.1 points [1.5, 2.7] more often than the real one; my limit was 5 points.
-9. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
+9. **Shrinking.** I rounded the model's numbers from 32 bits to 16 and 8 and compiled it for the GPU with TensorRT. Every version looked at all the frames of the map, and I counted the same people in each. In each version I chose the confidence threshold again so that false alarms stay equal.
+10. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
 
 Every step of the map and the placement, with the operations applied to the images, is shown in pictures in [docs/nasil-calisiyor.md](docs/nasil-calisiyor.md). All the rules and the reasons for them are in [docs/tasarim.md](docs/tasarim.md). Both are in Turkish.
 
@@ -65,6 +66,18 @@ Square brackets are 95% confidence intervals: the range where the true value may
 - **Trust the order, not the single percentages.** In most cells placed people are a few points easier to find than real ones; in the farthest row of the scene they are harder.
 - **Guessing without labels did not work.** I took each person's place and height from the labels of people who really walked there. Where nobody walks, there are no labels. When I took the place and height from the slope of the ground alone, I could not show that the map beats a guess that knows only distance. What is missing is how much of a person would be visible at each spot. I also tried to read this from how the scene warms up during the day: road, walls and pole separated well, but it was not enough to tell where a person would be hidden ([log, in Turkish](docs/gunluk.md)). So I did not guess the rarely walked places; I downloaded more frames and measured them with the real people who passed there.
 
+### Does the map change when the model shrinks?
+
+On small devices the numbers inside a model are rounded from 32 bits to 8 (INT8). The model gets smaller but loses some detail. Usually only the average loss is reported. I looked at where on the map the loss gathers: I counted the people who pass through the 97 cells of the map with the original model and with the 8-bit version.
+
+![Four maps over the same scene; the numbers are the change, in points, in the share of people the 8-bit model finds. Top row, same threshold: on warm days the losses gather at the far end of the scene, between 1 and 4 points. Bottom row, threshold chosen again: losses are 1 or 2 points and scattered; the largest change is a gain of 7 points in a single cell on cold days](docs/small-model.png)
+
+- **The map stayed the same.** The share of people found changed by 0.2 points [0.0, 0.4] on cold days and 0.0 points [-0.2, 0.2] on warm days. The cell that lost the most lost 2.4 points [0.6, 5.2]. The blind spots are the same too; in one cell the interval moved just past the 50% limit while the rate stayed the same.
+- **The people it finds are not exactly the same.** Out of every 100 people about 1 is now missed and about 1 is newly found; the two cancel out.
+- **The confidence threshold had to be chosen again.** Shrinking lowers the model's confidence scores a little. With the threshold left at 0.25, warm days would have shown a loss of 0.6 points [0.4, 0.7], and 1.0 points [0.6, 1.4] more in the places that were already weak. I chose the threshold again so that false alarms match the original model, on days that model does not measure.
+- **The C++ program makes the same decisions as Python.** I wrote a small [program](cpp/README.md) that runs the model without Python. It made the same decision as the measurement in Python for all but 3 of 314,779 person labels. It finished 95 out of 100 frames, from reading the image to writing the boxes, in under 17.9 milliseconds; 30 frames per second needs 33.
+- **On this GPU 16 bits are faster.** The model step took 6.7 milliseconds in 8 bits and 5.3 in 16 bits. 8 bits are expected to pay off on small devices, which I have not tried. On this card the program runs the 16-bit version.
+
 ### Distance, temperature, hour
 
 <p>
@@ -78,11 +91,11 @@ Square brackets are 95% confidence intervals: the range where the true value may
 - **It finds fewer people on warm days.** Recall is 85.3% [83.6, 87.1] below 1 °C and 70.4% [68.4, 72.5] at 15 °C and above. I cannot tell how much of that comes from temperature; the next section explains why.
 - **The hours are closer together.** The two hours whose difference is most certain are 22:00 and 09:00: 83.3% [81.1, 85.5] and 74.5% [70.9, 77.9].
 
-More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
+More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
 ## Were the conditions met?
 
-I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself, the fourth for people placed into the image, the last two for rarely walked places. I wrote their conditions before measuring too.
+I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself, the fourth for people placed into the image, the fifth and sixth for rarely walked places, the last two for the smaller model and the C++ program. I wrote their conditions before measuring too.
 
 | Gate | Condition | Result |
 |---|---|---|
@@ -96,6 +109,10 @@ I had written the conditions for continuing before seeing any result. When the f
 | 5. No labels | F1 of at least 0.7 for finding the cells where legs are hidden, from the scene alone | 0.63. **Not met**; the rest was not tried |
 | 6. Rarely walked | At least 10 of 20 rarely walked cells must join the map under the old rule, with an interval of at most 40 points | 11 cells. **Met** |
 | 6. Rarely walked | The new frames must repeat the old map in the known cells, with an agreement of at least 0.75 | Cold 0.82, warm 0.91. **Met** |
+| 7. Small model | In 8 bits the share of people found may drop by at most 2 points; the lower end of the difference is at least -2 | Lower end 0.0 points on cold days, -0.2 on warm days. **Met** |
+| 7. Small model | No cell may lose more than 5 points for certain | 0 cells. **Met** |
+| 8.&nbsp;Device | The C++ program must make the same decision as Python for at least 99.5% of the people | All but 3 labels. **Met** |
+| 8.&nbsp;Device | 95 out of 100 frames must take at most 33 ms | 17.9 ms. **Met** |
 
 A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4 are 97.5%, because I was looking at the same data again.
 
@@ -121,17 +138,20 @@ A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4
 | PyTorch 2.11, [Ultralytics](https://github.com/ultralytics/ultralytics) | Training a pretrained YOLO26n on a single class (person). The two runs took 2 hours 42 minutes in total on an 8 GB RTX 4060 Laptop GPU |
 | NumPy, SciPy | Matching boxes, recall and confidence intervals, cutting people out and placing them |
 | requests | Downloading only the needed frames from inside the zip |
+| TensorRT 11.5, NVIDIA ModelOpt | Shrinking the model to 16 and 8 bits and compiling it for the GPU |
+| C++20, CUDA, CMake | The [program](cpp/README.md) that runs the model without Python |
 | Matplotlib | Charts |
 | pytest, Ruff, GitHub Actions | Tests and code checks on every push |
 | `kapi.toml`, `run.json` | Conditions are written before measuring; every result is stored with the commit that produced it |
 
-**Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), a check for a confounder, a simple distance-only guess as the baseline the map has to beat, and a control test for the pasting itself.
+**Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), a check for a confounder, a simple distance-only guess as the baseline the map has to beat, a control test for the pasting itself, INT8 quantization, and a paired comparison of the same people in two versions of the model.
 
 ## What there is so far
 
 - **A map.** It shows where this camera misses people, and it holds beyond the days it was made from.
 - **A way of testing.** I can find the camera's weak spots with people cut from the footage, without sending anyone to the site. So far only in places where people have walked.
 - **Two findings.** Describing a camera with a single number is misleading: the same model finds nearly all near people and only a little more than half of the far ones. Place matters at equal distance too: more people are missed around the pole and behind the cables. One of the worst places is close to the camera, at the foot of the pole.
+- **A program that needs no Python.** It runs the model with C++ and TensorRT and makes the same decisions as the measurement in Python, at camera speed.
 - **Reusable parts.** The measurement record (`runs.py`) and the confidence intervals (`stats.py`) moved on to my next projects.
 - **A way of working.** Conditions are written before measuring, and every result is stored with the code that produced it. The one threshold that changed later is recorded with its old value and the reason.
 
@@ -144,6 +164,7 @@ A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4
 - The rates on the map are per frame. A person crossing a cell appears in many frames; a blind cell does not mean that nobody passing there is ever noticed.
 - Each cell on the map has its own 95% interval. A few cells may be off by chance; what I tested is the map as a whole, not single cells.
 - People I place into the image have no shadow and no reflection on wet ground. Someone who should be behind a box on the quay appears in front of it.
+- I measured the times on this computer's GPU (RTX 4060 Laptop) and did not try a small device. This card slows down when it has little to do; times will differ on another card.
 - I did not measure the cause. I can say "it finds fewer people on warm days", not "because of the temperature". In sample frames I saw the pole and the cables covering people, but I do not know how much of the loss comes from that.
 
 ## Try it
@@ -181,12 +202,29 @@ uv run scripts/measure_surfaces.py      # splits the scene into surfaces by how 
 uv run scripts/draw_surfaces.py         # draws the surfaces
 ```
 
+To shrink the model you need the [TensorRT 11.5](https://developer.nvidia.com/tensorrt) zip from NVIDIA. Its tools go into an environment of their own, apart from training (PowerShell):
+
+```powershell
+$env:TENSORRT_DIR = "...\TensorRT-11.5.0.63"
+$env:UV_PROJECT_ENVIRONMENT = ".venv-trt"
+uv sync --extra train --extra tensorrt
+uv pip install --python .venv-trt "$env:TENSORRT_DIR\python\tensorrt-11.5.0.63-cp312-none-win_amd64.whl"
+uv run --no-sync scripts/shrink.py          # 32, 16 and 8-bit versions, half an hour
+uv run --no-sync scripts/look_shrunk.py     # the versions look at the measured frames
+uv run --no-sync scripts/measure_shrunk.py  # how the map changes
+uv run --no-sync scripts/draw_shrunk.py     # draws the change on the map
+uv run --no-sync scripts/measure_device.py  # the C++ program; build it first
+```
+
+Building the C++ program is described in [cpp/README.md](cpp/README.md) (in Turkish).
+
 ## Folders
 
 | Path | Contents |
 |---|---|
-| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `surfaces.py` the scene split by how it warms, `scene.py` the empty scene and what stands in front, `placement.py` cutting a person out and placing them, `stats.py` confidence intervals, `runs.py` measurement records |
+| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `surfaces.py` the scene split by how it warms, `scene.py` the empty scene and what stands in front, `placement.py` cutting a person out and placing them, `shrunk.py` comparing two versions on the same people, `stats.py` confidence intervals, `runs.py` measurement records |
 | `scripts/` | Download, training, measuring and drawing. `gate_power.py`, `temperature_power.py`, `map_power.py` and `placement_power.py` compute how small a gap the gates can see |
+| `cpp/` | The C++ program that runs the model with TensorRT, without Python; under its own MIT license |
 | `tests/` | Tests |
 | `kapi.toml` | Conditions for continuing |
 | `runs/` | The record of every measurement (`run.json`) |
@@ -196,4 +234,5 @@ uv run scripts/draw_surfaces.py         # draws the surfaces
 
 - **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. The dataset's files are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. The step-by-step pictures also show three real frames; there are no real people in them either, the ones you see are drawn. For that reason these pictures cannot be used commercially either.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. The trained weights are not in the repository.
-- **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license.
+- **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license. The `cpp/` folder is separate, under the [MIT](cpp/LICENSE) license.
+- **TensorRT and CUDA:** NVIDIA's proprietary software. None of its files are in this repository.

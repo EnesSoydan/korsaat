@@ -110,14 +110,16 @@ Sıra ve şartlar başlamadan önce yazılacak.
 
 Faz 1'in kalan iki adımı kendi çekimimizi bekliyor. Onları beklemeden, elimizdeki haritayla yeni bir soru: model küçültülünce kayıp nerede toplanıyor? Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#küçültülmüş-model) dosyasına yazıldı.
 
-- [ ] TensorRT ile FP32, FP16 ve INT8 sürümlerini üret.
-- [ ] Kontrol: FP32 sürüm asıl modelle aynı kararları veriyor mu?
-- [ ] Eşikleri yanlış alarm eşit kalacak biçimde yeniden seç, haritanın farkını ölç.
-- [ ] C++ uygulaması: geçen sürümü Python olmadan çalıştır, hızını ölç.
+- [x] TensorRT ile FP32, FP16 ve INT8 sürümlerini üret.
+- [x] Kontrol: FP32 sürüm asıl modelle aynı kararları veriyor mu?
+- [x] Eşikleri yanlış alarm eşit kalacak biçimde yeniden seç, haritanın farkını ölç.
+- [x] C++ uygulaması: geçen sürümü Python olmadan çalıştır, hızını ölç.
 
 **Kapı (`kucuk-model`):** INT8 ile ortalama kayıp 2 puanı geçmez ve hiçbir hücrede 5 puandan büyük kayıp kesinleşmez.
 
 **Kapı (`cihaz`):** C++ uygulaması insanların en az %99,5'inde Python'la aynı kararı verir ve 100 karenin 95'ini 33 milisaniyeden kısa sürede işler.
+
+**Sonuç, 25 Aralık 2026: iki kapı da geçildi.** 8 bitte harita bozulmadı; farkın alt ucu soğukta 0,0, sıcakta -0,2 puan, bozulan hücre yok. C++ uygulaması 314.779 etiketin 3'ü dışında hepsinde Python'la aynı kararı verdi ve 100 karenin 95'ini 17,9 milisaniyeden kısa sürede bitirdi. Bu kartta 8 bit 16 bitten hızlı çıkmadığı için uygulama FP16 ile çalışıyor. Ayrıntısı [tasarımda](docs/tasarim.md#küçültülmüş-model).
 
 ## Sonra
 

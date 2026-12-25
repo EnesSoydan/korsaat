@@ -4,10 +4,11 @@ Bu sayfa haritanın nasıl çıktığını, hangi görüntü işleminin nerede k
 
 **Kısaca:** Kimin nerede durduğunu veri setinin etiketlerinden biliyoruz. Etiket, seti hazırlayan ekibin insanın çevresine koyduğu kutu. Aynı karelere YOLO'yu baktırıyoruz, kimi bulduğunu ve kimi kaçırdığını sayıyoruz. Görüntüyü hücrelere bölüp her hücrenin oranını renge çeviriyoruz. Saymayı da boyamayı da kod yapıyor.
 
-Burada iki ayrı iş var:
+Burada üç ayrı iş var:
 
 - **Harita (1. bölüm)** kayıttaki gerçek insanlardan çıkıyor. İçinde yapay insan yok.
 - **Yerleştirme (2. bölüm)** haritadan sonraki ayrı bir deney. Gerçek insanları kayıttan kesip başka yere koyuyoruz, haritayı bir de böyle çıkarıp ilkiyle karşılaştırıyoruz.
+- **Küçültme (4. bölüm)** modelin kendisini küçültüyor. Aynı gerçek insanları küçük modelle yeniden sayıp haritanın değişip değişmediğine bakıyoruz.
 
 Resimlerdeki insan figürleri çizim, çünkü kayıttaki insanları göstermiyoruz. Ölçümlere çizim girmedi.
 
@@ -124,5 +125,22 @@ Direğin ve halatların yerleri `calibrate_scene.py` içinde sabit sayılar olar
 | Şansla geçmiş olabilir miyiz? | Uzaklıktan başka bir şey bilmeyen haritalarla, her kapı için 1.000 uydurma deneme yaptık (**güç analizi**) | Hiçbiri geçmedi |
 
 Kayıtlar: [harita](../runs/20261224-014514-harita/run.json), [az geçilen yerler](../runs/20261224-205033-seyrek-olcum/run.json), [kontrol deneyi](../runs/20261224-025345-kontrol/run.json), [yerleştirme](../runs/20261224-025921-yerlestirme/run.json), güç analizi [harita](../runs/20261224-014237-harita-gucu/run.json) ve [yerleştirme](../runs/20261224-025802-yerlestirme-gucu/run.json) için.
+
+## 4. Model küçültülünce ne oluyor?
+
+Küçük bir cihazda modelin içindeki sayılar 32 bitten 8 bite yuvarlanır. Buna **nicemleme** (quantization) deniyor. Haritanın bundan etkilenip etkilenmediğine baktık.
+
+<p><img src="kucultme-adimlari.png" width="560" alt="Dört kutu. 1, bir ağırlık: 32 bitte -2,517, 8 bitte en yakın adıma çekilince -2,540. 2, insanların asıl modeldeki ve 8 bitteki güveni; noktalar köşegenin çevresinde, taraf değiştirenlerin çoğu 0,25 eşiğinin yakınında. 3, eşik değiştikçe yanlış alarm; aynı yanlış alarm için eşik 0,25 yerine 0,23 olmalı. 4, bulunanların payındaki değişim: eşik aynıyken soğukta -0,2, sıcakta -0,6 puan; yeni eşikle 0,2 ve 0,0 puan; hepsi izin verilen -2 puanın çok üstünde"></p>
+
+1. **Yuvarlama.** 8 bit, -127 ile 127 arasındaki tam sayıları tutar. Her süzgecin en büyük ağırlığı 127'ye bölünür, çıkan sayı **adım** olur. Öteki ağırlıklar en yakın adıma çekilir. Katmanların ara değerleri kareye göre değiştiği için onların adımı 512 örnek kareyle bulunur (**kalibrasyon**). Bu kareler modelin kendi eğitim günlerinden.
+2. **Güvenlerin kayması.** Yuvarlanan model aynı insana biraz farklı güven verir. Taraf değiştirenlerin çoğu, güveni zaten eşiğe yakın olan uzaktaki insanlar. Resmin kenarındaki noktalarda kutu, sürümlerden birinde insana yeterince oturmamış.
+3. **Yeni eşik.** Eşiği, kare başına yanlış alarm asıl modeldeki kadar olacak biçimde yeniden seçtik. Aynı kalsaydı küçük bir kayma, kör yerlerde toplanan bir kayıp gibi görünecekti.
+4. **Aynı insanlarla sayım.** Her insana iki sürüm de baktı. Hücrenin farkı bu eşlerden çıkıyor, günden güne oynama karışmıyor (**eşleştirilmiş kıyas**).
+
+Sonuç: harita aynı kaldı. Farkın hücre hücre hâli:
+
+![Aynı sahnenin üstünde dört harita; üstte eşik aynı, altta yeniden seçilmiş. Sayılar, 8 bitlik modelde bulunan insan oranının kaç puan değiştiği](kucuk-model.png)
+
+Kayıtlar: [küçük model](../runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](../runs/20261224-235533-cihaz/run.json). Kuralları [tasarımda](tasarim.md#küçültülmüş-model).
 
 Sonucun neyi göstermediği [README'nin sınırlar bölümünde](../README.md#sınırlar).

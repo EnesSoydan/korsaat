@@ -5,7 +5,7 @@ Termal bir güvenlik kamerası insanları nerede kaçırıyor? 181 günlük kay�
 **Türkçe** | [English](README.en.md)
 
 > [!NOTE]
-> **Proje sürüyor.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir harita yapmak. Önce kaybın saate veya havaya göre yeterince değişip değişmediğini ölçtüm; bu iki kapı geçilmedi. Kıl payı kalan bir şartı gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Sonra üç kapı geçildi: günlerin yarısından çıkan harita öteki yarısında da tutuyor, görüntüye yerleştirilen insanlar çoğunlukla aynı zayıf yerleri gösteriyor, az geçilen 11 yer daha haritaya girdi. Bir denemem de tutmadı: bir yerin zayıf olup olmadığını oranın etiketlerine bakmadan söylemek. Sırada aynı yöntemi başka bir sahnede denemek var.
+> **Proje sürüyor.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir harita yapmak. Önce kaybın saate veya havaya göre yeterince değişip değişmediğini ölçtüm; bu iki kapı geçilmedi. Kıl payı kalan bir şartı gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Sonra beş kapı geçildi. Günlerin yarısından çıkan harita öteki yarısında da tutuyor; görüntüye yerleştirilen insanlar çoğunlukla aynı zayıf yerleri gösteriyor; az geçilen 11 yer daha haritaya girdi. Modeli 8 bite küçültmek haritayı bozmadı, C++ uygulaması da Python'la aynı kararları kamera hızında veriyor. Bir denemem ise tutmadı: bir yerin zayıf olup olmadığını oranın etiketlerine bakmadan söylemek. Sırada aynı yöntemi başka bir sahnede denemek var.
 
 ![Aynı sahnenin üstünde iki harita, soğuk ve sıcak günler. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu. En düşük oranlar sol üstte, sahnenin uzak ucunda: soğuk günlerde kör hücrelerde yüzde 18 ile 41, sıcak günlerde yüzde 9 ile 34 arasında. Sıcak günlerde kör hücrelerden biri kameraya yakın, direğin dibinde: yüzde 25. Direğin çevresindeki öteki hücrelerde de oran komşularından düşük. Sağ altta insanların çoğu bulunuyor](docs/harita.png)
 
@@ -26,7 +26,7 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/akis-koyu.png">
-  <img src="docs/akis.png" alt="Akış. 1, veri: etiketlerden (181 gün, 373.149 kare) her saatten 1.290, toplam 30.960 kare seçilir, 48 GB'lık zip'ten yalnız bunlar indirilir. 2, eğitim ve ölçüm: A modeli A günleriyle, B modeli B günleriyle eğitilir; her model öteki grubun günlerini ölçer, sonuç etiketle karşılaştırılır. 3, karar: saat kapısı ve sıcaklık kapısı geçilmez, yıl farkının sınırı 7,5 puandan 10'a çıkarılıp devam edilir. 4, harita: görüntü 86 hücreye ayrılır, soğuk ve sıcak günlerin haritası görmediği günlerde sınanır, kapı geçilir; soğukta 4, sıcakta 8 hücre kör çıkar. 5, yerleştirme: kayıttan kesilen insan başka bir yere konur, kontrol deneyi geçilir; konan insanlar aynı zayıf yerleri verir, kapı geçilir. Sırada haritayı kimsenin geçmediği yerlere taşımak var.">
+  <img src="docs/akis.png" alt="Akış. 1, veri: etiketlerden (181 gün, 373.149 kare) her saatten 1.290, toplam 30.960 kare seçilir, 48 GB'lık zip'ten yalnız bunlar indirilir. 2, eğitim ve ölçüm: A modeli A günleriyle, B modeli B günleriyle eğitilir; her model öteki grubun günlerini ölçer, sonuç etiketle karşılaştırılır. 3, karar: saat kapısı ve sıcaklık kapısı geçilmez, yıl farkının sınırı 7,5 puandan 10'a çıkarılıp devam edilir. 4, harita: görüntü 86 hücreye ayrılır, soğuk ve sıcak günlerin haritası görmediği günlerde sınanır, kapı geçilir; soğukta 4, sıcakta 8 hücre kör çıkar. 5, yerleştirme ve az geçilen yerler: kayıttan kesilen insan başka bir yere konur, kontrol deneyi geçilir; konan insanlar aynı zayıf yerleri verir, kapı geçilir; 10.454 kare daha inince 11 hücre haritaya girer, toplam 97 olur. 6, cihaz: modelin sayıları 16 ve 8 bite yuvarlanır, harita aynı kalır, kapı geçilir; C++ uygulaması Python'la aynı kararları kamera hızında verir, kapı geçilir.">
 </picture>
 </p>
 
@@ -38,7 +38,8 @@ Bulunanların oranına **yakalama oranı** (recall) diyorum.
 6. **Güven aralığı.** Aynı günün kareleri ayrı deneme sayılmaz. Bu yüzden aralıkları kareleri değil, günleri yeniden çekerek hesapladım (bootstrap).
 7. **Harita.** Görüntüyü 24×24 piksellik hücrelere böldüm, her insanı ayağının bastığı hücrede saydım. Yeterince ayrı günde insan geçen 86 hücre kaldı. Günlerin yarısından çıkan haritayı öteki yarısında sınadım, orada bir de yalnız uzaklığa bakan bir tahminle yarıştırdım. Az geçilen yerler için sonra aynı kuralla 10.454 kare daha indirdim; oradan 11 hücre daha girdi. Bunların köşesinde bir nokta var.
 8. **Yerleştirme.** Kayıttaki bir insanı kesip aynı dakikanın bir karesinde başka bir yere koydum, modelin onu bulup bulmadığına baktım. Direk ve halatlar konan insanın da önünde kalıyor. Kayıp yapıştırmanın kendisinden gelmesin diye önce bir kontrol deneyi yaptım: bir insanın yakındaki görüntüsünü küçültüp aynı insanın uzaktaki görüntüsünün yerine koydum. Model onu gerçeğinden 2,1 puan [1,5, 2,7] daha kolay buldu; sınırım 5 puandı.
-9. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
+9. **Küçültme.** Modelin sayılarını 32 bitten 16 ve 8 bite yuvarlayıp TensorRT ile ekran kartına göre derledim. Her sürüm haritanın bütün karelerine baktı; aynı insanları iki sürümde de saydım. Güven eşiğini her sürümde, yanlış alarm eşit kalacak biçimde yeniden seçtim.
+10. **Kapı.** Devam etmek için gereken sayıları ölçümden önce [kapi.toml](kapi.toml) dosyasına yazdım. Birini sonucu gördükten sonra gevşettim; hangisini ve neden, [aşağıda](#şartlar-sağlandı-mı).
 
 Haritanın ve yerleştirmenin her adımı, görüntüye uygulanan işlemlerle birlikte resimli olarak [docs/nasil-calisiyor.md](docs/nasil-calisiyor.md) sayfasında. Kuralların tamamı, gerekçeleriyle birlikte [docs/tasarim.md](docs/tasarim.md#ölçüm-kuralları) dosyasında.
 
@@ -63,6 +64,18 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 - **Sıraya güvenilir, tek tek yüzdelere değil.** Konan insanlar hücrelerin çoğunda gerçeklerden birkaç puan kolay, sahnenin en uzak sırasında ise daha zor bulunuyor.
 - **Etiketi olmayan yerde tahmin tutmadı.** İnsanın yerini ve boyunu, oradan gerçekten geçmiş insanların etiketlerinden aldım. Kimsenin geçmediği yerde etiket yok. Yeri ve boyu yalnız zeminin eğiminden alınca harita, yalnız uzaklığa bakan tahminden iyi olduğunu gösteremedi. Eksik kalan bilgi, insanın orada ne kadarının görüneceği. Bunu sahnenin gün içinde nasıl ısındığından çıkarmayı da denedim: yol, duvar ve direk ayrıldı, ama insanın nerede örtüleceğini söylemeye yetmedi ([günlük](docs/gunluk.md)). Az geçilen yerleri bu yüzden tahminle değil, daha çok kare indirip oradan geçen gerçek insanlarla ölçtüm.
 
+### Model küçültülünce harita değişiyor mu?
+
+Küçük cihazlarda modelin içindeki sayılar 32 bitten 8 bite yuvarlanır (INT8). Model küçülür, ama biraz ayrıntı kaybeder. Genelde yalnız ortalama kayba bakılır. Ben kaybın haritada nerede toplandığına baktım: haritanın 97 hücresinden geçen insanları hem asıl modelle hem 8 bitlik sürümle saydım.
+
+![Aynı sahnenin üstünde dört harita; sayılar, 8 bitlik modelde bulunan insan oranının kaç puan değiştiği. Üst sırada eşik aynı: sıcak günlerin kayıpları sahnenin uzak ucunda toplanıyor, 1 ile 4 puan arasında. Alt sırada eşik yeniden seçilmiş: kayıplar 1 ya da 2 puan ve dağınık; en büyük değişim soğuk günlerde tek bir hücrede 7 puanlık kazanç](docs/kucuk-model.png)
+
+- **Harita aynı kaldı.** Bulunan insanların payı soğuk günlerde 0,2 puan [0,0, 0,4], sıcak günlerde 0,0 puan [-0,2, 0,2] değişti. En çok kaybeden hücrede kayıp 2,4 puan [0,6, 5,2]. Kör yerler de aynı; yalnız bir hücrenin aralığı, oranı değişmeden, %50 sınırını az farkla geçti.
+- **Bulunan insanlar birebir aynı değil.** Her 100 insandan yaklaşık 1'i artık kaçıyor, 1'i de yeni bulunuyor; ikisi birbirini götürüyor.
+- **Güven eşiğini yeniden seçmek gerekti.** Küçültme, modelin güven puanlarını biraz düşürüyor. Eşik 0,25'te kalsaydı sıcak günlerde 0,6 puan [0,4, 0,7] kayıp çıkacaktı; hem de zaten zayıf olan yerlerde ötekilerden 1,0 puan [0,6, 1,4] fazla. Eşiği, yanlış alarm asıl modeldeki kadar olacak biçimde yeniden seçtim ve bunu her modelin ölçmediği günlerde yaptım.
+- **C++ uygulaması Python'la aynı kararları veriyor.** Modeli Python olmadan çalıştıran küçük bir [uygulama](cpp/README.md) yazdım. 314.779 insan etiketinin 3'ü dışında hepsinde Python'daki ölçümle aynı kararı verdi. 100 karenin 95'ini, okumaktan kutuları yazmaya kadar, 17,9 milisaniyeden kısa sürede bitirdi; saniyede 30 kare için 33 milisaniye yeter.
+- **Bu ekran kartında 16 bit daha hızlı.** Model adımı 8 bitte 6,7, 16 bitte 5,3 milisaniye sürdü. 8 bitin kazancı küçük cihazlarda bekleniyor; orada denemedim. Bu kartta uygulama 16 bitlik sürümle çalışıyor.
+
 ### Uzaklık, sıcaklık, saat
 
 <p>
@@ -76,11 +89,11 @@ Köşeli parantezler %95 güven aralığı, yani gerçek değerin bulunabileceğ
 - **Sıcak günlerde daha az buluyor.** Hava 1 derecenin altındayken oran %85,3 [83,6, 87,1], 15 derece ve üstündeyken %70,4 [68,4, 72,5]. Bu farkın ne kadarının sıcaklıktan geldiğini ayıramıyorum; nedeni bir sonraki bölümde.
 - **Saatler birbirine daha yakın.** Farkı en kesin olan iki saat 22 ile 09: %83,3 [81,1, 85,5] ve %74,5 [70,9, 77,9].
 
-Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
+Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [küçük model](runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](runs/20261224-235533-cihaz/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
 
 ## Şartlar sağlandı mı?
 
-Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Üçüncü kapı haritanın kendisi, dördüncüsü görüntüye konan insanlar, son ikisi az geçilen yerler için. Onların şartlarını da ölçmeden önce yazdım.
+Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geçilmeyince projeyi kapatmadan önce bir soru daha sordum: belki belirleyici olan saat değil, havanın sıcaklığıdır. Üçüncü kapı haritanın kendisi, dördüncüsü görüntüye konan insanlar, beşinci ve altıncısı az geçilen yerler, son ikisi küçültülen model ve C++ uygulaması için. Onların şartlarını da ölçmeden önce yazdım.
 
 | Kapı | Şart | Çıkan |
 |---|---|---|
@@ -94,6 +107,10 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 | 5. Etiketsiz tahmin | Bacakların gizlendiği hücreleri yalnız sahneye bakarak bulmanın F1'i en az 0,7 | 0,63. **Sağlanmadı**, sonraki şartlara geçilmedi |
 | 6. Az geçilen yerler | 20 az geçilen hücrenin en az 10'u, eski kuralla ve en çok 40 puanlık aralıkla haritaya girmeli | 11 hücre. **Sağlandı** |
 | 6. Az geçilen yerler | Yeni kareler bilinen hücrelerde eski haritayı vermeli, uyum en az 0,75 | Soğukta 0,82, sıcakta 0,91. **Sağlandı** |
+| 7. Küçük model | 8 bitte bulunan insanların payı en çok 2 puan düşmeli; farkın alt ucu en az -2 puan | Alt uç soğukta 0,0, sıcakta -0,2 puan. **Sağlandı** |
+| 7. Küçük model | 5 puandan büyük kaybı kesin olan hücre çıkmamalı | 0 hücre. **Sağlandı** |
+| 8.&nbsp;Cihaz | C++ uygulaması insanların en az %99,5'inde Python'la aynı kararı vermeli | 314.779 etiketin 3'ü dışında hepsi. **Sağlandı** |
+| 8.&nbsp;Cihaz | 100 karenin 95'i en çok 33 milisaniye sürmeli | 17,9 ms. **Sağlandı** |
 
 İki şartlı kapılarda ikisinin birden sağlanması gerekiyor. 2, 3 ve 4. kapılardaki aralıklar %97,5, çünkü aynı veriye yeniden bakıyordum.
 
@@ -119,17 +136,20 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 | PyTorch 2.11, [Ultralytics](https://github.com/ultralytics/ultralytics) | Hazır YOLO26n'yi tek sınıfla (insan) eğitmek. İki eğitim, 8 GB'lık bir RTX 4060 Laptop'ta toplam 2 saat 42 dakika sürdü |
 | NumPy, SciPy | Kutuları eşleştirmek, yakalama oranı ve güven aralıkları, insanı kesip başka yere koymak |
 | requests | Zip'in içinden yalnız gereken kareleri indirmek |
+| TensorRT 11.5, NVIDIA ModelOpt | Modeli 16 ve 8 bite küçültüp ekran kartına göre derlemek |
+| C++20, CUDA, CMake | Modeli Python olmadan çalıştıran [uygulama](cpp/README.md) |
 | Matplotlib | Grafikler |
 | pytest, Ruff, GitHub Actions | Testler ve kod denetimi, her gönderimde |
 | `kapi.toml`, `run.json` | Şartlar ölçümden önce yazılıyor; her ölçümün sonucu, hangi commit ile alındığıyla birlikte saklanıyor |
 
-**Yöntemler:** iki katlı çapraz doğrulama, gün bazında bootstrap, birçok saati birlikte karşılaştırırken eşzamanlı güven aralığı, uydurma verilerle güç analizi (kapının ne kadar küçük bir farkı görebildiği), karıştırıcı değişken denetimi, haritayı yalnız uzaklığı bilen basit bir tahminle yarıştırma (baseline), yapıştırmanın kendisini sınayan kontrol deneyi.
+**Yöntemler:** iki katlı çapraz doğrulama, gün bazında bootstrap, birçok saati birlikte karşılaştırırken eşzamanlı güven aralığı, uydurma verilerle güç analizi (kapının ne kadar küçük bir farkı görebildiği), karıştırıcı değişken denetimi, haritayı yalnız uzaklığı bilen basit bir tahminle yarıştırma (baseline), yapıştırmanın kendisini sınayan kontrol deneyi, 8 bite nicemleme (INT8 quantization), aynı insanların iki sürümde karşılaştırılması (eşleştirilmiş kıyas).
 
 ## Elde ne var?
 
 - **Bir harita.** Bu kameranın nerede insan kaçırdığını gösteriyor ve çıkarıldığı günlerin dışında da tutuyor.
 - **Bir sınama yöntemi.** Kameranın zayıf yerlerini, sahaya kimseyi göndermeden, kayıttan kesip taşıdığım insanlarla bulabiliyorum. Şimdilik yalnız daha önce insan geçmiş yerlerde.
 - **İki bulgu.** Bir kameranın başarısını tek sayıyla anlatmak yanıltıcı: aynı model yakındaki insanların neredeyse hepsini, uzaktakilerin yarısından biraz fazlasını buluyor. Uzaklık aynıyken de yer önemli: direğin çevresinde ve halatların arkasında daha çok insan kaçıyor. En kötü yerlerden biri kameraya yakın, direğin dibinde.
+- **Python istemeyen bir uygulama.** Modeli C++ ve TensorRT ile çalıştırıyor; Python'daki ölçümle aynı kararları kamera hızında veriyor.
 - **Yeniden kullanılan parçalar.** Ölçüm kaydı (`runs.py`) ve güven aralıkları (`stats.py`) sonraki projelerime de taşındı.
 - **Bir düzen.** Şartlar ölçümden önce yazılıyor, her sonuç hangi kodla alındığıyla saklanıyor. Sonradan değişen tek eşiğin eski hali ve nedeni de kayıtlı.
 
@@ -142,6 +162,7 @@ Devam etmenin şartlarını sonucu görmeden önce yazmıştım. İlk kapı geç
 - Haritadaki oranlar tek kareye göre. Bir insan hücreden geçerken birçok karede görünür; kör hücre "oradan geçen hiç fark edilmez" demek değil.
 - Haritadaki her hücrenin aralığı tek başına %95. Birkaç hücre şansa sapmış olabilir; sınadığım şey tek tek hücreler değil, haritanın bütünü.
 - Görüntüye koyduğum insanların gölgesi ve ıslak zemindeki yansıması yok. Rıhtımdaki bir kutunun arkasında kalması gereken insan da önündeymiş gibi görünüyor.
+- Süreleri bu bilgisayarın ekran kartında (RTX 4060 Laptop) ölçtüm, küçük bir cihazda denemedim. Bu kart boş kaldıkça yavaşlıyor; başka kartta süreler değişir.
 - Nedenini ölçmedim. "Sıcak günlerde daha az buluyor" diyebiliyorum, "sıcaklık yüzünden" diyemiyorum. Direkle halatların insanların önünü kapattığını örnek karelerde gördüm, kaybın ne kadarının bundan geldiğini bilmiyorum.
 
 ## Kendin dene
@@ -179,12 +200,29 @@ uv run scripts/measure_surfaces.py      # sahneyi ısınmasından yüzeylere ay�
 uv run scripts/draw_surfaces.py         # yüzeylerin resmini çizer
 ```
 
+Küçültme için [TensorRT 11.5](https://developer.nvidia.com/tensorrt) zip dosyasını NVIDIA'dan indirip açman gerekir. Araçları eğitimden ayrı bir ortama kurulur (PowerShell):
+
+```powershell
+$env:TENSORRT_DIR = "...\TensorRT-11.5.0.63"
+$env:UV_PROJECT_ENVIRONMENT = ".venv-trt"
+uv sync --extra train --extra tensorrt
+uv pip install --python .venv-trt "$env:TENSORRT_DIR\python\tensorrt-11.5.0.63-cp312-none-win_amd64.whl"
+uv run --no-sync scripts/shrink.py          # 32, 16 ve 8 bitlik sürümler, yarım saat
+uv run --no-sync scripts/look_shrunk.py     # sürümler ölçümün karelerine bakar
+uv run --no-sync scripts/measure_shrunk.py  # haritanın farkı
+uv run --no-sync scripts/draw_shrunk.py     # farkın haritasını çizer
+uv run --no-sync scripts/measure_device.py  # C++ uygulaması; önce derlenmeli
+```
+
+C++ uygulamasının derlenmesi [cpp/README.md](cpp/README.md) sayfasında.
+
 ## Klasörler
 
 | Yol | İçinde ne var |
 |---|---|
-| `src/korsaat/` | `ltd.py` veri seti ve kısmi indirme, `recall.py` saat başına yakalama, `temperature.py` sıcaklığa göre yakalama, `scene_map.py` harita ve sınavı, `surfaces.py` ısınmasından yüzeylere ayrılmış sahne, `scene.py` boş sahne ve öndeki engeller, `placement.py` insanı kesip başka yere koymak, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
+| `src/korsaat/` | `ltd.py` veri seti ve kısmi indirme, `recall.py` saat başına yakalama, `temperature.py` sıcaklığa göre yakalama, `scene_map.py` harita ve sınavı, `surfaces.py` ısınmasından yüzeylere ayrılmış sahne, `scene.py` boş sahne ve öndeki engeller, `placement.py` insanı kesip başka yere koymak, `shrunk.py` iki sürümü aynı insanlarla karşılaştırmak, `stats.py` güven aralıkları, `runs.py` ölçüm kaydı |
 | `scripts/` | İndirme, eğitim, ölçüm ve grafik betikleri. `gate_power.py`, `temperature_power.py`, `map_power.py` ve `placement_power.py`, kapıların ne kadar küçük bir farkı görebildiğini hesaplar |
+| `cpp/` | Modeli TensorRT ile, Python olmadan çalıştıran C++ uygulaması; kendi lisansı MIT |
 | `tests/` | Testler |
 | `kapi.toml` | Devam etmenin şartları |
 | `runs/` | Her ölçümün kaydı (`run.json`) |
@@ -195,4 +233,5 @@ uv run scripts/draw_surfaces.py         # yüzeylerin resmini çizer
 
 - **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinin dosyaları yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Adımları anlatan resimlerde üç gerçek kare de var; onlarda da gerçek insan yok, görünen insanlar çizim. Bu yüzden bu resimler de ticari işte kullanılamaz.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. Eğitilmiş ağırlıklar depoda yok.
-- **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor.
+- **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor. `cpp/` klasörü ayrı, [MIT](cpp/LICENSE) lisanslı.
+- **TensorRT ve CUDA:** NVIDIA'nın kapalı lisanslı yazılımları. Dosyaları depoda yok.

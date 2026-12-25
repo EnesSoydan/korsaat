@@ -260,6 +260,31 @@ Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#2
 | Yeni kareler başka bir kuralla seçilseydi yeni hücreler eskileriyle karşılaştırılamazdı | Aynı kuralı daha sık uyguladık. Bilinen hücreleri de yeniden sayıp eski haritayla karşılaştırdık |
 | Bir hücreden az insan geçiyorsa oran o kişilere bağlı kalır | Aralığı 40 puandan geniş çıkan hücreyi almadık; 12 hücreden biri böyle elendi |
 
+## 25 Aralık 2026: modeli küçültmek
+
+![Aynı sahnenin üstünde dört harita; üstte eşik aynı, altta yeniden seçilmiş. Sayılar, 8 bitlik modelde bulunan insan oranının kaç puan değiştiği](kucuk-model.png)
+
+**Ne istiyorduk?** Modeli küçük bir cihazda da çalıştırabilmek. Bunun için içindeki sayılar 32 bitten 8 bite yuvarlanır. Genelde yalnız ortalama başarının ne kadar düştüğüne bakılır. Bizde harita var, kaybın nerede toplandığını da görebiliriz.
+
+**Ne yaptık?** İki modelin de 32, 16 ve 8 bitlik sürümünü TensorRT ile ürettik. Her sürüm haritanın bütün karelerine baktı ve aynı insanlar yeniden sayıldı. Sonra modeli Python olmadan çalıştıran küçük bir C++ uygulaması yazdık. Kuralları ve şartları ölçmeden önce yazdık.
+
+**Ne çıktı?** İki kapı da geçildi. Kayıtlar: [küçük model](../runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](../runs/20261224-235533-cihaz/run.json).
+
+| Şart | Çıkan |
+|---|---|
+| 8 bitte ortalama farkın alt ucu -2 puanın altına inmemeli | Soğukta 0,0, sıcakta -0,2 puan |
+| 5 puandan büyük kaybı kesinleşen hücre olmamalı | 0 hücre |
+| C++ uygulaması insanların en az %99,5'inde Python'la aynı kararı vermeli | 314.779 etiketin 3'ü dışında hepsi |
+| 100 karenin 95'i 33 milisaniyeden kısa sürmeli | 17,9 milisaniye |
+
+**Bu ne demek?** Model 8 bite inince harita bozulmuyor. Her 100 insandan yaklaşık 1'i artık kaçıyor, 1'i de yeni bulunuyor. Bu ekran kartında 8 bit 16 bitten hızlı çıkmadığı için uygulamaya 16 bitlik sürümü koyduk. 8 bitin kazancı küçük cihazlarda bekleniyor, orada denemedik.
+
+| Sorun | Çözüm |
+|---|---|
+| Küçültme güven puanlarını biraz düşürüyor. Eşik aynı kalsa bu, zayıf yerlerde toplanan bir kayıp gibi görünüyor | Eşiği, yanlış alarm eşit kalacak biçimde yeniden seçtik. Bu tuzağı ölçmeden önce uydurma kutularla görmüştük |
+| C++ uygulaması ilk denemede birkaç insanda Python'dan farklı karar verdi | Kareyi büyütürken yuvarlama farklıymış. OpenCV'nin yuvarlama sırasını kullanınca her piksel aynı oldu, bunu teste de bağladık |
+| TensorRT kapalı lisanslı, projenin gerisi AGPL; ikisi aynı programda birleştirilemez | C++ uygulaması ayrı klasörde, MIT lisansıyla. İçinde AGPL'li kod yok, NVIDIA'nın dosyaları da depoda değil |
+
 ## Sırada ne var?
 
 Aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.

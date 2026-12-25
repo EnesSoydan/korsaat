@@ -546,6 +546,57 @@ Bilinen sınırlar:
 - TensorRT dosyası yalnız üretildiği kart modelinde çalışır. Başka cihaz için ONNX dosyasından yeniden üretilir ve ölçüm yinelenir.
 - Tek model boyu (YOLO26n), tek kamera.
 
+### Sonuç: iki kapı da geçildi
+
+![Aynı sahnenin üstünde dört harita; üstte eşik aynı, altta yeniden seçilmiş. Sayılar, 8 bitlik modelde bulunan insan oranının kaç puan değiştiği](kucuk-model.png)
+
+Sürümlerin üretimi: [run.json](../runs/20261224-225643-kucultme/run.json). Karelere bakış: [run.json](../runs/20261224-232447-kucuk-bakis/run.json). Ölçüm: [run.json](../runs/20261224-233743-kucuk-model/run.json). C++ uygulaması: [run.json](../runs/20261224-235533-cihaz/run.json).
+
+**`kucuk-model` kapısı geçildi:**
+
+| Şart | Çıkan |
+|---|---|
+| Kontrol: FP32 sürüm insanların en az %99,5'inde asıl modelle aynı kararı vermeli | %99,98 |
+| Ortalama farkın alt ucu -2 puanın altına inmemeli | Soğukta 0,0, sıcakta -0,2 puan |
+| 5 puandan büyük kaybı kesinleşen hücre olmamalı | 0 hücre |
+
+**`cihaz` kapısı geçildi:**
+
+| Şart | Çıkan |
+|---|---|
+| C++ uygulaması insanların en az %99,5'inde Python'la aynı kararı vermeli | 314.779 etiketin 3'ü dışında hepsi |
+| 100 karenin 95'i 33 milisaniyeden kısa sürmeli | Art arda 11,0, saniyede 30 kareyle 17,9 milisaniye |
+
+**Harita nerede bozuluyor?** Hiçbir yerde. Bulunan insanların payındaki değişim:
+
+| Sürüm | Soğuk günler, puan | Sıcak günler, puan |
+|---|---|---|
+| FP32 | 0,00 [-0,01, 0,01] | 0,00 [-0,01, 0,01] |
+| FP16 | -0,02 [-0,05, 0,01] | -0,01 [-0,06, 0,03] |
+| INT8, eşik 0,25'te kalsa | -0,19 [-0,38, -0,01] | -0,55 [-0,73, -0,38] |
+| INT8 | 0,21 [0,04, 0,38] | 0,03 [-0,15, 0,23] |
+
+- **En çok kaybeden hücre** 10. satırın 15. sütunu, sıcak günlerde: 2,4 puan [0,6, 5,2].
+- **Eşik yeniden seçilmeseydi** sıcak günlerde zayıf hücreler ötekilerden 1,0 puan [0,6, 1,4] fazla kaybedecekti. Yeniden seçilince bu fark 0,0 puan [-0,4, 0,4] oldu, yani kayıp bir yerde toplanmıyor. Yeni eşikler A modelinde 0,23, B modelinde 0,24.
+- **Aynı oran, aynı insanlar demek değil.** Artık kaçanların payı soğuk günlerde %0,83, sıcak günlerde %1,15. Yeni bulunanların payı %1,04 ve %1,19.
+- **Soğuktaki küçük artış iyileşme sayılmaz.** Seçilen eşiklerle ölçülen günlerde yanlış alarm da kare başına 0,99'dan 1,01'e çıktı.
+- **Kör hücreler** soğukta 5'ten 4'e indi, sıcakta 10 kaldı. Listeden çıkan hücrede oran değişmedi, yalnız aralığının üst ucu %50'yi az farkla geçti.
+
+**Bu kartta 8 bit daha hızlı değil.** Kareler art arda verilirken ortanca süreler, milisaniye:
+
+| Sürüm | Model adımı | Bütün kare |
+|---|---|---|
+| Asıl model, Python'da | - | 32,5 |
+| FP32, C++ | 6,5 | 9,7 |
+| FP16, C++ | 5,3 | 8,6 |
+| INT8, C++ | 6,7 | 9,9 |
+
+INT8 beş turun hiçbirinde önde değildi. Kurala göre uygulamaya FP16 kondu. Küçük bir cihazda sonuç başka çıkabilir; orada 8 bitlik sürüm kullanılırsa haritanın bozulmadığını artık biliyoruz.
+
+**Kamera hızında kare daha uzun sürüyor.** Saniyede 30 kare verilince bir kare ortanca 14,4 milisaniye: okuma 1,7, modele hazırlama 1,7, model 11,0, kutular 0,1. Model adımının art arda çalışırkenkinden uzun olmasının nedeni kartın güç tasarrufu: boş kaldıkça saatini 1.095 MHz'ten 225 MHz'e indiriyor. Karara bu yavaş hâl girdi.
+
+**Uygulama Python'la neden bu kadar aynı?** Kareyi büyütürken OpenCV'nin yuvarlama sırasını izliyor. İlk yazdığımız yuvarlama piksellerin onda birini 255 üzerinden 1 kaydırıyordu ve birkaç insanda kararı değiştiriyordu; bu deneme kayda girmedi. Kalan 3 etikette fark, iki kutunun güveni tam eşit çıkınca sıralarının değişmesinden geliyor; kutuların kendisi aynı.
+
 ## Yakın işler
 
 - [US12755549B2](https://patents.google.com/patent/US12755549B2/en) (Honeywell, Ekim 2026): sahte nesneleri kamera akışına bindirip seçilen algoritmayı sınamayı kapsıyor. İçinde termal görüntü, saat ekseni veya olasılık haritası görmedik. Araştırma ve portföy için engel saymadık; satış düşünülürse önce patent vekiline danışılmalı.

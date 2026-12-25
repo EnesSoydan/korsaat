@@ -2,12 +2,10 @@
 
 Eğitilen modeli Python olmadan çalıştırır: kareyi okur, insanları bulur, kutuları bir tabloya yazar. Modelin TensorRT sürümünü `scripts/shrink.py` üretir.
 
-| Adım | Nasıl | Dosya |
-|---|---|---|
-| Kareyi oku | Windows'un kendi resim okuyucusu (WIC) | `reader.cpp` |
-| Modele hazırla | 384×288'den 640×480'e büyüt. Yuvarlama OpenCV'ninkiyle aynı; eğitimde de o kullanıldı | `prepare.cpp` |
-| Modeli çalıştır | TensorRT, ekran kartında | `engine.cpp` |
-| Kutuları seç | Güveni düşük olanları ve üst üste binenleri ele (NMS) | `boxes.cpp` |
+1. **Kareyi okur.** Windows'un kendi resim okuyucusu (WIC) açar, ek kitaplık gerekmez (`reader.cpp`).
+2. **Modele hazırlar.** 384×288'den 640×480'e büyütür. Yuvarlama OpenCV'ninkiyle aynı, çünkü modelin eğitiminde de o kullanıldı (`prepare.cpp`).
+3. **Modeli çalıştırır.** TensorRT, ekran kartında (`engine.cpp`).
+4. **Kutuları seçer.** Güveni düşük olanları ve üst üste binenleri eler; adı NMS (`boxes.cpp`).
 
 ## Derle
 
