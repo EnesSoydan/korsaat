@@ -167,13 +167,20 @@ def first_scores(sheet: Sheet) -> FrameScores:
     return frame_scores(sheet.labels.person_frame, sheet.labels.boxes, sheet.first)
 
 
-def equal_limits(sheet: Sheet, twice: FrameScores) -> dict[str, float]:
-    """Her modelin, yanlış alarmı bu karelerde birinci bakıştaki kadar tutan güven eşiği."""
+def equal_limits(
+    sheet: Sheet, twice: FrameScores, only: np.ndarray | None = None
+) -> dict[str, float]:
+    """Her modelin, yanlış alarmı bu karelerde birinci bakıştaki kadar tutan güven eşiği.
+
+    `only` verilirse yalnız onun seçtiği karelerdeki yanlış alarmlar sayılır.
+    """
     once, limits = first_scores(sheet), {}
     for model in "AB":
-        allowed = (once.alarm[sheet.model[once.alarm_frame] == model] >= MIN_SCORE).sum()
-        alarms = twice.alarm[sheet.model[twice.alarm_frame] == model]
-        limits[model] = equal_alarm_score(alarms, allowed)
+        here = sheet.model == model
+        if only is not None:
+            here &= only
+        allowed = (once.alarm[here[once.alarm_frame]] >= MIN_SCORE).sum()
+        limits[model] = equal_alarm_score(twice.alarm[here[twice.alarm_frame]], allowed)
     return limits
 
 
