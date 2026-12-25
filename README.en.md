@@ -6,7 +6,7 @@ Where does a thermal security camera miss people? I mapped it from 181 days of f
 
 ![Short animation. A drawn person walks away from the camera through the empty harbour. Up close the model finds them with a blue box; behind the pole and at the far end of the scene it does not. Then the map for warm days appears: ten blind cells, most of them at the far end](docs/demo.gif)
 
-[The full video](docs/demo.mp4) is 52 seconds long, without sound. The walking person is drawn; the boxes are the decisions of the C++ program. The numbers on the map are the share of real people found among those who passed through a cell.
+[Download the full video](docs/demo.mp4?raw=true) (52 seconds, no sound, 3.4 MB). The walking person is drawn; the boxes are the decisions of the C++ program. The numbers on the map are the share of real people found among those who passed through a cell.
 
 > [!NOTE]
 > **The work on this scene is finished.** I wanted a map that shows where a camera misses people, without sending anyone to the site. The map is there, and it holds on days it has not seen; people I placed into the image show mostly the same weak spots. Shrinking the model to 8 bits did not break the map. A C++ program makes the same decisions as Python at camera speed.

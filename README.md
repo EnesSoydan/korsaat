@@ -6,7 +6,7 @@ Termal bir güvenlik kamerası insanları nerede kaçırıyor? 181 günlük kay�
 
 ![Kısa animasyon. Çizilmiş bir insan boş limanda kameradan uzaklaşıyor. Yakındayken model onu mavi kutuyla buluyor; direğin arkasında ve sahnenin uzak ucunda göremiyor. Ardından sıcak günlerin haritası geliyor: çoğu uzak uçta, on kör hücre](docs/tanitim.gif)
 
-[Videonun tamamı](docs/tanitim.mp4) 52 saniye, sessiz. Yürüyen kişi çizim, kutular C++ uygulamasının kararı. Haritadaki sayılar, hücreden geçen gerçek insanların yüzde kaçının bulunduğu.
+[Videonun tamamını indir](docs/tanitim.mp4?raw=true) (52 saniye, sessiz, 3,4 MB). Yürüyen kişi çizim, kutular C++ uygulamasının kararı. Haritadaki sayılar, hücreden geçen gerçek insanların yüzde kaçının bulunduğu.
 
 > [!NOTE]
 > **Bu sahnedeki çalışma bitti.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir haritaydı. Harita çıktı ve görmediği günlerde de tuttu; görüntüye yerleştirdiğim insanlar çoğunlukla aynı zayıf yerleri gösterdi. Modeli 8 bite küçültmek haritayı bozmadı. C++ uygulaması Python'la aynı kararları kamera hızında veriyor.

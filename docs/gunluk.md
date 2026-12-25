@@ -324,6 +324,8 @@ Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#2
 | Eski commit'ler. Kişisel bilgi, anahtar, bilgisayar yolu ve firma adı aradık | Yok |
 | Resimler. Arkadaki sahnenin ve gerçek karelerin nereden geldiğine baktık | Sahne günlerin ortancası. Üç gerçek karede etiketli insan yok |
 | Lisanslar. Verinin, modelin ve kodun lisansını karşılaştırdık | Verinin lisansına bağlantı eksikti, ekledik |
+| Test günlükleri. Depo açılınca onlar da görünüyor; aynı şeyleri orada da aradık | Yok |
+| Paketler. Bilinen açıkları [osv.dev](https://osv.dev/) üzerinden aradık | 103 paketin 4'ünde var, hepsi düşük ya da orta. Zarar için kötü niyetli bir dosya açmak gerekiyor; betikler yalnız kendi modelimizi ve veri setini açıyor |
 
 Projenin kimin için olduğunu ve neyi başarması gerektiğini [bir sayfaya](gereksinim.md) yazdık.
 
@@ -339,6 +341,8 @@ Projenin kimin için olduğunu ve neyi başarması gerektiğini [bir sayfaya](ge
 | Yol, kimsenin yürümediği beyaz bir yapının üstünden geçiyordu | Yolu gerçek etiketlerin en sık olduğu kuşaktan geçirdik |
 | Her karede değişen kamera gürültüsü sıkışmıyordu. README'deki 10 saniyelik parça 14 MB tuttu | Gürültüyü bütün karelerde aynı tuttuk. Parça 1,5 MB'a indi |
 
+Depo 25 Aralık 2026'da herkese açıldı. Sonra onu hesapsız indirip README'deki ilk adımları denedik; testler geçti.
+
 ## Sırada ne var?
 
-Depoyu açmak. Bu kameranın etiketli günlerinin hepsini kullandık; yeni bir soru için izin alınmış bir alanda kendi çekimimiz gerekiyor.
+Bu kameranın etiketli günlerinin hepsini kullandık; yeni bir soru için izin alınmış bir alanda kendi çekimimiz gerekiyor.
