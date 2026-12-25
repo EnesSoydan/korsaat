@@ -341,6 +341,8 @@ Projenin kimin için olduğunu ve neyi başarması gerektiğini [bir sayfaya](ge
 | Yol, kimsenin yürümediği beyaz bir yapının üstünden geçiyordu | Yolu gerçek etiketlerin en sık olduğu kuşaktan geçirdik |
 | Her karede değişen kamera gürültüsü sıkışmıyordu. README'deki 10 saniyelik parça 14 MB tuttu | Gürültüyü bütün karelerde aynı tuttuk. Parça 1,5 MB'a indi |
 
+**README'yi sonra kısalttık.** Her adımın sonucunu oraya ekleye ekleye 2.903 kelimeye çıkmıştı; baktığımız altı bilinen projede bu 600 ile 1.200 arasında. Şimdi bir hareketli resim, dört kare, üç bulgu ve bir tablo var. Ayrıntının hepsi [sonuçlar](sonuclar.md) ve [kurulum](kurulum.md) sayfalarına taşındı, silinen olmadı.
+
 Depo 25 Aralık 2026'da herkese açıldı. Sonra onu hesapsız indirip README'deki ilk adımları denedik; testler geçti.
 
 ## Sırada ne var?

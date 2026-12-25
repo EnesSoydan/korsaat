@@ -26,7 +26,7 @@ from korsaat.scene_map import CELL, COLUMNS, WARM
 DATA = ROOT / "data/ltdv2"
 WEATHERS = ("cold", "warm")
 VIEW = (30, 384, 288, 44)  # görüntünün insan geçen kısmı: sol, sağ, alt, üst
-MISSED = "#ff7a33"  # README'deki çizimde de kaçan insan turuncu
+MISSED = "#ff7a33"  # docs/olcum.svg çiziminde de kaçan insan turuncu
 BETTER = "#4aa3ff"
 DIM = 0.6  # sahne, üstündeki sayılar okunsun diye karartılır
 GRAYS = 64  # sahnenin gri tonu; azı dosyayı küçültür, gözle fark edilmez

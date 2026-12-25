@@ -1,4 +1,4 @@
-"""README'lerdeki akış şemasını çizer. İki dil ve iki tema için dört resim yazar.
+"""Sonuç sayfalarındaki akış şemasını çizer. İki dil ve iki tema için dört resim yazar.
 
     uv run scripts/draw_flow.py
 

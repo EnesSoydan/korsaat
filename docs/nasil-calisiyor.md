@@ -168,4 +168,4 @@ Zayıf yerlerde kaçan insan çoğu zaman yalnız 4×10 piksel. Model ona daha �
 
 Kayıtlar: [ölçüm](../runs/20261225-071921-buyutec/run.json), [hazırlık günleri](../runs/20261225-071756-buyutec-hazirlik/run.json), [neden](../runs/20261225-111532-buyutec-neden/run.json). Kuralları [tasarımda](tasarim.md#büyüteçle-ikinci-bakış).
 
-Sonucun neyi göstermediği [README'nin sınırlar bölümünde](../README.md#sınırlar).
+Sonucun neyi göstermediği [sonuçlar sayfasının sınırlar bölümünde](sonuclar.md#sınırlar).

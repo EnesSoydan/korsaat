@@ -1,9 +1,9 @@
-"""README'deki özet grafiği son iki ölçümün kaydından çizer. Model ve veri gerekmez.
+"""Sonuç sayfalarındaki özet grafiği son iki ölçümün kaydından çizer. Model ve veri gerekmez.
 
     uv run scripts/draw_summary.py
 
 Uzaklık, sıcaklık ve saat aynı ölçekte yan yana durur. İki dil ve iki tema için dört resim yazar;
-README, GitHub'ın açık veya koyu temasına uyanı gösterir.
+Sayfa, GitHub'ın açık veya koyu temasına uyanı gösterir.
 """
 
 import json

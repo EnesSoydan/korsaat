@@ -34,7 +34,7 @@ Bu ölçütü seçtik, çünkü haritaya bakıp karar veren kişi onun yarın da
 | Kamera hızında çalışmalı: 100 karenin 95'i en çok 33 ms | **Sağlandı.** C++ uygulaması, RTX 4060 Laptop'ta 17,9 ms |
 | Zayıf yerler sonradan düzeltilebilmeli | **Sağlanmadı.** En zayıf yeri büyütmek yalnız soğuk günlerde işe yaradı |
 
-Şartların hepsi [kapi.toml](../kapi.toml) dosyasında, sonuçları [README'de](../README.md#şartlar-sağlandı-mı).
+Şartların hepsi [kapi.toml](../kapi.toml) dosyasında, sonuçları [sonuçlar sayfasında](sonuclar.md#şartlar-sağlandı-mı).
 
 ## Neyi yapmıyor?
 

@@ -3,9 +3,9 @@
     $env:TENSORRT_DIR = "...\\TensorRT-11.5.0.63"
     <TensorRT ortamı>\\python scripts/shrink.py
 
-TensorRT ve ModelOpt eğitimden ayrı bir ortama kurulur; nasıl olduğu README'de. Çıkan dosyalar
-yalnız üretildikleri ekran kartı modelinde çalışır ve depoya girmez. Kurallar docs/tasarim.md
-dosyasında.
+TensorRT ve ModelOpt eğitimden ayrı bir ortama kurulur; nasıl olduğu docs/kurulum.md sayfasında.
+Çıkan dosyalar yalnız üretildikleri ekran kartı modelinde çalışır ve depoya girmez. Kurallar
+docs/tasarim.md dosyasında.
 """
 
 import os
