@@ -478,12 +478,14 @@ def cell_rates(measured: Measured, here: np.ndarray, cells: Sequence[int]) -> np
     return found[cells] / everyone[cells]
 
 
-def drawn_person(foot: tuple[float, float], height: float) -> np.ndarray:
+def drawn_person(
+    foot: tuple[float, float], height: float, parts: Sequence[tuple] = PARTS
+) -> np.ndarray:
     """Yürüyen, elinde çanta olan bir insanın zeminden kaç gri seviye sıcak olduğu."""
     rows, columns = np.indices(SHAPE) + 0.5
     x, y = (columns - foot[0]) / height, (rows - foot[1]) / height + 1
     heat = np.zeros(SHAPE)
-    for points, thickness, warmth in PARTS:
+    for points, thickness, warmth in parts:
         away = np.full(SHAPE, np.inf)
         for (x1, y1), (x2, y2) in pairwise(points):
             along = ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / np.hypot(x2 - x1, y2 - y1) ** 2

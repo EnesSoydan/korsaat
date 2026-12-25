@@ -1,6 +1,6 @@
 # Tasarım
 
-**Aşağıdaki sekiz sistemin hiçbiri henüz bütünüyle yapılmadı.** 2, 3 ve 4 numaralıların yalnız bu kameraya yeten ilk halleri [yerleştirme deneyinde](#yerleştirilen-insanlar) kullanıldı. Yapılan ölçümler ve kuralları şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru), [Kör nokta haritası](#kör-nokta-haritası) ve [Yerleştirilen insanlar](#yerleştirilen-insanlar).
+**Aşağıdaki sekiz sistemin hiçbiri henüz bütünüyle yapılmadı.** 2, 3 ve 4 numaralıların yalnız bu kameraya yeten ilk halleri [yerleştirme deneyinde](#yerleştirilen-insanlar) kullanıldı. Yapılan ölçümler ve kuralları şu bölümlerde: [Veri](#veri), [Ölçüm kuralları](#ölçüm-kuralları), [Sıcaklık, ikinci soru](#sıcaklık-ikinci-soru), [Kör nokta haritası](#kör-nokta-haritası), [Yerleştirilen insanlar](#yerleştirilen-insanlar), [Küçültülmüş model](#küçültülmüş-model) ve [Büyüteçle ikinci bakış](#büyüteçle-ikinci-bakış).
 
 İlk sürümün kapsamı 1, 3, 4 ve 5 numaralı sistemlerdi; kapısı 24 Aralık 2026'da geçildi. Kalan adımlar [PLAN.md](../PLAN.md) dosyasında, öteki sistemlerin sırası onlar bitince belirlenecek.
 
@@ -51,6 +51,7 @@
 - **Kurulum:** Kör hücrelerden örneklerle ince ayar yapılır, önceki ve sonraki harita karşılaştırılır. Kameralar kuş bakışı birleştirilir.
 - **Zorluk:** İnce ayar başka hücreleri bozabilir. Birleşim yerinde aynı kişi iki kez sayılır.
 - **Çözüm:** Her seferinde bütün haritayı yeniden sına. Örtüşen alanda en iyi kameranın olasılığını al.
+- **İlk deneme:** En zayıf yeri büyütüp modele bir daha göstermek. Soğuk günlerde kazandırdı, sıcak günlerde kazandırmadı; ayrıntısı [aşağıda](#büyüteçle-ikinci-bakış).
 
 ## Veri
 
@@ -609,11 +610,11 @@ Kurallar, yöntem ölçülecek günlerin tek bir karesine gösterilmeden yazıld
 
 | Konu | Kural | Neden |
 |---|---|---|
-| Birinci bakış | Önceki ölçümlerdeki gibi: bütün kare, 640×480 | Kıyas asıl modelle yapılacak |
+| Birinci bakış | Eskisi gibi: bütün kare, 640×480 | Kıyas asıl modelle yapılacak |
 | İkinci bakış | Karenin 288×96 piksellik bir penceresi, birinci bakıştakinin iki katı büyütülüp aynı modele gösterilir. Eğitim yok | Küçük insan modele daha çok pikselle girsin. İşi birinci bakışınki kadar: ikisinde de modele 307 bin piksel giriyor |
-| Zayıf hücreler | Haritanın 97 hücresinden, insanların en az bulunduğu 19'u, yani beşte biri. Soğuk ve sıcak günler birlikte sayılır | Pencere iki havada da aynı yerde duracak |
+| Zayıf hücreler | 97 hücrenin, insanların en az bulunduğu 19'u, yani beşte biri. Soğuk ve sıcak günler birlikte sayılır | Pencere iki havada da aynı yerde duracak |
 | Pencerenin yeri | Zayıf hücrelerde kaçan insanların ortancası, pencerenin ortasına gelir. Pencere kareden taşmaz | Yeri göz kararı seçilmesin, haritadan hesaplansın |
-| Seçim ve sınav ayrı | Pencerenin yerini ve zayıf hücreleri haritanın bir yarısı söyler, öteki yarının günleri sınar | Kötü yer aynı günlerde hem seçilip hem ölçülseydi kendiliğinden düzelmiş görünürdü |
+| Seçim ve sınav ayrı | Pencerenin yerini ve zayıf hücreleri haritanın bir yarısı söyler, öteki yarının günleri sınar | Kötü yer aynı günlerde hem seçilip hem ölçülseydi, hiçbir şey yapmasak da düzelmiş görünürdü |
 | Birleştirme | İki bakışın kutuları en az 0,4 IoU ile örtüşüyorsa aynı insandır. Boyu 15 pikselden kısaysa güveni iki bakışın ortalaması olur; görmeyen bakış sıfır sayılır. Daha uzunsa birinci bakış geçerlidir | Yakındaki insanda birinci bakış yetiyor |
 | Pencerenin kenarı | Kenara 2 pikselden yakın kutularda ikinci bakışa bakılmaz | Orada insan kesilmiş olabilir |
 | Güven eşiği | Her model için yeniden seçilir: hazırlık günlerinde yanlış alarm, asıl modelin 0,25 eşiğindeki kadar olsun | Daha çok kutu çizen her yöntem daha çok insan bulur |
@@ -654,6 +655,51 @@ Bilinen sınırlar:
 - Kör noktaların kapanması beklenmiyor, azalması bekleniyor. Direğin dibinde insan küçük değil, örtülü; büyütmek orada işe yaramaz.
 - Pencere bu kameranın haritasından çıkıyor. Başka kamerada önce harita, sonra pencere yeniden çıkarılmalı.
 - Etiketleyenin göremediği uzaktaki insanı büyüteç bulursa yanlış alarm sayılır; kazanç olduğundan küçük görünebilir.
+
+Büyütüp yeniden bakmak yeni bir fikir değil. [SAHI](https://arxiv.org/abs/2202.06934) kareyi baştan sona parçalara böler. Bir yarışma çözümü ([2106.08713](https://arxiv.org/abs/2106.08713)), arabadaki sabit kameranın küçük nesneleri hep aynı kuşakta gördüğünü fark edip o kuşağı 1,5 kat büyütür. Burada yeri, kameranın kendi kör nokta haritası söylüyor.
+
+### Büyütecin sonucu: kapı geçilmedi
+
+![Aynı sahnenin üstünde dört harita: solda tek bakış, sağda büyüteçle; üstte soğuk, altta sıcak günler. Soğukta kör hücre sayısı 5'ten 3'e iniyor, sıcakta 10'dan 13'e çıkıyor](buyutec.png)
+
+25 Aralık 2026'da bir kez ölçüldü. Bakış: [run.json](../runs/20261225-070146-ikinci-bakis/run.json). Hazırlık günleri: [run.json](../runs/20261225-071756-buyutec-hazirlik/run.json). Ölçüm: [run.json](../runs/20261225-071921-buyutec/run.json). Sonradan yapılan inceleme: [run.json](../runs/20261225-072534-buyutec-neden/run.json).
+
+| Şart | Çıkan |
+|---|---|
+| Zayıf hücrelerde artışın alt ucu en az 2 puan | 2,8 puan [1,7, 3,9]. **Sağlanmadı** |
+| Soğukta da sıcakta da artışın alt ucu sıfırın üstünde | Soğukta 5,1 [4,0, 6,2], sıcakta -1,1 [-2,5, 0,2]. **Sağlanmadı** |
+| Başka hücrelerde değişimin alt ucu en az -1 puan | -0,3 puan [-0,5, -0,2]. **Sağlandı** |
+| Yanlış alarm en çok %5 artmalı | %1,3 azaldı. **Sağlandı** |
+
+Kural gereği ikinci bakış C++ uygulamasına eklenmedi, `buyutec-cihaz` kapısı ölçülmedi. Aynı günlerde başka ayar da denenmedi.
+
+Zayıf hücrelerdeki kazanç, puan:
+
+| Bakış | Bütün günler | Soğuk | Sıcak |
+|---|---|---|---|
+| **Büyüteç** | 2,8 [1,7, 3,9] | 5,1 [4,0, 6,2] | -1,1 [-2,5, 0,2] |
+| Aynı pencere, büyütmeden | 0,3 [-0,1, 0,8] | 0,4 [-0,2, 1,0] | 0,1 [-0,5, 0,7] |
+| Yanlış yere büyüteç | 0,0 [-0,1, 0,0] | 0,0 [-0,1, 0,0] | 0,0 [-0,1, 0,0] |
+| Bütün kare, iki kat | 3,1 [2,2, 3,9] | 4,5 [3,5, 5,6] | 0,6 [-0,5, 1,6] |
+
+- **Kazanç büyütmekten ve doğru yerden geliyor.** Büyütmeden ikinci kez bakmak ve yanlış yeri büyütmek bir şey vermedi. Bütün kareyi büyütmek de sıcakta belirgin bir şey kazandırmadı; yani sorun pencerenin yerinde ya da boyunda değil.
+- **Bulunanlar.** Soğukta %54,5'ten %59,7'ye çıktı, sıcakta %37,7'den %36,6'ya indi. Soğukta insanların %8,0'i yeni bulunuyor, %2,9'u artık kaçıyor. Sıcakta kaçan daha çok: %3,9 yeni bulunan, %5,0 artık kaçan.
+- **En çok kaybeden hücre** 5. satırın 2. sütunu: soğukta 10,9 puan [5,0, 20,0], sıcakta 7,4 puan [4,7, 10,5].
+- **Hazırlık günleri iyimserdi.** Orada kazanç 4,5 puandı [1,5, 8,0], sıcakta da 2,0 [-0,8, 4,4]. Yöntem o 18 günde seçilmişti.
+
+**Neden sıcakta olmadı?** Aşağıdakilere sonuç görüldükten sonra bakıldı, karara girmediler.
+
+| Gri fark | Soğukta payı | Sıcakta payı | Kazanç, puan |
+|---|---|---|---|
+| 20'den az | %14,4 | %26,9 | -0,3 [-1,1, 0,6] |
+| 20 ile 40 arası | %20,1 | %31,4 | -0,2 [-2,2, 1,4] |
+| 40 ve üstü | %65,4 | %41,7 | 5,2 [4,1, 6,4] |
+
+- **Isı farkı.** Gri fark, insanın kutusunun orta yarısı ile kutuyu saran 3 piksellik şerit arasında. Büyüteç yalnız bu fark büyükken kazandırıyor, sıcakta böyle insan daha az. Fark 20'den azken insanların zaten yalnız %20,8'i bulunuyordu, 40'ın üstünde %60,5'i. Tabloda yanlış alarm her havada ayrı eşitlendi.
+- **Tek eşik.** Toplam yanlış alarm neredeyse aynı kalırken soğukta %8 arttı, sıcakta %12 azaldı. Her hava kendi içinde eşitlense kazanç soğukta 3,7 puan [2,6, 4,8], sıcakta 1,4 [0,0, 2,8] olurdu.
+- **Eğitimde az örnek mi vardı?** Hayır. Eğitim karelerindeki insanların A modelinde %25,7'si, B modelinde %17,5'i zaten zayıf hücrelerden.
+
+Buradan çıkan soru, eşiğin havaya göre seçilmesi. Aynı 163 günde sınanamaz; bu günler artık görüldü.
 
 ## Yakın işler
 

@@ -169,6 +169,7 @@ meaning = "Kare başına yanlış alarmın ne kadar arttığı, asıl modeldekin
 rule = "<="
 threshold = 0.05
 
+# Ölçülmedi: buyutec kapısı geçilmediği için ikinci bakış uygulamaya eklenmedi.
 [[gate]]
 name = "buyutec-cihaz"
 question = "C++ uygulaması iki bakışı da kamera hızında yapabiliyor mu?"

@@ -4,11 +4,12 @@ Bu sayfa haritanın nasıl çıktığını, hangi görüntü işleminin nerede k
 
 **Kısaca:** Kimin nerede durduğunu veri setinin etiketlerinden biliyoruz. Etiket, seti hazırlayan ekibin insanın çevresine koyduğu kutu. Aynı karelere YOLO'yu baktırıyoruz, kimi bulduğunu ve kimi kaçırdığını sayıyoruz. Görüntüyü hücrelere bölüp her hücrenin oranını renge çeviriyoruz. Saymayı da boyamayı da kod yapıyor.
 
-Burada üç ayrı iş var:
+Burada dört ayrı iş var:
 
 - **Harita (1. bölüm)** kayıttaki gerçek insanlardan çıkıyor. İçinde yapay insan yok.
 - **Yerleştirme (2. bölüm)** haritadan sonraki ayrı bir deney. Gerçek insanları kayıttan kesip başka yere koyuyoruz, haritayı bir de böyle çıkarıp ilkiyle karşılaştırıyoruz.
 - **Küçültme (4. bölüm)** modelin kendisini küçültüyor. Aynı gerçek insanları küçük modelle yeniden sayıp haritanın değişip değişmediğine bakıyoruz.
+- **Büyüteç (5. bölüm)** haritanın en zayıf yerini büyütüp aynı modele bir daha gösteriyor. Orada daha çok insan bulunuyor mu diye bakıyoruz.
 
 Resimlerdeki insan figürleri çizim, çünkü kayıttaki insanları göstermiyoruz. Ölçümlere çizim girmedi.
 
@@ -142,5 +143,27 @@ Sonuç: harita aynı kaldı. Farkın hücre hücre hâli:
 ![Aynı sahnenin üstünde dört harita; üstte eşik aynı, altta yeniden seçilmiş. Sayılar, 8 bitlik modelde bulunan insan oranının kaç puan değiştiği](kucuk-model.png)
 
 Kayıtlar: [küçük model](../runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](../runs/20261224-235533-cihaz/run.json). Kuralları [tasarımda](tasarim.md#küçültülmüş-model).
+
+## 5. En zayıf yeri büyütünce ne oldu?
+
+Zayıf yerlerde kaçan insan çoğu zaman yalnız 4×10 piksel. Model ona daha çok pikselle bakarsa daha çoğunu bulur mu?
+
+<p><img src="buyutec-adimlari.png" width="560" alt="Altı kutu. 1, sahnenin üstünde en zayıf 19 hücre turuncu; çoğu sol üstte, büyütülen pencerenin içinde. 2, çizilmiş aynı insan birinci bakışta 33, ikinci bakışta 65 piksel boyunda. 3, gerçek bir insanın güveni birinci bakışta 0,20, ikincide 0,45, ortalaması 0,33; eşik 0,28. 4, zayıf yerlerde kazanç: soğukta artı 5,1, sıcakta eksi 1,1 puan; büyütmeden 0,3, yanlış yere 0,0, bütün kareyi büyütünce 3,1. 5, çevresinden az ve orta ayrılan insanlarda kazanç yok, çok ayrılanlarda 5,2 puan. 6, çok ayrılanların payı soğukta yüzde 65, sıcakta 42"></p>
+
+1. **Yer (1).** İnsanların en az bulunduğu 19 hücreyi alıyoruz. 288×96 piksellik pencerenin ortası, oralarda kaçanların ortancasına geliyor; pencere kareden taşıyorsa içeri kayıyor. Yeri günlerin bir yarısı seçiyor, öteki yarısı sınıyor. Kod: `choose_window`, [second_look.py](../src/korsaat/second_look.py).
+2. **Büyütme (2).** Model kareyi zaten 1,67 kat büyütülmüş olarak görüyor. Pencere bunun iki katı büyütülüyor. Görüntüye yeni bilgi eklenmiyor, aynı insan modele daha iri geliyor. Kod: `look_at`, [look_twice.py](../scripts/look_twice.py).
+3. **Birleştirme (3).** İki bakışın kutuları en az 0,4 IoU ile örtüşüyorsa aynı insan sayılıyor, güvenlerinin ortalaması alınıyor. Yalnız bir bakış gördüyse öteki sıfır sayılıyor. Boyu 15 piksel ve üstünde olanlarda ikinci bakışa bakılmıyor. Kod: `join`, `second_look.py`.
+4. **Yeni eşik.** Daha çok kutu çizen her yöntem daha çok insan bulur. Bu yüzden eşiği, 18 hazırlık gününde yanlış alarm eskisi kadar olacak biçimde yeniden seçtik.
+5. **Sayım (4).** Aynı insanlar büyüteçsiz ve büyüteçli sayıldı; hazırlık günleri bu sayıma girmedi. Şart, iki havada da kazançtı. Soğukta 5,1 puan [4,0, 6,2] çıktı, sıcakta -1,1 [-2,5, 0,2]. Kapı geçilmedi.
+
+**Griler ne söylüyor (4)?** Büyütmeden ikinci kez bakmak ve yanlış yeri büyütmek bir şey kazandırmadı. Yani kazanç, doğru yeri büyütmekten geliyor. Bütün kareyi büyütmek dört kat ek işle 3,1 puan verdi, yalnız pencereyi büyütmek 2,8.
+
+**Neden sıcakta olmadı (5, 6)?** Her insanın kutusunun ortasını, kutuyu saran şeritle karşılaştırdık: kaç gri seviye fark var? Fark 40'tan büyükse büyüteç kazandırıyor, küçükse kazandırmıyor. Sıcak günlerde böyle belirgin insan daha az, büyük olasılıkla zemin de ısındığı için. Büyüteç piksel ekler, ısı farkı ekleyemez. Kod: `heat_gaps`, [explain_twice.py](../scripts/explain_twice.py). Buna sonucu gördükten sonra baktık, karara girmedi.
+
+Önceki ve sonraki harita:
+
+![Aynı sahnenin üstünde dört harita: solda tek bakış, sağda büyüteçle; üstte soğuk, altta sıcak günler. Soğukta kör hücre sayısı 5'ten 3'e iniyor, sıcakta 10'dan 13'e çıkıyor](buyutec.png)
+
+Kayıtlar: [ölçüm](../runs/20261225-071921-buyutec/run.json), [hazırlık günleri](../runs/20261225-071756-buyutec-hazirlik/run.json), [neden](../runs/20261225-072534-buyutec-neden/run.json). Kuralları [tasarımda](tasarim.md#büyüteçle-ikinci-bakış).
 
 Sonucun neyi göstermediği [README'nin sınırlar bölümünde](../README.md#sınırlar).

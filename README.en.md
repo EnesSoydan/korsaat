@@ -5,7 +5,7 @@ Where does a thermal security camera miss people? I mapped it from 181 days of f
 [Türkçe](README.md) | **English**
 
 > [!NOTE]
-> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). Then five gates were passed. A map made from half of the days holds on the other half; people placed into the image show mostly the same weak spots; 11 rarely walked places joined the map. Shrinking the model to 8 bits did not break the map, and a C++ program makes the same decisions as Python at camera speed. One attempt did not work: telling whether a place is weak without looking at its labels. Next is trying the same method on another scene.
+> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). Then five gates were passed. A map made from half of the days holds on the other half; people placed into the image show mostly the same weak spots; 11 rarely walked places joined the map. Shrinking the model to 8 bits did not break the map, and a C++ program makes the same decisions as Python at camera speed. Two attempts did not work: telling whether a place is weak without looking at its labels, and enlarging the weakest area to show it to the model again. The magnifier helped on cold days, not on warm days. Next is trying the same method on another scene.
 
 ![Two maps over the same scene, for cold and warm days. The numbers are the share of people found among those who passed through a cell. The lowest are at the top left, the far end of the scene: 18 to 41 percent in the blind cells on cold days, 9 to 34 percent on warm days. On warm days one of the blind cells is close to the camera, at the foot of the pole: 25 percent. The other cells around the pole are also lower than their neighbours. At the bottom right most people are found](docs/map.png)
 
@@ -28,7 +28,7 @@ The share of people found is called **recall**.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
-  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. 4, map: the image is split into 86 cells, the maps for cold and warm days are tested on days they have not seen, and the gate is passed; 4 cells are blind on cold days and 8 on warm days. 5, placed people and rarely walked places: a person cut from the footage is put somewhere else and the control test is passed; placed people give the same weak spots, and the gate is passed; with 10,454 more frames 11 cells join the map, 97 in all. 6, device: the model's numbers are rounded to 16 and 8 bits, the map stays the same, and the gate is passed; the C++ program makes the same decisions as Python at camera speed, and the gate is passed.">
+  <img src="docs/flow.png" alt="Flow. 1, data: from the labels (181 days, 373,149 frames), 1,290 frames per hour of day are chosen, 30,960 in total, and only those are downloaded from a 48 GB zip. 2, training and measuring: model A is trained on the A days, model B on the B days; each measures the other group's days and the result is compared with the labels. 3, decision: neither the hour gate nor the temperature gate is passed; the limit on the year gap is raised from 7.5 to 10 points and the project goes on. 4, map: the image is split into 86 cells, the maps for cold and warm days are tested on days they have not seen, and the gate is passed; 4 cells are blind on cold days and 8 on warm days. 5, placed people and rarely walked places: a person cut from the footage is put somewhere else and the control test is passed; placed people give the same weak spots, and the gate is passed; with 10,454 more frames 11 cells join the map, 97 in all. 6, device: the model's numbers are rounded to 16 and 8 bits, the map stays the same, and the gate is passed; the C++ program makes the same decisions as Python at camera speed, and the gate is passed. 7, magnifier: the weakest area, chosen by the map, is enlarged twice and shown to the model again; in the weak places more people are found on cold days but not on warm days, and the gate is not passed.">
 </picture>
 </p>
 
@@ -41,7 +41,8 @@ The share of people found is called **recall**.
 7. **Map.** I split the image into cells of 24×24 pixels and counted each person in the cell where their feet are. 86 cells had people on enough separate days. I tested the map made from half of the days on the other half, and had it compete there with a guess that knows only distance. For rarely walked places I later downloaded 10,454 more frames with the same rule; 11 more cells joined that way. They have a dot in the corner.
 8. **Placement.** I cut a person out of the footage, put them somewhere else in a frame from the same minute, and looked at whether the model finds them. The pole and the cables stay in front of placed people too. To make sure a loss does not come from the pasting itself, I ran a control test first: I shrank the near view of a person and put it in place of the same person's far view. The model found it 2.1 points [1.5, 2.7] more often than the real one; my limit was 5 points.
 9. **Shrinking.** I rounded the model's numbers from 32 bits to 16 and 8 and compiled it for the GPU with TensorRT. Every version looked at all the frames of the map, and I counted the same people in each. In each version I chose the confidence threshold again so that false alarms stay equal.
-10. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
+10. **Magnifier.** I enlarged the weakest area of the map twice and showed it to the same model again. For far people I took the mean of the two confidence scores. I chose the area from one half of the days and tested it on the other half. The 18 days on which I tuned the method are left out of the measurement.
+11. **Gate.** I wrote the numbers needed to continue into [kapi.toml](kapi.toml) before measuring. I loosened one of them after seeing the result; which one and why is [below](#were-the-conditions-met).
 
 Every step of the map and the placement, with the operations applied to the images, is shown in pictures in [docs/nasil-calisiyor.md](docs/nasil-calisiyor.md). All the rules and the reasons for them are in [docs/tasarim.md](docs/tasarim.md). Both are in Turkish.
 
@@ -78,6 +79,18 @@ On small devices the numbers inside a model are rounded from 32 bits to 8 (INT8)
 - **The C++ program makes the same decisions as Python.** I wrote a small [program](cpp/README.md) that runs the model without Python. It made the same decision as the measurement in Python for all but 3 of 314,779 person labels. It finished 95 out of 100 frames, from reading the image to writing the boxes, in under 17.9 milliseconds; 30 frames per second needs 33.
 - **On this GPU 16 bits are faster.** The model step took 6.7 milliseconds in 8 bits and 5.3 in 16 bits. 8 bits are expected to pay off on small devices, which I have not tried. On this card the program runs the 16-bit version.
 
+### Can zooming in close the blind spots?
+
+In the weakest places a missed person is often only 4×10 pixels. So I took the weakest area of the map, a quarter of the frame, enlarged it twice and showed it to the same model again. There is no new training. I measured the result on the 163 days I had not used for tuning the method.
+
+![Four maps over the same scene: one look on the left, with the magnifier on the right; cold days on top, warm days below. On cold days the four blind cells at the top left recover by 4 to 10 points and the number of blind cells drops from 5 to 3. On warm days the cells at the top left gain a few points while those to the right of the pole lose some, and the number of blind cells rises from 10 to 13](docs/second-look.png)
+
+- **On cold days, partly.** The share of people found in the weakest cells rose from 54.5% to 59.7%, by 5.1 points [4.0, 6.2]. The number of blind cells fell from 5 to 3.
+- **On warm days, no.** The same share fell from 37.7% to 36.6%, by 1.1 points; the change is -1.1 [-2.5, 0.2]. The number of blind cells rose from 10 to 13. My condition was a gain in both; it was not met, so I did not add the magnifier to the program.
+- **What is missing is heat difference, not pixels.** Only people who stand out clearly from their surroundings (by at least 40 of 255 gray levels) gain: 5.2 points [4.1, 6.4]. For the others the gain is close to zero. In the weak places 65% of the people stand out clearly on cold days and 42% on warm days. Zooming in adds pixels, not heat difference; enlarging the whole frame did not clearly help on warm days either.
+- **The gain comes from enlarging.** A second look at the same area without enlarging gave 0.3 points [-0.1, 0.8]; enlarging the wrong area gave 0.0 [-0.1, 0.0].
+- **One confidence threshold does not suit both kinds of weather.** While the total stayed about the same, false alarms rose by 8% on cold days and fell by 12% on warm days. With false alarms held equal within each, the gain would have been 3.7 points [2.6, 4.8] on cold days and 1.4 points [0.0, 2.8] on warm days. I looked at this and at the heat difference after seeing the result; neither entered the decision.
+
 ### Distance, temperature, hour
 
 <p>
@@ -91,11 +104,11 @@ On small devices the numbers inside a model are rounded from 32 bits to 8 (INT8)
 - **It finds fewer people on warm days.** Recall is 85.3% [83.6, 87.1] below 1 °C and 70.4% [68.4, 72.5] at 15 °C and above. I cannot tell how much of that comes from temperature; the next section explains why.
 - **The hours are closer together.** The two hours whose difference is most certain are 22:00 and 09:00: 83.3% [81.1, 85.5] and 74.5% [70.9, 77.9].
 
-More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
+More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [magnifier](runs/20261225-071921-buyutec/run.json), [why it failed on warm days](runs/20261225-072534-buyutec-neden/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
 ## Were the conditions met?
 
-I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself, the fourth for people placed into the image, the fifth and sixth for rarely walked places, the last two for the smaller model and the C++ program. I wrote their conditions before measuring too.
+I had written the conditions for continuing before seeing any result. When the first gate failed, I asked one more question before closing the project: maybe what matters is not the hour but the air temperature. The third gate is for the map itself, the fourth for people placed into the image, the fifth and sixth for rarely walked places, the seventh and eighth for the smaller model and the C++ program, the last one for the magnifier. I wrote their conditions before measuring too.
 
 | Gate | Condition | Result |
 |---|---|---|
@@ -113,8 +126,12 @@ I had written the conditions for continuing before seeing any result. When the f
 | 7. Small model | No cell may lose more than 5 points for certain | 0 cells. **Met** |
 | 8.&nbsp;Device | The C++ program must make the same decision as Python for at least 99.5% of the people | All but 3 labels. **Met** |
 | 8.&nbsp;Device | 95 out of 100 frames must take at most 33 ms | 17.9 ms. **Met** |
+| 9. Magnifier | More people must be found in the weak cells; the lower end of the gain is at least 2 points | 2.8 points [1.7, 3.9]. **Not met** |
+| 9. Magnifier | A gain on cold and on warm days; both lower ends are above zero | Cold 5.1 [4.0, 6.2], warm -1.1 [-2.5, 0.2]. **Not met** |
+| 9. Magnifier | The other cells must not get worse; the lower end of the change is at least -1 point | -0.3 points [-0.5, -0.2]. **Met** |
+| 9. Magnifier | False alarms may rise by at most 5% | They fell by 1.3%. **Met** |
 
-A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4 are 97.5%, because I was looking at the same data again.
+A gate is passed only when all of its conditions are met. The intervals in gates 2, 3 and 4 are 97.5%, because I was looking at the same data again.
 
 **Hour.** The lower end of the interval is 1.7 points, so the true gap may be very small. This does not mean "the hours are the same". It means "I could not show that the gap is large enough".
 
@@ -125,6 +142,8 @@ A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4
 **Map.** The agreement says how similarly the two halves rank the cells (Spearman): 1 is the same order, 0 is no relation. The first condition says little on its own, because far people are missed on both halves of the days. In 1,000 made-up trials where the place had no effect at all, it was still met 75% [72, 78] of the time, but the whole gate was never passed. The second condition is the one that tells them apart; the warm map met it easily, the cold map only narrowly. I did not change the conditions of this gate afterwards.
 
 **Placement.** The cold map met the second condition only just: the lower end of the difference is 0.008. I added that condition after gate 3 and before this measurement. In 1,000 made-up trials, a placement that knows only distance never passed this gate. But the gate does not show that I captured the whole effect of place; a placement that captures a quarter of it would still pass with 82% [76, 87] probability.
+
+**Magnifier.** I tuned the method on 18 preparation days. There the gain was 4.5 points [1.5, 8.0], and even on warm days 2.0 [-0.8, 4.4]. On the 163 days where I had never tried it, it fell to 2.8 points and vanished on warm days. A method can look better than it is on the days it was tuned on; that is why I left those days out.
 
 **Could this measurement have seen a large gap?** Yes. I tried the gates on made-up data with a known answer. If the hours were really 20 points apart, the first gate would have seen it with 88.5% [83, 93] probability. For 15 points that drops to 16% [11, 22], so I may have missed a medium-sized gap.
 
@@ -144,13 +163,13 @@ A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4
 | pytest, Ruff, GitHub Actions | Tests and code checks on every push |
 | `kapi.toml`, `run.json` | Conditions are written before measuring; every result is stored with the commit that produced it |
 
-**Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), a check for a confounder, a simple distance-only guess as the baseline the map has to beat, a control test for the pasting itself, INT8 quantization, and a paired comparison of the same people in two versions of the model.
+**Methods:** two-fold cross-validation, day-level bootstrap, simultaneous confidence intervals when comparing many hours at once, power analysis on made-up data (how small a gap the gates can see), a check for a confounder, a simple distance-only guess as the baseline the map has to beat, a control test for the pasting itself, INT8 quantization, a paired comparison of the same people in two versions of the model, a second look at the enlarged weakest area (crop and zoom), and keeping the days used for tuning out of the measurement.
 
 ## What there is so far
 
 - **A map.** It shows where this camera misses people, and it holds beyond the days it was made from.
 - **A way of testing.** I can find the camera's weak spots with people cut from the footage, without sending anyone to the site. So far only in places where people have walked.
-- **Two findings.** Describing a camera with a single number is misleading: the same model finds nearly all near people and only a little more than half of the far ones. Place matters at equal distance too: more people are missed around the pole and behind the cables. One of the worst places is close to the camera, at the foot of the pole.
+- **Three findings.** Describing a camera with a single number is misleading: the same model finds nearly all near people and only a little more than half of the far ones. Place matters at equal distance too: more people are missed around the pole and behind the cables. One of the worst places is close to the camera, at the foot of the pole. And enlarging a far person only helps if their heat sets them apart from their surroundings.
 - **A program that needs no Python.** It runs the model with C++ and TensorRT and makes the same decisions as the measurement in Python, at camera speed.
 - **Reusable parts.** The measurement record (`runs.py`) and the confidence intervals (`stats.py`) moved on to my next projects.
 - **A way of working.** Conditions are written before measuring, and every result is stored with the code that produced it. The one threshold that changed later is recorded with its old value and the reason.
@@ -165,6 +184,7 @@ A gate with two conditions needs both of them. The intervals in gates 2, 3 and 4
 - Each cell on the map has its own 95% interval. A few cells may be off by chance; what I tested is the map as a whole, not single cells.
 - People I place into the image have no shadow and no reflection on wet ground. Someone who should be behind a box on the quay appears in front of it.
 - I measured the times on this computer's GPU (RTX 4060 Laptop) and did not try a small device. This card slows down when it has little to do; times will differ on another card.
+- I measured the heat difference in gray levels of the image. It is not a difference in degrees.
 - I did not measure the cause. I can say "it finds fewer people on warm days", not "because of the temperature". In sample frames I saw the pole and the cables covering people, but I do not know how much of the loss comes from that.
 
 ## Try it
@@ -214,7 +234,13 @@ uv run --no-sync scripts/look_shrunk.py     # the versions look at the measured 
 uv run --no-sync scripts/measure_shrunk.py  # how the map changes
 uv run --no-sync scripts/draw_shrunk.py     # draws the change on the map
 uv run --no-sync scripts/measure_device.py  # the C++ program; build it first
+uv run --no-sync scripts/look_twice.py      # shows the weakest area to the model again, enlarged
+uv run --no-sync scripts/measure_twice.py   # the magnifier's gain and its controls
+uv run --no-sync scripts/explain_twice.py   # why it did not help on warm days
+uv run --no-sync scripts/draw_twice.py      # the map before and after
 ```
+
+The last four are for the magnifier. They do not need TensorRT, but they use the boxes saved while shrinking.
 
 Building the C++ program is described in [cpp/README.md](cpp/README.md) (in Turkish).
 
@@ -222,7 +248,7 @@ Building the C++ program is described in [cpp/README.md](cpp/README.md) (in Turk
 
 | Path | Contents |
 |---|---|
-| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `surfaces.py` the scene split by how it warms, `scene.py` the empty scene and what stands in front, `placement.py` cutting a person out and placing them, `shrunk.py` comparing two versions on the same people, `stats.py` confidence intervals, `runs.py` measurement records |
+| `src/korsaat/` | `ltd.py` dataset and partial download, `recall.py` recall by hour, `temperature.py` recall by temperature, `scene_map.py` the map and its test, `surfaces.py` the scene split by how it warms, `scene.py` the empty scene and what stands in front, `placement.py` cutting a person out and placing them, `shrunk.py` comparing two versions on the same people, `second_look.py` where to zoom in and how to join two looks, `stats.py` confidence intervals, `runs.py` measurement records |
 | `scripts/` | Download, training, measuring and drawing. `gate_power.py`, `temperature_power.py`, `map_power.py` and `placement_power.py` compute how small a gap the gates can see |
 | `cpp/` | The C++ program that runs the model with TensorRT, without Python; under its own MIT license |
 | `tests/` | Tests |

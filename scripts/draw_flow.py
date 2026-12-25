@@ -16,7 +16,7 @@ from matplotlib.patches import FancyBboxPatch
 
 from korsaat.runs import ROOT
 
-WIDTH, HEIGHT = 900, 1134  # 100 birim bir inç
+WIDTH, HEIGHT = 900, 1322  # 100 birim bir inç
 MIDDLE = WIDTH / 2
 LINE = 19
 GAP = 12  # yazının iki yanında en az bu kadar boşluk kalır
@@ -29,6 +29,7 @@ BANDS = {
     "map": (10, 594, 880, 154),
     "placement": (10, 782, 880, 154),
     "device": (10, 970, 880, 154),
+    "magnifier": (10, 1158, 880, 154),
 }
 BOXES = {
     "labels": (25, 46, 250, 78),
@@ -51,6 +52,9 @@ BOXES = {
     "shrink": (25, 1006, 260, 104),
     "kept": (320, 1006, 260, 104),
     "program": (615, 1006, 260, 104),
+    "zoom": (25, 1194, 260, 104),
+    "gain": (320, 1194, 260, 104),
+    "verdict": (615, 1194, 260, 104),
 }
 ARROWS = [
     ("labels", "chosen", None),
@@ -67,6 +71,8 @@ ARROWS = [
     ("same", "rare", None),
     ("shrink", "kept", None),
     ("kept", "program", None),
+    ("zoom", "gain", None),
+    ("gain", "verdict", None),
 ]
 
 # Kutular: başlık, açıklama, varsa sonuç
@@ -130,6 +136,22 @@ WORDS = {
             "Python'la aynı kararlar,\nkamera hızında mı?",
             "evet, kapı geçildi",
         ),
+        "magnifier": "7. Kör noktalara büyüteç",
+        "zoom": (
+            "İkinci bakış",
+            "en zayıf yer iki kat\nbüyütülüp yeniden gösterilir",
+            "yerini harita söyler",
+        ),
+        "gain": (
+            "Kapı 9: büyüteç",
+            "zayıf yerlerde daha çok\ninsan bulunuyor mu?",
+            "soğukta evet, sıcakta hayır",
+        ),
+        "verdict": (
+            "Karar",
+            "iki havada da kazanç\nşartı sağlanmadı",
+            "uygulamaya eklenmedi",
+        ),
     },
     ("flow.png", "flow-dark.png"): {
         "data": "1. Data",
@@ -189,6 +211,22 @@ WORDS = {
             "Gate 8: C++ program",
             "same decisions as Python,\nat camera speed?",
             "yes, gate passed",
+        ),
+        "magnifier": "7. A magnifier for the blind spots",
+        "zoom": (
+            "Second look",
+            "the weakest area, enlarged\ntwice, is shown again",
+            "the map says where",
+        ),
+        "gain": (
+            "Gate 9: magnifier",
+            "are more people found\nin the weak places?",
+            "cold days yes, warm days no",
+        ),
+        "verdict": (
+            "Decision",
+            "a gain was required\non cold and warm days",
+            "not added to the program",
         ),
     },
 }

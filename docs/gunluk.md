@@ -285,6 +285,33 @@ Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#2
 | C++ uygulaması ilk denemede birkaç insanda Python'dan farklı karar verdi | Kareyi büyütürken yuvarlama farklıymış. OpenCV'nin yuvarlama sırasını kullanınca her piksel aynı oldu, bunu teste de bağladık |
 | TensorRT kapalı lisanslı, projenin gerisi AGPL; ikisi aynı programda birleştirilemez | C++ uygulaması ayrı klasörde, MIT lisansıyla. İçinde AGPL'li kod yok, NVIDIA'nın dosyaları da depoda değil |
 
+## 25 Aralık 2026: kör noktalara büyüteç
+
+![Aynı sahnenin üstünde dört harita: solda tek bakış, sağda büyüteçle; üstte soğuk, altta sıcak günler. Soğukta kör hücre sayısı 5'ten 3'e iniyor, sıcakta 10'dan 13'e çıkıyor](buyutec.png)
+
+**Ne istiyorduk?** Harita kameranın nerede insan kaçırdığını söylüyor. Bu bilgiyle kaçanları azaltmak istedik.
+
+**Ne yaptık?** Önce zayıf yerlerden daha çok örnekle eğitmeyi düşündük. Eğitimde o yerlerden zaten bolca örnek varmış, bu fikri bıraktık. Onun yerine haritanın en zayıf yerini iki kat büyütüp aynı modele bir daha gösterdik. Uzaktaki insanda iki bakışın güveninin ortalamasını aldık. Kuralları ve şartları ölçmeden önce yazdık, yöntemi ayarladığımız 18 günü ölçüme katmadık.
+
+**Ne çıktı?** Kapı geçilmedi. Kayıt: [run.json](../runs/20261225-071921-buyutec/run.json).
+
+| Şart | Çıkan |
+|---|---|
+| Zayıf yerlerde artışın alt ucu en az 2 puan | 2,8 puan [1,7, 3,9]. Sağlanmadı |
+| Soğukta da sıcakta da kazandırmalı | Soğukta 5,1 [4,0, 6,2], sıcakta -1,1 [-2,5, 0,2]. Sağlanmadı |
+| Başka yerler en çok 1 puan bozulmalı | -0,3 puan [-0,5, -0,2]. Sağlandı |
+| Yanlış alarm en çok %5 artmalı | %1,3 azaldı. Sağlandı |
+
+**Bu ne demek?** Soğuk günlerde büyüteç işe yarıyor: zayıf yerlerde bulunan insan %54,5'ten %59,7'ye, kör hücre 5'ten 3'e. Sıcak günlerde yaramıyor. Nedenine sonradan baktık: büyüteç yalnız çevresinden belirgin ayrılan insanda kazandırıyor, sıcakta böyle insan az. Büyütmek piksel ekler, ısı farkı ekleyemez. Kayıt: [run.json](../runs/20261225-072534-buyutec-neden/run.json).
+
+İki havada da kazanç istediğimiz için büyüteci C++ uygulamasına eklemedik. Aynı günlerde yeni ayar da denemedik; o zaman sonuca göre ayar seçmiş olurduk.
+
+| Sorun | Ne öğrendik? |
+|---|---|
+| Hazırlık günlerinde kazanç 4,5 puan görünüyordu, sıcakta bile artıydı. Kalan günlerde küçüldü | Yöntem ayarlandığı günlerde olduğundan iyi görünebilir. Ayar günlerini ölçümden ayırmasaydık fark etmezdik |
+| Tek güven eşiği soğukta %8 daha çok, sıcakta %12 daha az yanlış alarma izin verdi | Toplamı eşitlemek yetmiyor. Eşik havaya göre seçilmeli |
+| Yalnız ortalamaya baksaydık "2,8 puan iyileşti" deyip geçecektik | Şartı soğuk ve sıcak için ayrı yazmak, sıcaktaki kaybı gösterdi |
+
 ## Sırada ne var?
 
 Aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.

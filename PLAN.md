@@ -125,14 +125,16 @@ Faz 1'in kalan iki adımı kendi çekimimizi bekliyor. Onları beklemeden, elimi
 
 Harita nerede insan kaçtığını söylüyor. Bu fazın sorusu, o bilgiyle kaçanların azaltılıp azaltılamayacağı. Kurallar ölçümden önce [docs/tasarim.md](docs/tasarim.md#büyüteçle-ikinci-bakış) dosyasına yazıldı.
 
-- [ ] Haritanın gösterdiği yeri iki kat büyütüp aynı modele bir daha göster, iki bakışı birleştir.
-- [ ] Yöntemi ve üç kontrolünü 18 hazırlık gününde kayıtlı olarak dene.
-- [ ] Haritanın bütün karelerine baktır, ayarda kullanılmayan 163 günde ölç.
-- [ ] Geçerse ikinci bakışı C++ uygulamasına ekle, hızını ölç.
+- [x] Haritanın gösterdiği yeri iki kat büyütüp aynı modele bir daha göster, iki bakışı birleştir.
+- [x] Yöntemi ve üç kontrolünü 18 hazırlık gününde kayıtlı olarak dene.
+- [x] Haritanın bütün karelerine baktır, ayarda kullanılmayan 163 günde ölç.
+- İkinci bakış C++ uygulamasına eklenmedi; kapı geçilmeyince sıra gelmedi.
 
 **Kapı (`buyutec`):** Zayıf hücrelerde artışın alt ucu en az 2 puan, iki havada da sıfırın üstünde. Başka hücrelerde değişimin alt ucu en az -1 puan. Yanlış alarm en çok %5 artar.
 
 **Kapı (`buyutec-cihaz`):** C++ uygulaması iki bakışla insanların en az %99,5'inde Python'la aynı kararı verir ve 100 karenin 95'ini 33 milisaniyeden kısa sürede işler.
+
+**Sonuç, 25 Aralık 2026: ilk kapı geçilmedi, ikincisi ölçülmedi.** Zayıf yerlerde kazanç 2,8 puan [1,7, 3,9]; alt ucu 2'nin altında. Soğukta 5,1 [4,0, 6,2], sıcakta -1,1 [-2,5, 0,2]. Büyüteç yalnız çevresinden belirgin ayrılan insanda işe yarıyor, sıcakta böyle insan az. Ayrıntısı [tasarımda](docs/tasarim.md#büyütecin-sonucu-kapı-geçilmedi).
 
 ## Sonra
 
