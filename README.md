@@ -5,7 +5,11 @@ Termal bir güvenlik kamerası insanları nerede kaçırıyor? 181 günlük kay�
 **Türkçe** | [English](README.en.md)
 
 > [!NOTE]
-> **Proje sürüyor.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir harita yapmak. Önce kaybın saate veya havaya göre yeterince değişip değişmediğini ölçtüm; bu iki kapı geçilmedi. Kıl payı kalan bir şartı gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Sonra beş kapı geçildi. Günlerin yarısından çıkan harita öteki yarısında da tutuyor; görüntüye yerleştirilen insanlar çoğunlukla aynı zayıf yerleri gösteriyor; az geçilen 11 yer daha haritaya girdi. Modeli 8 bite küçültmek haritayı bozmadı, C++ uygulaması da Python'la aynı kararları kamera hızında veriyor. İki denemem ise tutmadı: bir yerin zayıf olup olmadığını oranın etiketlerine bakmadan söylemek ve en zayıf yeri büyütüp modele bir daha göstermek. Büyüteç soğuk günlerde işe yaradı, sıcak günlerde yaramadı. Sırada aynı yöntemi başka bir sahnede denemek var.
+> **Bu sahnedeki çalışma bitti.** Amacım, kameranın insan kaçırdığı yerleri sahaya kimseyi göndermeden gösteren bir haritaydı. Harita çıktı ve görmediği günlerde de tuttu; görüntüye yerleştirdiğim insanlar çoğunlukla aynı zayıf yerleri gösterdi. Modeli 8 bite küçültmek haritayı bozmadı. C++ uygulaması Python'la aynı kararları kamera hızında veriyor.
+>
+> **Tutmayanlar da burada.** Kaybın saate göre yeterince değiştiğini gösteremedim. Sıcaklık kapısı kıl payı kaldı; bir şartını gevşetip devam ettim, gerekçesi [aşağıda](#şartlar-sağlandı-mı). Bir yerin zayıf olup olmadığını oranın etiketlerine bakmadan söyleyemedim. En zayıf yeri büyütüp modele bir daha göstermek soğuk günlerde işe yaradı, sıcak günlerde yaramadı.
+>
+> Yöntemi başka bir sahnede denemek için izin alınmış bir alanda kendi çekimim gerekiyor.
 
 ![Aynı sahnenin üstünde iki harita, soğuk ve sıcak günler. Sayılar, hücreden geçen insanların yüzde kaçının bulunduğu. En düşük oranlar sol üstte, sahnenin uzak ucunda: soğuk günlerde kör hücrelerde yüzde 18 ile 41, sıcak günlerde yüzde 9 ile 34 arasında. Sıcak günlerde kör hücrelerden biri kameraya yakın, direğin dibinde: yüzde 25. Direğin çevresindeki öteki hücrelerde de oran komşularından düşük. Sağ altta insanların çoğu bulunuyor](docs/harita.png)
 
@@ -87,7 +91,10 @@ En zayıf yerlerde kaçan bir insan çoğu zaman yalnız 4×10 piksel. Ben de ha
 - **Sıcak günlerde hayır.** Aynı pay %37,7'den %36,6'ya indi; -1,1 puan [-2,5, 0,2]. Kör hücre 10'dan 13'e çıktı. Şartım iki havada da kazandırmasıydı; sağlanmadı, büyüteci uygulamaya eklemedim.
 - **Eksik olan piksel değil, ısı farkı.** Kazanç yalnız çevresinden belirgin ayrılan insanlarda var (255 üzerinden en az 40 gri seviye): 5,2 puan [4,1, 6,4]. Ötekilerde sıfıra yakın. Zayıf yerlerden geçenlerin soğukta %65'i, sıcakta %42'si belirgin. Büyütmek piksel ekler, ısı farkı ekleyemez; bütün kareyi büyütmek de sıcakta belirgin bir şey kazandırmadı.
 - **Kazanç büyütmekten geliyor.** Aynı yere büyütmeden ikinci kez bakmak 0,3 puan [-0,1, 0,8], yanlış yeri büyütmek 0,0 puan [-0,1, 0,0] verdi.
-- **Tek güven eşiği iki havaya uymuyor.** Toplam yanlış alarm aşağı yukarı aynı kalırken soğukta %8 arttı, sıcakta %12 azaldı. Her hava kendi içinde eşitlense kazanç soğukta 3,7 puan [2,6, 4,8], sıcakta 1,4 puan [0,0, 2,8] olurdu. Buna ve ısı farkına sonucu gördükten sonra baktım; karara girmediler.
+- **Tek güven eşiği iki havaya uymuyor.** Toplam yanlış alarm aşağı yukarı aynı kalırken soğukta %8 arttı, sıcakta %12 azaldı. Her hava kendi içinde eşitlense kazanç soğukta 3,7 puan [2,6, 4,8], sıcakta 1,4 puan [0,0, 2,8] olurdu.
+- **Yalnız soğukta açmak da yetmiyor.** Güven eşiğini hazırlık günlerinin soğuk karelerinden seçince soğuktaki kazanç 2,7 puan [1,5, 3,8]; alt ucu şartım olan 2 puanın altında. Etiketli günlerin hepsini kullandığım için bunu sınayacak yeni gün de yok.
+
+Isı farkına, tek eşiğe ve yalnız soğukta açmaya sonucu gördükten sonra baktım; hiçbiri karara girmedi.
 
 ### Uzaklık, sıcaklık, saat
 
@@ -102,7 +109,7 @@ En zayıf yerlerde kaçan bir insan çoğu zaman yalnız 4×10 piksel. Ben de ha
 - **Sıcak günlerde daha az buluyor.** Hava 1 derecenin altındayken oran %85,3 [83,6, 87,1], 15 derece ve üstündeyken %70,4 [68,4, 72,5]. Bu farkın ne kadarının sıcaklıktan geldiğini ayıramıyorum; nedeni bir sonraki bölümde.
 - **Saatler birbirine daha yakın.** Farkı en kesin olan iki saat 22 ile 09: %83,3 [81,1, 85,5] ve %74,5 [70,9, 77,9].
 
-Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [küçük model](runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](runs/20261224-235533-cihaz/run.json), [büyüteç](runs/20261225-071921-buyutec/run.json), [büyütecin nedeni](runs/20261225-072534-buyutec-neden/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
+Daha ayrıntılı grafikler: [saat saat](docs/saatler.png), [sıcaklığa göre](docs/sicaklik.png). Sayıların kaydı: [harita](runs/20261224-014514-harita/run.json), [az geçilen yerler](runs/20261224-205033-seyrek-olcum/run.json), [küçük model](runs/20261224-233743-kucuk-model/run.json), [C++ uygulaması](runs/20261224-235533-cihaz/run.json), [büyüteç](runs/20261225-071921-buyutec/run.json), [büyütecin nedeni](runs/20261225-111532-buyutec-neden/run.json), [yerleştirme](runs/20261224-025921-yerlestirme/run.json), [kontrol deneyi](runs/20261224-025345-kontrol/run.json), [saat](runs/20261223-224701-saatler/run.json), [sıcaklık](runs/20261223-233549-sicaklik/run.json).
 
 ## Şartlar sağlandı mı?
 
@@ -141,7 +148,7 @@ Bir kapının geçilmesi için bütün şartlarının sağlanması gerekiyor. 2,
 
 **Yerleştirme.** İkinci şartı soğuk harita kıl payı geçti: farkın alt ucu 0,008. Bu şartı üçüncü kapıdan sonra, bu ölçümden önce ekledim. Yalnız uzaklığı bilen bir yerleştirme, 1.000 uydurma denemenin hiçbirinde bu kapıdan geçemedi. Ama kapı, yerin etkisini bütünüyle yakaladığımı göstermiyor; dörtte birini yakalayan bir yerleştirme de %82 [76, 87] olasılıkla geçerdi.
 
-**Büyüteç.** Yöntemi 18 hazırlık gününde ayarladım. Kazanç orada 4,5 puandı [1,5, 8,0], sıcak günlerde bile 2,0 [-0,8, 4,4]. Yöntemi hiç denemediğim 163 günde 2,8 puana indi, sıcakta kayboldu. Bir yöntem, ayarlandığı günlerde olduğundan iyi görünebilir; ayar günlerini bu yüzden ölçüme katmadım.
+**Büyüteç.** Yöntemi 18 hazırlık gününde ayarladım. Kazanç orada 4,5 puandı [1,5, 8,0], sıcak günlerde bile 2,0 [-0,8, 4,4]. Yöntemi hiç denemediğim 163 günde 2,8 puana indi, sıcakta kayboldu. Bir yöntem, ayarlandığı günlerde olduğundan iyi görünebilir; ayar günlerini bu yüzden ölçüme katmadım. Şartları sonradan değiştirmedim: ilki küçük bir gevşetmeyle geçilirdi, ama ikincisi için sıcak günlerdeki kaybı kabul etmem gerekirdi.
 
 **Bu ölçüm büyük bir farkı görebilir miydi?** Evet. Kapıları, cevabı belli uydurma verilerle denedim. Saatler arasında gerçekten 20 puan fark olsaydı ilk kapı bunu %88,5 [83, 93] olasılıkla görürdü. 15 puanlık farkı ise %16 [11, 22] olasılıkla görürdü, yani orta büyüklükte bir farkı kaçırmış olabilirim. Tablonun tamamı [tasarim.md](docs/tasarim.md#kapı-ne-kadar-küçük-bir-farkı-görür) dosyasında.
 
@@ -252,12 +259,12 @@ C++ uygulamasının derlenmesi [cpp/README.md](cpp/README.md) sayfasında.
 | `tests/` | Testler |
 | `kapi.toml` | Devam etmenin şartları |
 | `runs/` | Her ölçümün kaydı (`run.json`) |
-| `docs/` | [nasil-calisiyor.md](docs/nasil-calisiyor.md): haritanın ve yerleştirmenin adımları, resimlerle. [gunluk.md](docs/gunluk.md): ne zaman ne yaptık, nerede takıldık, nasıl çözdük. [tasarim.md](docs/tasarim.md): ölçüm kuralları ve henüz yapılmayan parçaların tasarımı |
+| `docs/` | [nasil-calisiyor.md](docs/nasil-calisiyor.md): haritanın ve yerleştirmenin adımları, resimlerle. [gunluk.md](docs/gunluk.md): ne zaman ne yaptık, nerede takıldık, nasıl çözdük. [tasarim.md](docs/tasarim.md): ölçüm kuralları ve henüz yapılmayan parçaların tasarımı. [gereksinim.md](docs/gereksinim.md): kimin için, neyi başarmalı |
 | [PLAN.md](PLAN.md) | Fazlar ve sonuçları |
 
 ## Veri ve kaynaklar
 
-- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı CC BY-NC 4.0; ticari kullanıma kapalı. Bu depoda veri setinin dosyaları yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Adımları anlatan resimlerde üç gerçek kare de var; onlarda da gerçek insan yok, görünen insanlar çizim. Bu yüzden bu resimler de ticari işte kullanılamaz.
+- **Veri:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola ve ark., 2025 ([makale](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Lisansı [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.tr); ticari kullanıma kapalı. Bu depoda veri setinin dosyaları yok, betik kaynağından indiriyor. Harita resimlerinde arkada görünen sahne o karelerden üretildi: her günden bir gündüz karesinin ortancası, içinde insan yok. Adımları anlatan resimlerde üç gerçek kare de var; onlarda da gerçek insan yok, görünen insanlar çizim. Bu yüzden bu resimler de ticari işte kullanılamaz.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. Eğitilmiş ağırlıklar depoda yok.
 - **Kod:** AGPL-3.0, metni [LICENSE](LICENSE) dosyasında. Eğitim ve ölçüm betikleri aynı lisanslı Ultralytics'i kullanıyor. `cpp/` klasörü ayrı, [MIT](cpp/LICENSE) lisanslı.
 - **TensorRT ve CUDA:** NVIDIA'nın kapalı lisanslı yazılımları. Dosyaları depoda yok.

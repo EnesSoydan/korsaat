@@ -662,7 +662,7 @@ Büyütüp yeniden bakmak yeni bir fikir değil. [SAHI](https://arxiv.org/abs/22
 
 ![Aynı sahnenin üstünde dört harita: solda tek bakış, sağda büyüteçle; üstte soğuk, altta sıcak günler. Soğukta kör hücre sayısı 5'ten 3'e iniyor, sıcakta 10'dan 13'e çıkıyor](buyutec.png)
 
-25 Aralık 2026'da bir kez ölçüldü. Bakış: [run.json](../runs/20261225-070146-ikinci-bakis/run.json). Hazırlık günleri: [run.json](../runs/20261225-071756-buyutec-hazirlik/run.json). Ölçüm: [run.json](../runs/20261225-071921-buyutec/run.json). Sonradan yapılan inceleme: [run.json](../runs/20261225-072534-buyutec-neden/run.json).
+25 Aralık 2026'da bir kez ölçüldü. Bakış: [run.json](../runs/20261225-070146-ikinci-bakis/run.json). Hazırlık günleri: [run.json](../runs/20261225-071756-buyutec-hazirlik/run.json). Ölçüm: [run.json](../runs/20261225-071921-buyutec/run.json). Sonradan yapılan inceleme: [run.json](../runs/20261225-111532-buyutec-neden/run.json).
 
 | Şart | Çıkan |
 |---|---|
@@ -699,7 +699,14 @@ Zayıf hücrelerdeki kazanç, puan:
 - **Tek eşik.** Toplam yanlış alarm neredeyse aynı kalırken soğukta %8 arttı, sıcakta %12 azaldı. Her hava kendi içinde eşitlense kazanç soğukta 3,7 puan [2,6, 4,8], sıcakta 1,4 [0,0, 2,8] olurdu.
 - **Eğitimde az örnek mi vardı?** Hayır. Eğitim karelerindeki insanların A modelinde %25,7'si, B modelinde %17,5'i zaten zayıf hücrelerden.
 
-Buradan çıkan soru, eşiğin havaya göre seçilmesi. Aynı 163 günde sınanamaz; bu günler artık görüldü.
+### Büyüteç kararı: şartlar esnetilmedi
+
+25 Aralık 2026'da, sonuç görüldükten sonra, büyüteç bu hâliyle bırakıldı. Uygulamaya girmiyor.
+
+- **Neden esnetilmedi?** İlk şartta 2 puanı 1,5'e indirmek yeterdi. İkincisinde "sıcakta kötüleşse de olur" demek gerekirdi; o zaman kapı, büyütecin işe yarayıp yaramadığını söylemezdi.
+- **Faz 0'daki gevşetmeden farkı ne?** O şart yalnız haritaya başlanıp başlanmayacağını belirliyordu; harita sonra kendi kapısından geçti. Büyütecin işe yarayıp yaramadığına bakan başka bir kapı yok.
+- **Yalnız soğukta açılsaydı?** Güven eşiği kapıdaki kuralla, hazırlık günlerinin soğuk karelerinden seçildi. Soğukta kazanç 2,7 puan [1,5, 3,8]; alt uç yine 2'nin altında. Başka hücrelerde değişim -0,4 puan [-0,5, -0,2], yanlış alarm %3,6 az, kör hücre 5'ten 3'e.
+- **Neden yeni bir kapıyla sınanmadı?** Fikir sonuca bakınca doğdu ve etiketli 181 günün hepsi kullanıldı. Aynı günlerde sınamak, cevabı bilinen bir soruyu sormak olurdu. Yeni ve etiketli günler gerekiyor.
 
 ## Yakın işler
 

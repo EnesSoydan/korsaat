@@ -302,7 +302,7 @@ Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#2
 | Başka yerler en çok 1 puan bozulmalı | -0,3 puan [-0,5, -0,2]. Sağlandı |
 | Yanlış alarm en çok %5 artmalı | %1,3 azaldı. Sağlandı |
 
-**Bu ne demek?** Soğuk günlerde büyüteç işe yarıyor: zayıf yerlerde bulunan insan %54,5'ten %59,7'ye, kör hücre 5'ten 3'e. Sıcak günlerde yaramıyor. Nedenine sonradan baktık: büyüteç yalnız çevresinden belirgin ayrılan insanda kazandırıyor, sıcakta böyle insan az. Büyütmek piksel ekler, ısı farkı ekleyemez. Kayıt: [run.json](../runs/20261225-072534-buyutec-neden/run.json).
+**Bu ne demek?** Soğuk günlerde büyüteç işe yarıyor: zayıf yerlerde bulunan insan %54,5'ten %59,7'ye, kör hücre 5'ten 3'e. Sıcak günlerde yaramıyor. Nedenine sonradan baktık: büyüteç yalnız çevresinden belirgin ayrılan insanda kazandırıyor, sıcakta böyle insan az. Büyütmek piksel ekler, ısı farkı ekleyemez. Kayıt: [run.json](../runs/20261225-111532-buyutec-neden/run.json).
 
 İki havada da kazanç istediğimiz için büyüteci C++ uygulamasına eklemedik. Aynı günlerde yeni ayar da denemedik; o zaman sonuca göre ayar seçmiş olurduk.
 
@@ -312,6 +312,21 @@ Resimde köşesi noktalı 11 hücre bu ölçümde yoktu; [az geçilen yerler](#2
 | Tek güven eşiği soğukta %8 daha çok, sıcakta %12 daha az yanlış alarma izin verdi | Toplamı eşitlemek yetmiyor. Eşik havaya göre seçilmeli |
 | Yalnız ortalamaya baksaydık "2,8 puan iyileşti" deyip geçecektik | Şartı soğuk ve sıcak için ayrı yazmak, sıcaktaki kaybı gösterdi |
 
+**Şartı esnetsek miydi?** Konuştuk, esnetmedik. İlk şart için küçük bir esnetme yeterdi, ama ikincisi için sıcaktaki kaybı kabul etmemiz gerekirdi. Büyüteci yalnız soğukta açmayı da hesapladık: kazanç 2,7 puan [1,5, 3,8], alt ucu yine şartın altında. Bunu sınayacak yeni gün kalmadığı için büyüteci bu sonuçla bıraktık.
+
+## 25 Aralık 2026: açmadan önce denetim
+
+**Ne istiyorduk?** Depoyu herkese açmadan önce, yazdığımız her şeyin arkasında bir kayıt olduğundan emin olmak.
+
+| Neye baktık? | Ne çıktı? |
+|---|---|
+| README'deki sayılar. Aralıklı 51 sayıyı kayıtlarda aradık, geri kalanları yeniden hesapladık | Hepsi tuttu. İki dildeki README aynı sayıları veriyor |
+| Eski commit'ler. Kişisel bilgi, anahtar, bilgisayar yolu ve firma adı aradık | Yok |
+| Resimler. Arkadaki sahnenin ve gerçek karelerin nereden geldiğine baktık | Sahne günlerin ortancası. Üç gerçek karede etiketli insan yok |
+| Lisanslar. Verinin, modelin ve kodun lisansını karşılaştırdık | Verinin lisansına bağlantı eksikti, ekledik |
+
+Projenin kimin için olduğunu ve neyi başarması gerektiğini [bir sayfaya](gereksinim.md) yazdık.
+
 ## Sırada ne var?
 
-Aynı yöntemi başka bir sahnede denemek. Onun için izin alınmış bir alanda kendi çekimimiz gerekiyor.
+Kısa bir tanıtım videosu, sonra depoyu açmak. Bu kameranın etiketli günlerinin hepsini kullandık; yeni bir soru için izin alınmış bir alanda kendi çekimimiz gerekiyor.

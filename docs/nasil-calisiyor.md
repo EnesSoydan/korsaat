@@ -160,10 +160,12 @@ Zayıf yerlerde kaçan insan çoğu zaman yalnız 4×10 piksel. Model ona daha �
 
 **Neden sıcakta olmadı (5, 6)?** Her insanın kutusunun ortasını, kutuyu saran şeritle karşılaştırdık: kaç gri seviye fark var? Fark 40'tan büyükse büyüteç kazandırıyor, küçükse kazandırmıyor. Sıcak günlerde böyle belirgin insan daha az, büyük olasılıkla zemin de ısındığı için. Büyüteç piksel ekler, ısı farkı ekleyemez. Kod: `heat_gaps`, [explain_twice.py](../scripts/explain_twice.py). Buna sonucu gördükten sonra baktık, karara girmedi.
 
+**Yalnız soğukta açsak?** Onu da hesapladık. Güven eşiğini yalnız soğuk hazırlık karelerinden seçince soğuktaki kazanç 2,7 puan [1,5, 3,8]; alt ucu yine 2 puanın altında. Etiketli günlerin hepsi kullanıldığı için bunu sınayacak yeni gün de yok. Büyüteç bu yüzden uygulamada yok.
+
 Önceki ve sonraki harita:
 
 ![Aynı sahnenin üstünde dört harita: solda tek bakış, sağda büyüteçle; üstte soğuk, altta sıcak günler. Soğukta kör hücre sayısı 5'ten 3'e iniyor, sıcakta 10'dan 13'e çıkıyor](buyutec.png)
 
-Kayıtlar: [ölçüm](../runs/20261225-071921-buyutec/run.json), [hazırlık günleri](../runs/20261225-071756-buyutec-hazirlik/run.json), [neden](../runs/20261225-072534-buyutec-neden/run.json). Kuralları [tasarımda](tasarim.md#büyüteçle-ikinci-bakış).
+Kayıtlar: [ölçüm](../runs/20261225-071921-buyutec/run.json), [hazırlık günleri](../runs/20261225-071756-buyutec-hazirlik/run.json), [neden](../runs/20261225-111532-buyutec-neden/run.json). Kuralları [tasarımda](tasarim.md#büyüteçle-ikinci-bakış).
 
 Sonucun neyi göstermediği [README'nin sınırlar bölümünde](../README.md#sınırlar).

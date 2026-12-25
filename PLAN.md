@@ -136,6 +136,17 @@ Harita nerede insan kaçtığını söylüyor. Bu fazın sorusu, o bilgiyle kaç
 
 **Sonuç, 25 Aralık 2026: ilk kapı geçilmedi, ikincisi ölçülmedi.** Zayıf yerlerde kazanç 2,8 puan [1,7, 3,9]; alt ucu 2'nin altında. Soğukta 5,1 [4,0, 6,2], sıcakta -1,1 [-2,5, 0,2]. Büyüteç yalnız çevresinden belirgin ayrılan insanda işe yarıyor, sıcakta böyle insan az. Ayrıntısı [tasarımda](docs/tasarim.md#büyütecin-sonucu-kapı-geçilmedi).
 
+**Karar, 25 Aralık 2026: şartlar esnetilmedi, büyüteç bırakıldı.** İkinci şartı geçmek için sıcaktaki kaybı kabul etmek gerekirdi. Yalnız soğukta açık hâlinin kazancı 2,7 puan [1,5, 3,8]; onu sınayacak yeni gün yok. Gerekçesi [tasarımda](docs/tasarim.md#büyüteç-kararı-şartlar-esnetilmedi).
+
+## Faz 4: açmadan önce
+
+- [x] README'deki her sayıyı kayıtlarla karşılaştır.
+- [x] Geçmişte kişisel bilgi, anahtar ve insan görüntüsü ara.
+- [x] Lisansları denetle.
+- [x] Bir sayfalık gereksinim yazısı: [docs/gereksinim.md](docs/gereksinim.md).
+- [ ] Kısa tanıtım videosu.
+- [ ] Depoyu herkese aç.
+
 ## Sonra
 
-Sahne modeli ve örtülme, kaçırma nedenini açıklayan VLM ve çoklu kamera. Sırası Faz 3 bitince belirlenir.
+Bu kameranın etiketli günlerinin hepsi kullanıldı; yeni faz ancak yeni çekimle açılır. Önce Faz 1'in kalan iki adımı, sonra örtülme, kaçırma nedenini açıklayan VLM ve çoklu kamera.

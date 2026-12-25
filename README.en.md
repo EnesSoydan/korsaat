@@ -5,7 +5,11 @@ Where does a thermal security camera miss people? I mapped it from 181 days of f
 [Türkçe](README.md) | **English**
 
 > [!NOTE]
-> **The project is going on.** I want to build a map that shows where a camera misses people, without sending anyone to the site. First I measured whether the misses change enough with the hour or the weather; those two gates were not passed. I loosened one condition that was missed narrowly and went on; the reason is [below](#were-the-conditions-met). Then five gates were passed. A map made from half of the days holds on the other half; people placed into the image show mostly the same weak spots; 11 rarely walked places joined the map. Shrinking the model to 8 bits did not break the map, and a C++ program makes the same decisions as Python at camera speed. Two attempts did not work: telling whether a place is weak without looking at its labels, and enlarging the weakest area to show it to the model again. The magnifier helped on cold days, not on warm days. Next is trying the same method on another scene.
+> **The work on this scene is finished.** I wanted a map that shows where a camera misses people, without sending anyone to the site. The map is there, and it holds on days it has not seen; people I placed into the image show mostly the same weak spots. Shrinking the model to 8 bits did not break the map. A C++ program makes the same decisions as Python at camera speed.
+>
+> **What did not work is here too.** I could not show that the misses change enough with the hour. The temperature gate was missed narrowly; I loosened one of its conditions and went on, and the reason is [below](#were-the-conditions-met). I could not tell whether a place is weak without looking at its labels. Enlarging the weakest area and showing it to the model again helped on cold days, not on warm days.
+>
+> To try the method on another scene I need footage of my own, from a place where I have permission to film.
 
 ![Two maps over the same scene, for cold and warm days. The numbers are the share of people found among those who passed through a cell. The lowest are at the top left, the far end of the scene: 18 to 41 percent in the blind cells on cold days, 9 to 34 percent on warm days. On warm days one of the blind cells is close to the camera, at the foot of the pole: 25 percent. The other cells around the pole are also lower than their neighbours. At the bottom right most people are found](docs/map.png)
 
@@ -89,7 +93,10 @@ In the weakest places a missed person is often only 4×10 pixels. So I took the 
 - **On warm days, no.** The same share fell from 37.7% to 36.6%, by 1.1 points; the change is -1.1 [-2.5, 0.2]. The number of blind cells rose from 10 to 13. My condition was a gain in both; it was not met, so I did not add the magnifier to the program.
 - **What is missing is heat difference, not pixels.** Only people who stand out clearly from their surroundings (by at least 40 of 255 gray levels) gain: 5.2 points [4.1, 6.4]. For the others the gain is close to zero. In the weak places 65% of the people stand out clearly on cold days and 42% on warm days. Zooming in adds pixels, not heat difference; enlarging the whole frame did not clearly help on warm days either.
 - **The gain comes from enlarging.** A second look at the same area without enlarging gave 0.3 points [-0.1, 0.8]; enlarging the wrong area gave 0.0 [-0.1, 0.0].
-- **One confidence threshold does not suit both kinds of weather.** While the total stayed about the same, false alarms rose by 8% on cold days and fell by 12% on warm days. With false alarms held equal within each, the gain would have been 3.7 points [2.6, 4.8] on cold days and 1.4 points [0.0, 2.8] on warm days. I looked at this and at the heat difference after seeing the result; neither entered the decision.
+- **One confidence threshold does not suit both kinds of weather.** While the total stayed about the same, false alarms rose by 8% on cold days and fell by 12% on warm days. With false alarms held equal within each, the gain would have been 3.7 points [2.6, 4.8] on cold days and 1.4 points [0.0, 2.8] on warm days.
+- **Switching it on only in the cold is not enough either.** With the threshold chosen from the cold frames of the preparation days, the gain on cold days is 2.7 points [1.5, 3.8]; its lower end is below the 2 points I asked for. I have used all the labelled days, so there are no new ones to test this on.
+
+I looked at the heat difference, the single threshold and the cold-only idea after seeing the result; none of them entered the decision.
 
 ### Distance, temperature, hour
 
@@ -104,7 +111,7 @@ In the weakest places a missed person is often only 4×10 pixels. So I took the 
 - **It finds fewer people on warm days.** Recall is 85.3% [83.6, 87.1] below 1 °C and 70.4% [68.4, 72.5] at 15 °C and above. I cannot tell how much of that comes from temperature; the next section explains why.
 - **The hours are closer together.** The two hours whose difference is most certain are 22:00 and 09:00: 83.3% [81.1, 85.5] and 74.5% [70.9, 77.9].
 
-More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [magnifier](runs/20261225-071921-buyutec/run.json), [why it failed on warm days](runs/20261225-072534-buyutec-neden/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
+More detailed charts, in Turkish: [by hour](docs/saatler.png), [by temperature](docs/sicaklik.png). Records: [map](runs/20261224-014514-harita/run.json), [rarely walked places](runs/20261224-205033-seyrek-olcum/run.json), [small model](runs/20261224-233743-kucuk-model/run.json), [C++ program](runs/20261224-235533-cihaz/run.json), [magnifier](runs/20261225-071921-buyutec/run.json), [why it failed on warm days](runs/20261225-111532-buyutec-neden/run.json), [placement](runs/20261224-025921-yerlestirme/run.json), [control test](runs/20261224-025345-kontrol/run.json), [hours](runs/20261223-224701-saatler/run.json), [temperature](runs/20261223-233549-sicaklik/run.json).
 
 ## Were the conditions met?
 
@@ -143,7 +150,7 @@ A gate is passed only when all of its conditions are met. The intervals in gates
 
 **Placement.** The cold map met the second condition only just: the lower end of the difference is 0.008. I added that condition after gate 3 and before this measurement. In 1,000 made-up trials, a placement that knows only distance never passed this gate. But the gate does not show that I captured the whole effect of place; a placement that captures a quarter of it would still pass with 82% [76, 87] probability.
 
-**Magnifier.** I tuned the method on 18 preparation days. There the gain was 4.5 points [1.5, 8.0], and even on warm days 2.0 [-0.8, 4.4]. On the 163 days where I had never tried it, it fell to 2.8 points and vanished on warm days. A method can look better than it is on the days it was tuned on; that is why I left those days out.
+**Magnifier.** I tuned the method on 18 preparation days. There the gain was 4.5 points [1.5, 8.0], and even on warm days 2.0 [-0.8, 4.4]. On the 163 days where I had never tried it, it fell to 2.8 points and vanished on warm days. A method can look better than it is on the days it was tuned on; that is why I left those days out. I did not change the conditions afterwards: a small loosening would have met the first one, but for the second I would have had to accept the loss on warm days.
 
 **Could this measurement have seen a large gap?** Yes. I tried the gates on made-up data with a known answer. If the hours were really 20 points apart, the first gate would have seen it with 88.5% [83, 93] probability. For 15 points that drops to 16% [11, 22], so I may have missed a medium-sized gap.
 
@@ -254,11 +261,11 @@ Building the C++ program is described in [cpp/README.md](cpp/README.md) (in Turk
 | `tests/` | Tests |
 | `kapi.toml` | Conditions for continuing |
 | `runs/` | The record of every measurement (`run.json`) |
-| `docs/` | How the map and the placement work, in pictures; diary; measuring rules. All in Turkish |
+| `docs/` | How the map and the placement work, in pictures; diary; measuring rules; one page on who this is for. All in Turkish |
 
 ## Data and sources
 
-- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed CC BY-NC 4.0, so no commercial use. The dataset's files are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. The step-by-step pictures also show three real frames; there are no real people in them either, the ones you see are drawn. For that reason these pictures cannot be used commercially either.
+- **Data:** [LTDv2](https://huggingface.co/datasets/vapaau/LTDv2), Parola et al., 2025 ([paper](https://doi.org/10.36227/techrxiv.175339329.95323969/v1)). Licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so no commercial use. The dataset's files are not in this repository; the script downloads them from the source. The scene behind the maps was made from those frames: the median of one daytime frame per day, with no people in it. The step-by-step pictures also show three real frames; there are no real people in them either, the ones you see are drawn. For that reason these pictures cannot be used commercially either.
 - **Model:** YOLO26n, Ultralytics, AGPL-3.0. The trained weights are not in the repository.
 - **Code:** AGPL-3.0, see [LICENSE](LICENSE). The training and measuring scripts use Ultralytics, which has the same license. The `cpp/` folder is separate, under the [MIT](cpp/LICENSE) license.
 - **TensorRT and CUDA:** NVIDIA's proprietary software. None of its files are in this repository.
